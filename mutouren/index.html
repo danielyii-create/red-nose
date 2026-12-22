@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>木头人抓到你</title>
+<meta name="claude:search" content="A camera party game of red light, green light (一二三木头人). One to four players each stand in a lane; they dance while the music plays to fill a bar, and freeze when it stops and the wooden doll turns round. The camera spots who moved, calls them out and keeps an evidence photo. Bright playground look with a carved wooden doll, in Chinese, Malay and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#8fd6ee;--leaf:#2f9e4f;--red:#d92b2b;--wood:#c98645;--dark:#3b2112;--paper:#fff6df;--sun:#ffc930;--big:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--dark);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:var(--big);font-weight:400;line-height:1.08;margin:0}
+button,select{font:inherit;color:inherit;min-height:48px;border-radius:14px;border:3px solid var(--dark);background:#fff;padding:6px 14px;cursor:pointer}
+button.go{background:var(--sun);font:400 26px/1.1 var(--big);min-height:64px;box-shadow:0 5px 0 var(--dark)}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--dark)}
+:focus-visible{outline:4px solid #1463d8;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#e2a660"/><stop offset="1" stop-color="#b87234"/></linearGradient>
+<symbol id="body" viewBox="0 0 200 260">
+<path d="M58 168q42-20 84 0l12 80q-54 16-108 0z" fill="#2f7fb8"/><path d="M118 160q14 2 24 8l12 80q-14 5-30 7z" fill="#215f8d"/>
+<path d="M60 178 26 220M140 178l34 42" stroke="#b87234" stroke-width="16" stroke-linecap="round"/>
+<path d="M40 60q0-22 60-22t60 22v74q0 30-60 30t-60-30z" fill="url(#wd)"/>
+<ellipse cx="100" cy="58" rx="60" ry="21" fill="#f3cf97"/><ellipse cx="100" cy="58" rx="40" ry="13" fill="none" stroke="#c98645" stroke-width="4"/><ellipse cx="100" cy="58" rx="19" ry="6" fill="none" stroke="#c98645" stroke-width="4"/>
+<path d="M104 56q-2-26 8-40" stroke="#6a4a22" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M112 18q26-20 44 0-24 18-44 0z" fill="#2f9e4f"/><path d="M110 28Q92 8 76 24q14 16 34 4z" fill="#55bd64"/>
+</symbol>
+<symbol id="back" viewBox="0 0 200 260"><use href="#body"/><path d="M62 90v44M82 98v52M104 92v34M124 100v48M143 92v36" stroke="#9a5c26" stroke-width="5" stroke-linecap="round"/><path d="M98 138q12-10 20 2" stroke="#9a5c26" stroke-width="5" fill="none"/></symbol>
+<symbol id="face" viewBox="0 0 200 260"><use href="#body"/><circle cx="76" cy="106" r="19" fill="#fff"/><circle cx="124" cy="106" r="19" fill="#fff"/><circle cx="76" cy="108" r="9" fill="#3b2112"/><circle cx="124" cy="108" r="9" fill="#3b2112"/><path d="M54 84l34 6M146 84l-34 6" stroke="#3b2112" stroke-width="7" stroke-linecap="round"/><path d="M84 142q16-10 32 0" stroke="#3b2112" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<style>
+#home{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#home .scene{position:relative;min-height:300px;overflow:hidden}
+#home .scene svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--paper);padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.panel h1{font-size:clamp(36px,6vw,54px)}
+.panel p{margin:0;max-width:34em}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.set label{display:grid;gap:4px;font-weight:700}
+.set .wide{grid-column:1/-1}
+.set select{width:100%;font-weight:400}
+.note{font-size:14px}
+.pick{display:grid;place-items:center;min-height:52px;border:3px dashed var(--dark);border-radius:14px;background:#fff;font-weight:700;cursor:pointer;padding:6px 14px}
+#songs{position:absolute;opacity:0;width:1px;height:1px}#own:focus-within .pick{outline:4px solid #1463d8;outline-offset:2px}
+#list{overflow-wrap:anywhere;padding-top:6px}
+#err{background:#ffd9d2;border-radius:12px;padding:12px 14px}
+@media(max-width:640px){#home{grid-template-columns:minmax(0,1fr);grid-template-rows:84vw auto}#home .scene{min-height:0}.panel{padding:20px 16px 32px}}
+</style>
+<main id="home">
+<div class="scene"><svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="480" cy="190" r="62" fill="#ffc930"/><path d="M60 230q20-50 70-34 30-40 70 0 50-6 50 34z" fill="#fff"/>
+<path d="M0 430q150-120 330-30t270-50v350H0z" fill="#7fcb7a"/><path d="M0 520q200-90 600 0v180H0z" fill="#2f9e4f"/>
+<path d="M230 700 280 500h40l50 200z" fill="#f0d9a0"/><ellipse cx="312" cy="640" rx="150" ry="22" fill="#1f7a3a"/>
+<use href="#face" x="135" y="215" width="330" height="430"/></svg></div>
+<section class="panel">
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<div class="set">
+<label><span data-t="lang"></span><select id="lang"><option value="zh">中文</option><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
+<label><span data-t="players"></span><select id="players"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label><span data-t="level"></span><select id="level"><option value="0"></option><option value="1" selected></option><option value="2"></option></select></label>
+<label><span data-t="length"></span><select id="length"><option value="8"></option><option value="15" selected></option><option value="25"></option></select></label>
+<label class="wide"><span data-t="music"></span><select id="music"><option value="own"></option><option value="party" selected></option><option value="latin"></option><option value="happy"></option><option value="cny"></option><option value="spy"></option><option value="off"></option></select></label>
+</div>
+<div id="own" hidden><label class="pick" for="songs" data-t="pick"></label><input type="file" id="songs" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple><p class="note" id="list"></p></div>
+<p id="err" role="alert" hidden></p>
+<button class="go" id="open" data-t="open"></button>
+<p class="note" data-t="privacy"></p>
+</section>
+</main>
+
+<style>
+#play{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--wood)}
+#play.green{background:var(--leaf);color:#fff}#play.red{background:var(--red);color:#fff}
+.top{display:flex;align-items:center;gap:12px;padding:6px 16px;min-height:104px}
+.top svg{width:78px;height:100px;flex:none}
+#say{font-size:clamp(28px,6.5vw,60px);flex:1}
+#stage{position:relative;overflow:hidden;background:#20120a}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#lanes{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.lane{position:relative;border-inline:2px dashed #fff}
+.lane b{position:absolute;top:8px;left:8px;min-width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--dark);font:400 28px/46px var(--big);text-align:center}
+.bar{position:absolute;left:10px;right:10px;bottom:12px;height:26px;border-radius:13px;background:#fff;border:3px solid var(--dark);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--leaf)}
+.set-up .bar i{background:#1463d8}
+.hit{position:absolute;border:5px solid var(--red);border-radius:8px}
+.lane.out{background:#5a0c0ccc}
+.lane .stamp{position:absolute;top:42%;left:4px;right:4px;text-align:center;font:400 clamp(28px,7vw,72px)/1 var(--big);color:#fff;transform:rotate(-10deg)}
+.bot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px}
+.bot p{flex:1 1 240px;margin:0}
+.bot button{color:var(--dark)}
+</style>
+<main id="play" hidden>
+<div class="top"><svg aria-hidden="true"><use id="doll" href="#back"/></svg><div id="say" class="big" role="status"></div></div>
+<div id="stage"><video id="cam" playsinline muted autoplay></video><div id="lanes"></div></div>
+<div class="bot"><p id="tip"></p><button class="go" id="begin" data-t="begin"></button><button id="quit" data-t="quit"></button></div>
+</main>
+
+<style>
+#end{min-height:100%;background:var(--sun);padding:clamp(20px,4vw,48px) max(16px,5vw);display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+#end h1{font-size:clamp(38px,8vw,76px)}
+#proof{max-width:100%;max-height:62vh;border:4px solid var(--dark);border-radius:12px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<main id="end" hidden>
+<h1 id="who"></h1>
+<canvas id="proof" role="img"></canvas>
+<div class="acts"><button class="go" id="again" data-t="again"></button><button id="save" data-t="save"></button><button id="homeb" data-t="quit"></button></div>
+<p id="msg" role="status" hidden></p>
+</main>
+
+<script>
+{
+// ====== 想改字，就改这里 / Edit the words here ======
+const WORDS={
+zh:{voice:'zh-CN',title:'木头人抓到你',intro:'音乐响时拼命动，把自己的能量条填满。音乐一停，木头人转头，全部不准动！谁动了，镜头就抓谁。',lang:'语言',players:'几个人玩',level:'抓得多严',length:'一局多长',levels:['宽松（小孩）','普通','严格（手指也抓）'],lengths:['短','中','长'],music:'音乐',pick:'选歌（可以一次选很多首）',none:'还没选歌。选你电脑或手机里的 MP3，歌不会上传。',need:'请先选歌，或换成别的音乐。',bad:'这首歌播不出来，请换 MP3。',songs:n=>'已选 '+n+' 首：',tunes:['放我自己的歌','Party 电音','拉丁热舞','开心跳跳','过年锣鼓','偷偷摸摸','不要音乐（喊一二三）'],tipMusic:'跟着音乐拼命动！音乐一停，马上不准动。',open:'打开镜头',privacy:'画面只在这台机器里处理，不会录影，也不会上传。',begin:'开始！',quit:'结束',ready:'各站一格',tip:'把手机或电脑放稳，不要拿在手上。每人站一格，全身入镜。站着不动时，蓝条应该几乎是空的。',move:'快动！',call:'一、二、三……',freeze:'木头人！',tipGreen:'跳、挥手、扭屁股都可以，动得越多，条越快满。',tipRed:'不准动！',out:'出局',outSay:n=>n+'号，出局！',win:n=>n+'号赢了！',lose:'木头人赢了，全部出局！',caught:n=>n+'号 被抓到了',champ:n=>n+'号 冠军',again:'再玩一次',save:'保存照片',saved:'照片已保存。',nosave:'这里不能直接保存，请用截图。',denied:'镜头没有打开。请在浏览器允许使用镜头，再按一次。如果是在 Claude App 里，请改用 Chrome 或 Safari 打开。',nocam:'找不到镜头，请换一台有镜头的手机或电脑。'},
+ms:{voice:'ms-MY',title:'Patung Kayu Nampak!',intro:'Bila muzik berbunyi, bergerak sekuat hati untuk penuhkan bar anda. Bila muzik berhenti dan patung berpaling, jangan bergerak! Siapa bergerak, kamera tangkap.',lang:'Bahasa',players:'Berapa pemain',level:'Tahap ketat',length:'Panjang permainan',levels:['Mudah (kanak-kanak)','Biasa','Ketat (jari pun nampak)'],lengths:['Pendek','Sederhana','Panjang'],music:'Muzik',pick:'Pilih lagu (boleh banyak)',none:'Belum pilih lagu. Pilih MP3 dari peranti anda; lagu tidak dimuat naik.',need:'Sila pilih lagu dahulu, atau tukar muzik.',bad:'Lagu ini tidak boleh dimainkan. Cuba MP3.',songs:n=>n+' lagu: ',tunes:['Lagu saya sendiri','Party elektronik','Tarian Latin','Gembira','Gendang Tahun Baru','Senyap-senyap','Tanpa muzik (kira satu dua tiga)'],tipMusic:'Menari ikut muzik! Bila muzik berhenti, jangan bergerak.',open:'Buka kamera',privacy:'Video diproses dalam peranti ini sahaja. Tiada rakaman, tiada muat naik.',begin:'Mula!',quit:'Tamat',ready:'Ambil tempat',tip:'Letak telefon atau komputer dengan stabil, jangan dipegang. Seorang satu petak, seluruh badan kelihatan. Bila anda diam, bar biru patut hampir kosong.',move:'Bergerak!',call:'Satu, dua, tiga…',freeze:'Jangan gerak!',tipGreen:'Lompat, lambai, goyang! Lagi banyak bergerak, lagi cepat penuh.',tipRed:'Diam!',out:'Keluar',outSay:n=>'Nombor '+n+', keluar!',win:n=>'Nombor '+n+' menang!',lose:'Patung kayu menang!',caught:n=>'No. '+n+' ditangkap',champ:n=>'No. '+n+' juara',again:'Main lagi',save:'Simpan gambar',saved:'Gambar disimpan.',nosave:'Tidak boleh simpan di sini. Sila ambil tangkapan skrin.',denied:'Kamera tidak dibuka. Benarkan kamera dalam pelayar, kemudian tekan lagi. Jika dalam aplikasi Claude, buka dengan Chrome atau Safari.',nocam:'Tiada kamera dijumpai. Cuba peranti lain.'},
+en:{voice:'en-US',title:'Wooden Doll Sees You',intro:'While the music plays, move like mad to fill your bar. When it stops and the doll turns round, freeze! Whoever moves gets caught on camera.',lang:'Language',players:'Players',level:'How strict',length:'Game length',levels:['Easy (kids)','Normal','Strict (even a finger)'],lengths:['Short','Medium','Long'],music:'Music',pick:'Choose songs (as many as you like)',none:'No songs yet. Pick MP3s from this device; they are not uploaded.',need:'Choose a song first, or pick other music.',bad:'This song will not play. Try an MP3.',songs:n=>n+' songs: ',tunes:['My own songs','Party electro','Latin heat','Happy bounce','New Year drums','Sneaky','No music (count one two three)'],tipMusic:'Dance to the music! The moment it stops, freeze.',open:'Turn on camera',privacy:'Video is processed on this device only. Nothing is recorded or uploaded.',begin:'Start!',quit:'End',ready:'Take your places',tip:'Stand the phone or computer somewhere steady, not in your hand. One player per lane, whole body in view. When you stand still, the blue bar should be almost empty.',move:'Move!',call:'One, two, three…',freeze:'Freeze!',tipGreen:'Jump, wave, wiggle. The more you move, the faster it fills.',tipRed:'Do not move!',out:'Out',outSay:n=>'Number '+n+', out!',win:n=>'Number '+n+' wins!',lose:'The wooden doll wins!',caught:n=>'No. '+n+' caught',champ:n=>'No. '+n+' champion',again:'Play again',save:'Save photo',saved:'Photo saved.',nosave:'Saving is not available here. Please take a screenshot.',denied:'The camera did not open. Allow the camera in your browser and press again. If you are in the Claude app, open this in Chrome or Safari.',nocam:'No camera found. Try another device.'}};
+// 每一级：画面变动超过多少比例就算「动了」。数字越小越严格
+const STRICT=[.03,.012,.005];
+const PIXEL=24;      // 一个点的亮度变多少才算变
+const GRACE=900;     // 转头后给大家停下来的时间（毫秒）
+// 音乐：每个数字是一个音（60 = 中央 C，数字越大音越高），0 = 休息。speed 越大越快
+const TUNES={
+ // 舞曲：chords 是和弦，stab / low / drum 每 16 格一小节（x 大鼓，s 拍手，h 镲，o 开镲，b 大鼓加拍手）
+ party:{speed:128,chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],stab:'..x..x....x..x..',low:'..xx..xx..xx..xx',drum:'x.o.b.o.x.o.b.oh',lead:[76,0,0,76,0,0,79,0,76,0,74,0,72,0,74,0, 72,0,0,72,0,0,76,0,72,0,71,0,69,0,0,0]},
+ latin:{speed:98,chords:[[57,60,64],[55,59,62],[53,57,60],[52,56,59]],stab:'x..x..x.x..x..x.',low:'x..x..x.x..x..x.',drum:'x.hsh.shx.hsh.sh',lead:[0,0,69,0,72,0,71,69,0,0,72,0,76,0,74,0, 0,0,74,0,72,0,71,0,69,0,71,0,68,0,0,0]},
+ happy:{speed:150,wave:'triangle',lead:[72,0,76,79,0,76,81,79, 77,0,74,77,0,81,79,0, 76,79,84,0,83,79,76,0, 74,77,76,74,71,74,72,0],bass:[48,55,53,57,48,52,55,48],drum:'x.h.s.h.'},
+ cny:{speed:138,wave:'square',lead:[79,81,84,0,81,79,76,0, 74,76,79,76,74,0,72,0, 76,76,79,81,84,0,86,84, 81,84,79,76,74,79,72,0],bass:[48,48,43,48,45,48,43,48],drum:'x.xxs.xs'},
+ spy:{speed:112,wave:'triangle',lead:[57,0,60,0,63,62,0,0, 57,0,60,64,0,63,0,0, 65,0,64,0,60,0,59,0, 56,59,62,0,57,0,0,0],bass:[45,45,45,45,41,41,40,45],drum:'x..h..s.'}};
+// =====================================================
+
+const $=i=>document.getElementById(i), W=160,H=120,STEP=100;
+const small=document.createElement('canvas');small.width=W;small.height=H;
+const sx=small.getContext('2d',{willReadFrequently:true});
+let T=WORDS.zh,stream=null,P=[],phase='off',left=0,last=0,since=0,prev=null,raf=0,ac=null,shots=[],downloads=null,band=null,round=0,songs=[],track=0;const player=new Audio();
+if(window.claude?.use)window.claude.use('downloads').then(d=>downloads=d,()=>{});
+
+function words(){T=WORDS[$('lang').value];document.documentElement.lang=T.voice;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+ [...$('level').options].forEach((o,i)=>o.textContent=T.levels[i]);[...$('length').options].forEach((o,i)=>o.textContent=T.lengths[i]);[...$('music').options].forEach((o,i)=>o.textContent=T.tunes[i]);songList()}
+const IDS=['lang','players','level','length','music'];
+try{const s=JSON.parse(localStorage.getItem('mutouren')||'{}');IDS.forEach(i=>{if([...$(i).options].some(o=>o.value===s[i]))$(i).value=s[i]})}catch(e){}
+IDS.forEach(i=>$(i).onchange=()=>{words();try{localStorage.setItem('mutouren',JSON.stringify(Object.fromEntries(IDS.map(k=>[k,$(k).value]))))}catch(e){}});
+words();
+
+function show(id){for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)}
+function speak(s,rate=1){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=T.voice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+function beep(f,ms,type='square',v=.12,at=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1000)}
+
+const hz=m=>440*2**((m-69)/12);let hiss=null;
+// 放自己的歌：绿灯播放，红灯暂停，下一轮接着放
+function load(i){track=i%songs.length;player.src=songs[track].url;player.onloadedmetadata=()=>{if(player.duration>90)player.currentTime=player.duration*.25}} // 长歌跳过前奏
+player.onended=()=>{if(songs.length){load(track+1);if(band?.own)player.play().catch(()=>{})}};
+player.onerror=()=>{if(songs.length&&player.src){$('err').textContent=T.bad+' '+songs[track].name;$('err').hidden=false;if($('play').hidden===false)$('tip').textContent=T.bad}};
+function songList(){$('own').hidden=$('music').value!=='own';$('list').textContent=songs.length?T.songs(songs.length)+songs.map(x=>x.name.replace(/\.[^.]+$/,'')).join('、'):T.none}
+$('songs').onchange=e=>{const f=[...e.target.files];if(!f.length)return;songs.forEach(x=>URL.revokeObjectURL(x.url));songs=f.map(x=>({name:x.name,url:URL.createObjectURL(x)}));$('err').hidden=true;load(0);songList()};
+
+function playMusic(){stopMusic();if($('music').value==='own'&&songs.length){band={own:true};player.playbackRate=Math.min(1.2,1+round++*.03);player.play().catch(()=>{});return}const tune=TUNES[$('music').value];if(!ac||!tune)return;const out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+ band={tune,out,step:0,at:ac.currentTime+.05,len:(tune.chords?15:30)/(tune.speed*Math.min(1.45,1+round*.06))};round++;feed()} // 每一轮快一点
+function stopMusic(){player.pause();if(!band)return;if(band.own){band=null;return}band.out.gain.setValueAtTime(0,ac.currentTime);band.out.disconnect();band=null}
+function note(f,at,len,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,at);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g).connect(band.out);o.start(at);o.stop(at+len);return o}
+function hit(at,len,v){if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate/4,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const b=ac.createBufferSource(),g=ac.createGain();b.buffer=hiss;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+len);b.connect(g).connect(band.out);b.start(at);b.stop(at+len)}
+function feed(){if(!band||band.own)return;const b=band,t=b.tune;if(b.at<ac.currentTime)b.at=ac.currentTime+.02; // 提前排好接下来的几个音
+ while(b.at<ac.currentTime+.35){const i=b.step++,m=t.lead[i%t.lead.length],k=t.drum[i%t.drum.length];
+  if(t.chords){const c=t.chords[(i>>4)%t.chords.length],j=i%16;
+   if(t.stab[j]==='x')c.forEach(n=>{note(hz(n+12),b.at,b.len*1.8,'sawtooth',.075);note(hz(n+12)*1.006,b.at,b.len*1.8,'sawtooth',.075)});
+   if(t.low[j]==='x')note(hz(c[0]-24),b.at,b.len*1.4,'sawtooth',.22);
+   if(m&&(i>>6)%2)note(hz(m),b.at,b.len*1.8,'square',.1); // 主旋律隔一段才进来
+   if(k==='x'||k==='b')note(160,b.at,.2,'sine',1).frequency.exponentialRampToValueAtTime(42,b.at+.15);
+   if(k==='s'||k==='b')hit(b.at,.15,.38);if(k==='h')hit(b.at,.03,.14);if(k==='o')hit(b.at,.1,.2);
+   b.at+=b.len;continue}
+  if(m)note(hz(m),b.at,b.len*1.5,t.wave,t.wave==='square'?.12:.34);
+  if(i%2===0)note(hz(t.bass[(i>>2)%t.bass.length]+(i%4?7:0)),b.at,b.len*1.3,'triangle',.4);
+  if(k==='x')note(150,b.at,.16,'sine',.8).frequency.exponentialRampToValueAtTime(45,b.at+.14);
+  if(k==='s')hit(b.at,.13,.3);if(k==='h')hit(b.at,.04,.16);b.at+=b.len}}
+
+async function openCam(){
+ if($('music').value==='own'&&!songs.length){show('home');$('err').textContent=T.need;$('err').hidden=false;return}
+ $('err').hidden=true;$('open').disabled=true;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotAllowedError'};
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+  $('cam').srcObject=stream;await $('cam').play();setup();
+ }catch(e){closeCam();$('err').textContent=/NotFound|Overconstrained/.test(e.name)?T.nocam:T.denied;$('err').hidden=false}
+ $('open').disabled=false}
+function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;cancelAnimationFrame(raf);phase='off';stopMusic();try{speechSynthesis.cancel()}catch(e){}}
+
+function setup(){
+ const n=+$('players').value;shots=[];round=0;
+ P=Array.from({length:n},(_,i)=>({n:i+1,score:0,out:false,run:0}));
+ $('lanes').innerHTML=P.map(p=>`<div class="lane"><b>${p.n}</b><div class="hit" hidden></div><div class="stamp"></div><div class="bar"><i></i></div></div>`).join('');
+ P.forEach((p,i)=>{p.el=$('lanes').children[i];p.fill=p.el.querySelector('i');p.hit=p.el.querySelector('.hit')});
+ show('play');$('begin').hidden=false;prev=null;to('ready');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+
+function to(ph){
+ phase=ph;const c={ready:'set-up',count:'',green:'green',call:'green',red:'red',over:'red'}[ph];$('play').className=c;
+ $('doll').setAttribute('href',ph==='red'||ph==='over'?'#face':'#back');
+ if(ph==='ready'){$('say').textContent=T.ready;$('tip').textContent=T.tip}
+ if(ph==='count'){left=5000;$('begin').hidden=true;$('tip').textContent=T.ready;P.forEach(p=>p.fill.style.width=0)}
+ if(ph==='green'){playMusic();left=band?3000+Math.random()*5500:2500+Math.random()*3500;$('say').textContent=T.move;$('tip').textContent=band?T.tipMusic:T.tipGreen;P.forEach(p=>p.hit.hidden=true);if(!band)speak(T.move)}
+ if(ph==='call'){left=1100+Math.random()*900;$('say').textContent=T.call;speak(T.call,1.3)}
+ if(ph==='red'){stopMusic();left=GRACE+2500+Math.random()*2500;since=0;P.forEach(p=>p.run=0);$('say').textContent=T.freeze;$('tip').textContent=T.tipRed;speak(T.freeze,1.2);beep(880,180)}
+ if(ph==='over')left=2200}
+
+// 比较前后两张小图，算出每条跑道变了多少
+function look(){
+ const v=$('cam'),vw=v.videoWidth,vh=v.videoHeight,s=$('stage');if(!vw||!s.clientWidth)return null;
+ const k=Math.max(s.clientWidth/vw,s.clientHeight/vh),cw=s.clientWidth/k,ch=s.clientHeight/k;
+ sx.setTransform(-1,0,0,1,W,0);sx.drawImage(v,(vw-cw)/2,(vh-ch)/2,cw,ch,0,0,W,H);
+ const d=sx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+ for(let i=0;i<g.length;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+ const old=prev;prev=g;if(!old)return null;
+ let shift=0;for(let i=0;i<g.length;i++)shift+=g[i]-old[i];shift/=g.length; // 灯光整体变亮变暗，不算动
+ const n=P.length,r=P.map(()=>({c:0,x0:W,x1:0,y0:H,y1:0}));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.abs(g[y*W+x]-old[y*W+x]-shift)>PIXEL){const q=r[Math.floor(x*n/W)];q.c++;if(x<q.x0)q.x0=x;if(x>q.x1)q.x1=x;if(y<q.y0)q.y0=y;if(y>q.y1)q.y1=y}
+ r.forEach(q=>q.m=q.c*n/(W*H));return r}
+
+function photo(p,q){ // 证据照
+ const v=$('cam'),s=$('stage'),k=Math.max(s.clientWidth/v.videoWidth,s.clientHeight/v.videoHeight),n=P.length;
+ const lw=s.clientWidth/n,lh=s.clientHeight,c=document.createElement('canvas');c.height=640;c.width=Math.round(Math.min(900,Math.max(300,640*lw/lh)));
+ const x=c.getContext('2d'),z=Math.max(c.width/lw,c.height/lh);
+ x.save();x.translate(c.width/2,c.height/2);x.scale(z,z);x.translate(-(p.n-.5)*lw,-lh/2);
+ x.save();x.translate(s.clientWidth/2,lh/2);x.scale(-k,k);x.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);x.restore();
+ if(q){x.strokeStyle='#d92b2b';x.lineWidth=6/z;x.strokeRect(q.x0/W*s.clientWidth,q.y0/H*lh,(q.x1-q.x0+1)/W*s.clientWidth,(q.y1-q.y0+1)/H*lh)}
+ x.restore();return c}
+
+function kick(p,q){
+ p.out=true;const n=P.length,o=(p.n-1)*W/n;
+ Object.assign(p.hit.style,{left:(q.x0-o)*n/W*100+'%',width:(q.x1-q.x0+1)*n/W*100+'%',top:q.y0/H*100+'%',height:(q.y1-q.y0+1)/H*100+'%'});p.hit.hidden=false;
+ shots.push({p,c:photo(p,q),win:false});p.el.classList.add('out');p.el.querySelector('.stamp').textContent=T.out}
+
+function loop(now){
+ raf=requestAnimationFrame(loop);const dt=now-last;if(dt<STEP)return;last=now;if(dt>450)prev=null;
+ feed();const r=look(),t=Math.min(dt,200);left-=t;
+ if(phase==='ready'){if(r)P.forEach((p,i)=>p.fill.style.width=Math.min(100,r[i].m/STRICT[$('level').value]*50)+'%');return}
+ if(phase==='count'){const n=Math.max(1,Math.ceil(left/1000));if($('say').textContent!==''+n){$('say').textContent=n;beep(520,120)}if(left<=0)to('green');return}
+ if(phase==='green'||phase==='call'){
+  if(r){P.forEach((p,i)=>{if(!p.out){p.score+=Math.min(1,r[i].m/.1)*t/1000/$('length').value;p.fill.style.width=Math.min(100,p.score*100)+'%'}});
+   const w=P.filter(p=>!p.out&&p.score>=1).sort((a,b)=>b.score-a.score)[0];if(w)return finish(w)}
+  if(left<=0)to(phase==='green'&&!band?'call':'red');return}
+ if(phase==='red'){
+  since+=t;
+  if(r&&since>GRACE){
+   const lim=STRICT[$('level').value],shake=r.every(q=>q.m>.45); // 整个画面都变：镜头被碰到，不算
+   const got=[];P.forEach((p,i)=>{if(p.out)return;p.run=!shake&&r[i].m>lim?p.run+1:0;if(p.run>=2){kick(p,r[i]);got.push(p.n)}});
+   if(got.length){$('say').textContent=T.outSay(got.join('、'));speak($('say').textContent);beep(190,500,'sawtooth',.18);left=Math.max(left,2200);
+    if(P.every(p=>p.out)||(P.length>1&&P.filter(p=>!p.out).length===1))return to('over')}}
+  if(left<=0)to('green');return}
+ if(phase==='over'&&left<=0)finish(P.find(p=>!p.out))}
+
+function finish(w){
+ stopMusic();
+ if(w)shots.unshift({p:w,c:photo(w),win:true});
+ $('who').textContent=w?T.win(w.n):T.lose;speak($('who').textContent);[523,659,784,1047].forEach((f,i)=>beep(w?f:f/3,220,'triangle',.2,i*.16));
+ const c=$('proof'),x=c.getContext('2d'),g=16,cap=64;c.width=shots.reduce((a,s)=>a+s.c.width+g,g);c.height=640+cap+g*2;
+ x.fillStyle='#fff6df';x.fillRect(0,0,c.width,c.height);let X=g;x.textAlign='center';x.textBaseline='middle';
+ for(const s of shots){x.drawImage(s.c,X,g);x.fillStyle=s.win?'#2f9e4f':'#d92b2b';x.fillRect(X,g+640,s.c.width,cap);x.fillStyle='#fff';x.font='34px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';x.fillText((s.win?T.champ:T.caught)(s.p.n),X+s.c.width/2,g+640+cap/2,s.c.width-16);X+=s.c.width+g}
+ c.setAttribute('aria-label',$('who').textContent);cancelAnimationFrame(raf);phase='off';$('msg').hidden=true;
+ stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;show('end')}
+
+$('open').onclick=openCam;$('begin').onclick=()=>{if($('music').value==='own'&&songs.length){player.muted=true;player.play().then(()=>{if(!band)player.pause();player.muted=false},()=>player.muted=false)}to('count')};
+$('quit').onclick=()=>{closeCam();show('home')};$('homeb').onclick=()=>show('home');
+$('again').onclick=async()=>{show('home');await openCam()};
+$('save').onclick=()=>$('proof').toBlob(async b=>{
+ let m=T.saved;const filename='mutouren.png';
+ try{if(downloads)await downloads.save({filename,data:b});else if(window.self===window.top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}else m=T.nosave}catch(e){m=T.nosave}
+ $('msg').textContent=m;$('msg').hidden=false},'image/png');
+}
+</script>
+</body>
+</html>

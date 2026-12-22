@@ -4,6 +4,8 @@
 
 **过年版**：`cny/` 文件夹是「过年变装相机」，用 MediaPipe Face Mesh 找脸（Apache-2.0，见 `cny/face/LICENSE.txt`）。
 
+**木头人抓到你**：`mutouren/` 文件夹是镜头游戏，音乐一停就不准动，谁动了就抓谁。只有一个 `index.html`，画面和歌都不会上传。要改喊的话，打开它找「想改字，就改这里」。
+
 - `index.html`：页面和外观
 - `nose.js`：拍照、找脸、相框、三种语言的文字
 - `shapes.js`：立体红鼻子
