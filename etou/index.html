@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>猜词举额头</title>
+<meta name="claude:search" content="一台手机全家玩的猜词派对游戏：手机贴在额头，家人比手画脚，手机往下点是猜对，往上翻是跳过。有华语和马来语词库、红蓝两队计分，也可以加自己的词。黄色海报风格，有个红鼻子人物。Heads Up / charades style party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffc928;--ink:#2b1238;--red:#e3242b;--white:#fff;--ok:#0b8f4d;--skip:#e85d04}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.go{width:100%;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:22px;font-weight:900;padding:14px;box-shadow:0 5px 0 #97101a}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #97101a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{max-width:1000px;margin:auto;padding:22px 18px 40px;display:grid;gap:22px}
+#home h1{font-size:clamp(38px,11vw,52px)}
+.hero svg{display:block;width:100%;max-height:300px}
+.lead{margin:6px 0 0}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:900;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2.5px solid var(--ink);border-radius:14px;background:transparent;padding:6px 14px;font-weight:900}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;font-size:16px;resize:vertical}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.score button{border:0;border-radius:16px;padding:10px;color:#fff;text-align:center}
+.score button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun),0 0 0 7px var(--ink)}
+.score b{display:block;font-size:38px;line-height:1.1;font-weight:900}
+#t0{background:#c4161d}#t1{background:#1552b5}
+.link{border:0;background:none;text-decoration:underline;padding:0 4px}
+#msg{min-height:1.5em;margin:12px 0 0}
+@media(min-width:760px){#home{grid-template-columns:1fr 1fr;align-items:start;padding-top:40px}.hero svg{max-height:none}}
+</style>
+<main id="home">
+  <section class="hero">
+    <h1>猜词举额头</h1>
+    <p class="lead">手机贴额头，家人比手画脚，你来猜。</p>
+    <svg viewBox="0 0 400 300" role="img" aria-label="一个红鼻子的人把手机贴在额头上，手机显示榴莲">
+      <circle cx="200" cy="170" r="138" fill="#ffdf73"/>
+      <path d="M70 300c6-50 50-72 130-72s124 22 130 72z" fill="#1552b5"/>
+      <path d="M200 228c80 0 124 22 130 72H236z" fill="#0f3f8f"/>
+      <path d="M172 215h56v26c-8 16-48 16-56 0z" fill="#c98050"/>
+      <path d="M112 128c-6-74 34-108 90-108s94 36 86 108z" fill="#2b1238"/>
+      <ellipse cx="113" cy="152" rx="14" ry="20" fill="#dd9563"/><ellipse cx="287" cy="152" rx="14" ry="20" fill="#c98050"/>
+      <path d="M118 110h164v48c0 52-34 78-82 78s-82-26-82-78z" fill="#efab78"/>
+      <path d="M240 110h42v48c0 52-34 78-82 78 34-8 48-60 40-126z" fill="#dd9563"/>
+      <path d="M146 150q14-16 28 0M226 150q14-16 28 0" fill="none" stroke="#2b1238" stroke-width="6" stroke-linecap="round"/>
+      <path d="M156 192q44 40 88 0z" fill="#7d1220"/><path d="M164 196h72l-6 8h-60z" fill="#fff"/>
+      <circle cx="200" cy="172" r="21" fill="#e3242b"/><path d="M214 156a21 21 0 0 1-26 33 24 24 0 0 0 26-33z" fill="#b3131b"/><ellipse cx="192" cy="164" rx="6" ry="4.500" fill="#ff9d9d"/>
+      <rect x="98" y="38" width="204" height="98" rx="15" fill="#1b0b24"/><rect x="106" y="46" width="188" height="82" rx="8" fill="#fff"/>
+      <text x="200" y="107" text-anchor="middle" font-size="58" font-weight="900" fill="#2b1238" font-family="Noto Sans SC,PingFang SC,sans-serif">榴莲</text>
+      <path d="M62 300c-14-70-6-130 28-186 6-10 26-8 26 6 0 10-6 18-8 30-6 40 0 84 8 150z" fill="#efab78"/>
+      <path d="M338 300c14-70 6-130-28-186-6-10-26-8-26 6 0 10 6 18 8 30 6 40 0 84-8 150z" fill="#dd9563"/>
+      <path d="M58 300c-6-30-8-54-6-76l62 0c-2 24 0 48 4 76z" fill="#1552b5"/><path d="M342 300c6-30 8-54 6-76h-62c2 24 0 48-4 76z" fill="#0f3f8f"/>
+    </svg>
+    <p><b>往下点头</b>是猜对，<b>往上抬头</b>是跳过。做完动作，把头摆正，才会出下一题。手机要拿稳。</p>
+  </section>
+  <section>
+    <fieldset><legend>轮到哪一队</legend>
+      <div class="score"><button id="t0">红队<b></b></button><button id="t1">蓝队<b></b></button></div>
+      <button class="link" id="reset">分数归零</button>
+    </fieldset>
+    <fieldset><legend>题目（可以选几个）</legend><div class="chips" id="cats"></div></fieldset>
+    <fieldset id="ownBox" hidden><legend><label for="own">自己的词，一行一个</label></legend><textarea id="own" placeholder="例如：阿嬷煮饭"></textarea></fieldset>
+    <fieldset><legend>语言</legend><div class="chips" id="langs"></div></fieldset>
+    <fieldset><legend>时间</legend><div class="chips" id="times"></div></fieldset>
+    <button class="go" id="start">开始</button>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+
+<style>
+#play{position:fixed;inset:0;overflow:hidden;background:var(--sun);z-index:5;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:100vw;height:100dvh;transform:translate(-50%,-50%);container-type:size;text-align:center}
+#stage.r90,#stage.l90{width:100dvh;height:100vw}
+#stage.r90{transform:translate(-50%,-50%) rotate(90deg)}#stage.l90{transform:translate(-50%,-50%) rotate(-90deg)}
+#play.ok{background:var(--ok);color:#fff}#play.no{background:var(--skip);color:#fff}
+#clock{position:absolute;top:3cqh;left:0;right:0;font-size:clamp(24px,11cqh,56px);font-weight:900;line-height:1}
+#clock.hot{color:var(--red)}
+#word{position:absolute;inset:16cqh 5cqw;display:grid;place-content:center;font-weight:900;line-height:1.12}
+#play.taps #word{inset:29cqh 5cqw}
+#word small{display:block;font-weight:500;font-size:.42em;margin-top:.25em;overflow-wrap:anywhere}
+#quit{position:absolute;bottom:2cqh;left:50%;transform:translateX(-50%);border:0;background:none;text-decoration:underline;z-index:3}
+.tap{position:absolute;left:0;right:0;height:50%;border:0;background:none;z-index:2;font-weight:900;display:flex;justify-content:center}
+#tapNo{top:0;align-items:flex-start;padding-top:20cqh}#tapOk{bottom:0;align-items:flex-end;padding-bottom:max(56px,20cqh)}
+</style>
+<div id="play" hidden>
+  <div id="stage">
+    <div id="clock"></div><div id="word" aria-live="polite"></div>
+    <button class="tap" id="tapNo">点上面：跳过</button><button class="tap" id="tapOk">点下面：猜对</button>
+    <button id="quit">结束这回合</button>
+  </div>
+</div>
+
+<style>
+#end{max-width:620px;margin:auto;padding:28px 18px 40px}
+#end h2{font-size:46px}
+#list{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:6px}
+#list button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border:0;border-radius:12px;background:#fff;padding:8px 14px;font-weight:900}
+#list span{flex:none;color:#fff;background:var(--skip);border-radius:8px;padding:2px 10px}#list .y span{background:var(--ok)}
+#home2{display:block;margin:12px auto 0}
+</style>
+<main id="end" hidden>
+  <h2 id="sum"></h2><p id="sub"></p><ul id="list"></ul>
+  <button class="go" id="again"></button><button class="link" id="home2">回到主页</button>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// 词库：每一行是「华语|马来语」，用逗号隔开。要加词，照样子加就可以。
+const BANK={
+ '本地美食':'哥罗面|Mi kolok,砂拉越叻沙|Laksa Sarawak,榴莲|Durian,椰浆饭|Nasi lemak,沙爹|Satay,印度煎饼|Roti canai,拉茶|Teh tarik,千层糕|Kek lapis,竹筒鸡|Manok pansoh,西米虫|Ulat mulong,山竹|Manggis,红毛丹|Rambutan,煎蕊|Cendol,红豆冰|Ais kacang,炒粿条|Kuey teow goreng,鸡饭|Nasi ayam,肉骨茶|Bak kut teh,炸香蕉|Pisang goreng,黄梨|Nanas,椰子水|Air kelapa,粽子|Bakcang,云吞面|Mi wantan,咖喱鸡|Kari ayam,咖椰面包|Roti kaya,菠萝蜜|Nangka',
+ '动物':'犀鸟|Burung kenyalang,人猿|Orang utan,长鼻猴|Monyet belanda,鳄鱼|Buaya,马来熊|Beruang matahari,壁虎|Cicak,水牛|Kerbau,大象|Gajah,长颈鹿|Zirafah,企鹅|Penguin,袋鼠|Kanggaru,螃蟹|Ketam,青蛙|Katak,蛇|Ular,公鸡|Ayam jantan,鸭子|Itik,猫头鹰|Burung hantu,乌龟|Kura-kura,鲨鱼|Ikan yu,蝴蝶|Rama-rama,蚊子|Nyamuk,兔子|Arnab,老虎|Harimau,章鱼|Sotong kurita,蜗牛|Siput',
+ '搞笑动作':'刷牙|Gosok gigi,踩到香蕉皮|Terpijak kulit pisang,打喷嚏|Bersin,钓鱼|Memancing,骑摩托|Tunggang motosikal,睡觉打呼|Tidur berdengkur,换尿布|Tukar lampin,吃到辣椒|Termakan cili,打蚊子|Tepuk nyamuk,肚子痛找厕所|Sakit perut cari tandas,自拍|Swafoto,穿高跟鞋|Pakai kasut tumit tinggi,跳绳|Lompat tali,洗头|Cuci rambut,炒菜|Memasak,抱小孩|Dukung bayi,游泳|Berenang,拔河|Tarik tali,开车遇到塞车|Sangkut dalam jem,偷吃被抓到|Curi makan kena tangkap,唱卡拉OK|Karaoke,看恐怖片|Tonton filem seram,举重|Angkat berat,找不到眼镜|Cari cermin mata,追巴士|Kejar bas',
+ '职业':'医生|Doktor,老师|Guru,警察|Polis,消防员|Bomba,厨师|Tukang masak,小丑|Badut,理发师|Tukang gunting rambut,农夫|Petani,渔夫|Nelayan,司机|Pemandu,飞机师|Juruterbang,摄影师|Jurugambar,魔术师|Ahli silap mata,歌手|Penyanyi,牙医|Doktor gigi,护士|Jururawat,裁缝|Tukang jahit,邮差|Posmen,建筑工人|Buruh binaan,主持人|Pengacara majlis,足球员|Pemain bola sepak,太空人|Angkasawan,保安|Pengawal keselamatan,画家|Pelukis,清洁工|Tukang cuci',
+ '砂拉越':'长屋|Rumah panjang,沙贝琴|Sape,猫城古晋|Kuching bandar kucing,尼亚石洞|Gua Niah,姆鲁山洞|Gua Mulu,舢板|Sampan,达雅节|Hari Gawai,吹筒|Sumpit,伊班战舞|Tarian ngajat,大王花|Bunga rafflesia,拉让江|Sungai Rejang,胡椒|Lada hitam,巴刹|Pasar,雨林音乐节|Festival muzik hutan hujan,米里老油井|Telaga minyak Miri,海马灯塔|Rumah api kuda laut,珠串|Manik,藤篮|Bakul rotan,快艇|Bot ekspres,停电|Bekalan elektrik terputus,下大雨|Hujan lebat,泥泞路|Jalan berlumpur',
+ '过节':'圣诞老人|Santa Claus,圣诞树|Pokok Krismas,驯鹿|Rusa kutub,拆礼物|Buka hadiah,雪人|Orang salji,舞狮|Tarian singa,红包|Angpau,放烟花|Main bunga api,捞生|Yee sang,打麻将|Main mahjong,青包|Duit raya,马来粽|Ketupat,点油灯|Pasang pelita,生日蛋糕|Kek hari jadi,吹蜡烛|Tiup lilin,穿新衣|Pakai baju baru,大扫除|Kemas rumah,团圆饭|Makan besar keluarga,月饼|Kuih bulan,提灯笼|Bawa tanglung,拜年|Ziarah Tahun Baharu Cina,倒数跨年|Kira detik tahun baharu,拍全家福|Gambar keluarga',
+ '家里的东西':'电饭锅|Periuk nasi,风扇|Kipas,冰箱|Peti sejuk,洗衣机|Mesin basuh,扫把|Penyapu,拖鞋|Selipar,雨伞|Payung,马桶|Mangkuk tandas,遥控器|Alat kawalan jauh,枕头|Bantal,牙刷|Berus gigi,镜子|Cermin,吹风机|Pengering rambut,剪刀|Gunting,闹钟|Jam loceng,蚊香|Ubat nyamuk,锅铲|Sudip,水桶|Baldi,梯子|Tangga,衣架|Penyangkut baju,筷子|Penyepit,汤匙|Sudu,沙发|Sofa,冷气机|Penghawa dingin,钥匙|Kunci'
+};
+const OWN='自己的词',KEY='etou-v1';
+let S={cats:['本地美食','动物','搞笑动作'],lang:'both',time:60,own:'',score:[0,0],team:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TEAM=['红队','蓝队'];
+
+function chips(id,opts,on,pick){
+  $(id).innerHTML=opts.map(([v,l])=>`<button aria-pressed="${on(v)}">${l}</button>`).join('');
+  [...$(id).children].forEach((b,i)=>b.onclick=()=>{pick(opts[i][0]);save();home();$(id).children[i].focus()});
+}
+function home(){
+  chips('cats',[...Object.keys(BANK),OWN].map(c=>[c,c]),c=>S.cats.includes(c),c=>S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c]);
+  chips('langs',[['both','华语 + 马来语'],['zh','华语'],['ms','Bahasa Melayu']],v=>S.lang===v,v=>S.lang=v);
+  chips('times',[[60,'60 秒'],[90,'90 秒'],[120,'120 秒']],v=>S.time===v,v=>S.time=v);
+  $('ownBox').hidden=!S.cats.includes(OWN);
+  [0,1].forEach(i=>{$('t'+i).setAttribute('aria-pressed',S.team===i);$('t'+i).lastElementChild.textContent=S.score[i]});
+}
+$('own').value=S.own;$('own').oninput=e=>{S.own=e.target.value;save()};
+[0,1].forEach(i=>$('t'+i).onclick=()=>{S.team=i;save();home()});
+$('reset').onclick=()=>{S.score=[0,0];save();home()};
+const show=id=>{for(const x of['home','play','end'])$(x).hidden=x!==id;scrollTo(0,0)};
+
+// 声音
+let ac;
+function beep(f,d=.12,type='square',when=0){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+
+// 体感：算出屏幕朝向。z=1 屏幕朝天，z=-1 屏幕朝地，0 是直立贴额头
+let up=null;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  up={x:-Math.cos(b)*Math.sin(g),y:Math.sin(b),z:Math.cos(b)*Math.cos(g)};
+  tilt();
+});
+let perms=null,asked=false;
+if(window.claude?.use)claude.use('permissions').then(p=>perms=p,()=>{});
+async function askMotion(){
+  if(up)return;
+  if(perms&&!asked){asked=true;try{await perms.request(['motion'])}catch(e){}}
+  const D=window.DeviceOrientationEvent;
+  if(D?.requestPermission){try{await D.requestPermission()}catch(e){}}
+  for(let i=0;i<10&&!up;i++)await new Promise(r=>setTimeout(r,100));
+}
+function turn(){
+  const c=$('stage').classList;
+  if(innerWidth>innerHeight||!up){c.remove('r90','l90');return}
+  if(Math.abs(up.z)>.5)return;
+  const side=Math.abs(up.x)>Math.abs(up.y);
+  c.toggle('r90',side&&up.x>0);c.toggle('l90',side&&up.x<=0);
+}
+addEventListener('resize',()=>{turn();fit()});
+
+// 一回合
+let phase='idle',deck=[],cur,log=[],endAt=0,timer=0,armed=true,busy=false,steady=0,lock=null,run=0;
+function pool(){
+  const w=[];
+  for(const c of S.cats)if(BANK[c])for(const p of BANK[c].split(',')){const[z,m]=p.split('|');w.push({z,m})}
+  if(S.cats.includes(OWN))for(const l of S.own.split('\n'))if(l.trim())w.push({z:l.trim(),m:''});
+  for(let i=w.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[w[i],w[j]]=[w[j],w[i]]}
+  return w;
+}
+const label=w=>S.lang==='ms'?[w.m||w.z,'']:S.lang==='zh'?[w.z,'']:[w.z,w.m];
+let shown=['',''];
+function put(a,b=''){shown=[a,b];$('word').innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');fit()}
+function fit(){
+  const w=$('word');if(!w.clientWidth)return;
+  let s=Math.min(260,w.clientHeight*.62);w.style.fontSize=s+'px';
+  while(s>22&&(w.scrollWidth>w.clientWidth+1||w.scrollHeight>w.clientHeight+1)){s*=.93;w.style.fontSize=s+'px'}
+}
+async function start(){
+  if(!pool().length){$('msg').textContent=S.cats.includes(OWN)?'先写几个自己的词，或者多选一个题目。':'先选一个题目。';return}
+  $('msg').textContent='';
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  $('start').disabled=$('again').disabled=true;
+  await askMotion();
+  $('start').disabled=$('again').disabled=false;
+  try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+  deck=deck.length>15&&deck.key===S.cats+S.own?deck:Object.assign(pool(),{key:S.cats+S.own});
+  log=[];run++;show('play');$('play').className=up?'':'taps';$('clock').textContent='';$('clock').className='';
+  $('tapNo').hidden=$('tapOk').hidden=true;
+  steady=0;turn();
+  if(up){phase='wait';put('贴上额头','屏幕朝外，头摆正就开始')}else count();
+}
+function count(){
+  phase='count';const me=run;let n=3;
+  const step=()=>{
+    if(me!==run||phase!=='count')return;
+    if(n){put(String(n--));beep(440);setTimeout(step,800);return}
+    beep(880,.3);phase='go';armed=true;busy=false;endAt=Date.now()+S.time*1000;
+    $('tapNo').hidden=$('tapOk').hidden=!!up;
+    next();last=-1;timer=setInterval(tick,100);
+  };step();
+}
+let last=-1;
+function tick(){
+  const s=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  if(s!==last){last=s;$('clock').textContent=s;$('clock').className=s<=10?'hot':'';if(s<=10&&s)beep(660,.06)}
+  if(!s)finish();
+}
+function next(){
+  if(phase!=='go')return;
+  if(!deck.length)deck=Object.assign(pool(),{key:S.cats+S.own});
+  cur=deck.pop();$('play').className=up?'':'taps';put(...label(cur));busy=false;
+}
+function mark(ok){
+  if(phase!=='go'||busy)return;
+  busy=true;armed=false;log.push({t:label(cur).filter(Boolean).join(' · '),ok});cur=null;
+  $('play').className=(ok?'ok':'no')+(up?'':' taps');put(ok?'猜对！':'跳过');
+  if(ok){beep(660,.1);beep(990,.2,'square',.1)}else beep(220,.2,'sawtooth');
+  try{navigator.vibrate?.(ok?80:[40,40,40])}catch(e){}
+  const me=run;
+  if(!up)setTimeout(()=>me===run&&next(),600);else ready=Date.now()+600;
+}
+let ready=0;
+function tilt(){
+  if(phase==='wait'){
+    turn();
+    if(Math.abs(up.z)<.4){steady||=Date.now();if(Date.now()-steady>700)count()}else steady=0;
+  }else if(phase==='go'){
+    if(!armed){if(Math.abs(up.z)<.4&&Date.now()>ready){armed=true;turn();next()}}
+    else if(up.z<-.62)mark(true);
+    else if(up.z>.62)mark(false);
+  }
+}
+function finish(){
+  if(phase==='go'&&cur&&!busy)log.push({t:label(cur).filter(Boolean).join(' · '),ok:false});
+  clearInterval(timer);phase='idle';run++;cur=null;
+  try{lock?.release()}catch(e){}
+  beep(520,.2);beep(390,.2,'square',.2);beep(260,.5,'square',.4);
+  S.score[S.team]+=log.filter(x=>x.ok).length;save();result();show('end');
+}
+function result(){
+  const n=log.filter(x=>x.ok).length;
+  $('sum').textContent=`${TEAM[S.team]}猜对 ${n} 个`;
+  $('sub').textContent=log.length?`总分：红队 ${S.score[0]}，蓝队 ${S.score[1]}。记错了？点那一行就能改。`:`总分：红队 ${S.score[0]}，蓝队 ${S.score[1]}。`;
+  $('list').innerHTML=log.map(x=>`<li><button class="${x.ok?'y':''}">${esc(x.t)}<span>${x.ok?'猜对':'没猜到'}</span></button></li>`).join('');
+  [...$('list').children].forEach((li,i)=>li.firstChild.onclick=()=>{log[i].ok=!log[i].ok;S.score[S.team]+=log[i].ok?1:-1;save();result()});
+  $('again').textContent=`换${TEAM[1-S.team]}玩`;
+}
+$('start').onclick=start;
+$('again').onclick=()=>{S.team=1-S.team;save();start()};
+$('home2').onclick=()=>{S.team=1-S.team;save();home();show('home')};
+$('quit').onclick=()=>{if(phase==='go')finish();else{phase='idle';run++;home();show('home')}};
+$('tapOk').onclick=()=>mark(true);$('tapNo').onclick=()=>mark(false);
+addEventListener('keydown',e=>{if(phase==='go'&&!up){if(e.key==='ArrowDown')mark(true);if(e.key==='ArrowUp')mark(false)}});
+home();
+}
+</script>
+</body>
+</html>

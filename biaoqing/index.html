@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>表情模仿王</title>
+<meta name="claude:search" content="全家一起对着镜头玩的表情模仿游戏。画面出一个搞怪小丑表情，一到四个人一起模仿，倒数后拍照，按眉毛、眼睛、嘴巴和头的角度打分，看谁最像，五回合后拼成一张照片。粉红色海报风格。Face mimic, copy the face party game with camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff8db0;--ink:#2b1238;--red:#d81f33;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--pink);color:var(--ink);font:500 17px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:46px;touch-action:manipulation}
+button:disabled{opacity:.6}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
+.go{width:100%;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:22px;font-weight:900;padding:14px;box-shadow:0 5px 0 #8d0f1e}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8d0f1e}
+.link{border:0;background:none;text-decoration:underline;padding:0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{max-width:980px;margin:auto;padding:22px 18px 40px;display:grid;gap:18px}
+#home h1{font-size:clamp(40px,12vw,56px)}
+#home p{margin:8px 0}
+#big{display:block;width:100%;max-width:420px;margin:auto;border:0;background:none;padding:0}
+#big svg{display:block;width:100%}
+#err{background:#fff;border-radius:14px;padding:10px 14px}
+@media(min-width:760px){#home{grid-template-columns:1fr 1fr;align-items:center;min-height:100%}}
+</style>
+<main id="home">
+  <button id="big" aria-label="换一个表情"></button>
+  <section>
+    <h1>表情模仿王</h1>
+    <p>小丑做什么脸，全家一起做什么脸。倒数到零就拍照，看谁最像。</p>
+    <p>一到四个人玩，一共五回合。把手机立好，大家靠近镜头，光线要够亮。三个人以上，手机打横。</p>
+    <button class="go" id="start">打开镜头</button>
+    <p id="err" role="alert" hidden></p>
+    <p>照片只留在你的手机里，不会传出去。</p>
+  </section>
+</main>
+
+<style>
+#play{position:fixed;inset:0;background:var(--pink);display:grid;grid-template-rows:36dvh minmax(0,1fr);z-index:5}
+#target{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+#pic{flex:1;min-height:0;width:100%}#pic svg{display:block;width:100%;height:100%}
+#name{font-size:clamp(24px,7vw,40px);text-align:center}
+#clock{position:absolute;right:14px;top:8px;font-size:clamp(52px,15vw,96px);font-weight:900;line-height:1;color:var(--red)}
+#turn{position:absolute;left:14px;top:10px;font-weight:900}
+#quit{position:absolute;left:8px;top:32px}
+#cam{position:relative;overflow:hidden;background:#1b0b24}
+#cv{display:block;width:100%;height:100%}
+#ask{position:absolute;left:0;right:0;bottom:0;padding:16px;display:grid;gap:8px;justify-items:center}
+#ask p{margin:0;background:#fff;border-radius:12px;padding:6px 14px;font-weight:900;text-align:center}
+#ask .go{max-width:360px}
+@media(orientation:landscape){#play{grid-template:minmax(0,1fr)/34vw minmax(0,1fr)}}
+</style>
+<div id="play" hidden>
+  <div id="target"><div id="pic"></div><h2 id="name"></h2><div id="turn"></div><div id="clock"></div><button class="link" id="quit">结束</button></div>
+  <div id="cam"><canvas id="cv"></canvas><div id="ask"><p id="say" role="status"></p><button class="go" id="all">人齐了，开始</button></div></div>
+</div>
+<video id="video" playsinline muted style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+
+<style>
+#end{max-width:640px;margin:auto;padding:24px 18px 40px;text-align:center}
+#end h2{font-size:clamp(34px,9vw,48px);margin-bottom:14px}
+#photo{width:100%;display:block;border-radius:14px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .go{font-size:19px}#save{background:#1552b5;box-shadow:0 5px 0 #0c3375}
+</style>
+<main id="end" hidden>
+  <h2 id="who"></h2><canvas id="photo"></canvas>
+  <div class="two"><button class="go" id="save">保存照片</button><button class="go" id="again">再玩一次</button></div>
+  <p id="msg" role="status"></p><button class="link" id="back">回到主页</button>
+</main>
+
+<script src="../cny/face/face_mesh.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),FACE='../cny/face/';
+// ================= 想改，就改这里 =================
+const ROUNDS=5,SECONDS=6;   // 一局几回合；每回合几秒
+// 每个表情：mo 张嘴 0到1，mw 嘴宽(正)或嘟嘴(负)，sm 嘴角上(正)下(负)，el er 左右眼 -1闭 0正常 1瞪大，
+// br 眉毛高(正)低(负)，ro 歪头，ya 转头，sh 歪嘴。没有写的就是不计分。x 是画面上的小装饰。
+const LIST=[
+ {n:'吓到下巴掉',mo:1,el:1,er:1,br:1},
+ {n:'亲一个',mw:-1,el:-1,er:-1,x:'heart'},
+ {n:'放电眨眼',el:-1,er:0,sm:1,mw:.6,x:'star'},
+ {n:'笑到看不见眼睛',mo:.5,mw:1,sm:1,el:-1,er:-1},
+ {n:'歪头装可爱',ro:1,sm:1,mw:.6,x:'heart'},
+ {n:'睡到流口水',ro:1,el:-1,er:-1,mo:.45,x:'zzz'},
+ {n:'气到冒烟',br:-1,sm:-.8,mw:-.3,x:'steam'},
+ {n:'嘴巴歪掉',sh:1,br:.5},
+ {n:'不要跟你好',ya:1,sm:-.8,el:-1,er:-1},
+ {n:'超大哈欠',mo:1,el:-1,er:-1},
+ {n:'吃到酸柑',mw:-.8,el:-1,er:-1,br:-1,x:'sweat'},
+ {n:'硬挤假笑',mw:1,sm:.6,el:1,er:1,br:1}
+];
+// ==================================================
+
+// ---------- 画小丑 ----------
+function clown(p){
+  const v=k=>p[k]||0,X=v('ya')*20,mx=X+v('sh')*22,w=32*(1+.5*v('mw')),h=v('mo')*46,s=v('sm')*13,my=42-h*.25;
+  const eye=(x,e)=>e<-.5?`<path d="M${x-15} -14q15 13 30 0" fill="none" stroke="#2b1238" stroke-width="6"/>`:`<ellipse cx="${x}" cy="-17" rx="${13+3*e}" ry="${16+7*e}" fill="#fff" stroke="#2b1238" stroke-width="3"/><circle cx="${x+X*.25}" cy="-15" r="${7-e*1.5}" fill="#2b1238"/>`;
+  const by=-45-13*v('br'),t=v('br')<0?9:v('sm')<-.5?-7:0;
+  const mouth=v('mw')<-.7?`<path d="M${mx-13} ${my}q4-14 13-7 9-7 13 7-4 15-13 15t-13-15z" fill="#d81f33"/><path d="M${mx-6} ${my+1}h12" stroke="#7d1220" stroke-width="4"/>`
+   :h>8?`<path d="M${mx-w} ${my-s}Q${mx} ${my-8+s*.6} ${mx+w} ${my-s}Q${mx+w*.9} ${my+h*1.25+s} ${mx} ${my+h*1.25+s}T${mx-w} ${my-s}z" fill="#7d1220" stroke="#d81f33" stroke-width="6"/><ellipse cx="${mx}" cy="${my+h*.95+s*.8}" rx="${w*.5}" ry="${h*.22}" fill="#ff7f93"/>`
+   :v('mw')>.8?`<path d="M${mx-w} ${my-s-3}Q${mx} ${my+s*.7} ${mx+w} ${my-s-3}Q${mx+w*.7} ${my+20} ${mx} ${my+20}T${mx-w} ${my-s-3}z" fill="#fff" stroke="#d81f33" stroke-width="6"/><path d="M${mx-w*.8} ${my+6}h${w*1.6}M${mx} ${my-2}v20M${mx-w*.45} ${my-4}v20M${mx+w*.45} ${my-4}v20" stroke="#2b1238" stroke-width="2"/>`
+   :`<path d="M${mx-w} ${my-s}Q${mx} ${my+s*1.8} ${mx+w} ${my-s}" fill="none" stroke="#d81f33" stroke-width="9"/>`;
+  const deco={heart:'<path id="h" d="M88-70c-14-20-34 0 0 22 34-22 14-42 0-22z" fill="#d81f33"/>',star:'<path d="M92-86l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#fff"/>',zzz:'<path d="M78-60h18l-18 20h18M102-92h13l-13 15h13" fill="none" stroke="#1552b5" stroke-width="6"/><path d="M-24 62q-8 16 0 20 8-4 0-20z" fill="#7cc8ff"/>',steam:'<path d="M-104-40q-14-10-4-22t-6-22M104-40q14-10 4-22t6-22" fill="none" stroke="#fff" stroke-width="8"/>',sweat:'<path d="M70-72q-12 20 0 25 12-5 0-25zM-72-66q-10 17 0 21 10-4 0-21z" fill="#7cc8ff"/>'}[p.x]||'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="475" viewBox="-125 -134 250 247" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${p.n}"><g transform="rotate(${v('ro')*24})"><g fill="#1f9fd6"><circle cx="-82" cy="-22" r="27"/><circle cx="-88" cy="14" r="22"/><circle cx="-68" cy="-54" r="22"/></g><g fill="#167bb0"><circle cx="82" cy="-22" r="27"/><circle cx="88" cy="14" r="22"/><circle cx="68" cy="-54" r="22"/></g><path d="M-76-8C-76-66-44-90 0-90S76-66 76-8 48 100 0 100-76 50-76-8z" fill="#ffe3bd"/><path d="M30-86C62-76 76-52 76-8 76 50 48 100 0 100 52 70 66-20 30-86z" fill="#f7c993"/><path d="M-26-84L4-128 30-83Q0-94-26-84z" fill="#ffd23f"/><circle cx="4" cy="-104" r="0"/><g fill="#ff9d9d" opacity=".7"><circle cx="${-50+X}" cy="22" r="13"/><circle cx="${50+X}" cy="22" r="13"/></g>${eye(-32+X,v('el'))}${eye(32+X,v('er'))}<path d="M${-48+X} ${by}Q${-32+X} ${by-9} ${-16+X} ${by+t}M${48+X} ${by}Q${32+X} ${by-9} ${16+X} ${by+t}" fill="none" stroke="#2b1238" stroke-width="7"/>${mouth}<circle cx="${X*1.3}" cy="10" r="17" fill="#e3242b"/><ellipse cx="${X*1.3-6}" cy="4" rx="5" ry="4" fill="#ffb3b3"/></g>${deco}</svg>`;
+}
+let demo=0;$('big').innerHTML=clown(LIST[0]);$('big').onclick=()=>{$('big').innerHTML=clown(LIST[demo=(demo+1)%LIST.length])};
+
+// ---------- 从脸上的点，算出表情 ----------
+const cl=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x));
+function raw(m,vw,vh){ // m：468 点；先把头转正再量
+  const P=i=>[(1-m[i].x)*vw,m[i].y*vh],a=P(263),b=P(33),r=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(-r),s=Math.sin(-r);
+  const q=i=>{const[x,y]=P(i);return[x*c-y*s,x*s+y*c]},d=(i,j)=>{const A=q(i),B=q(j);return Math.hypot(A[0]-B[0],A[1]-B[1])},y=i=>q(i)[1],x=i=>q(i)[0];
+  const U=d(10,2),E=d(33,263),ey=(y(33)+y(263)+y(133)+y(362))/4;
+  return{mo:d(13,14)/U,mw:d(61,291)/E,sm:((y(61)+y(291))/2-ey)/U,
+    el:d(386,374)/d(362,263),er:d(159,145)/d(33,133), // 镜像后，画面左边的眼睛是 263 那边
+    br:(ey-(y(105)+y(334)+y(107)+y(336))/4)/U,ro:r,ya:(x(1)-(x(234)+x(454))/2)/Math.abs(x(454)-x(234)),sh:((x(61)+x(291))/2-(x(168)+x(2))/2)/E};
+}
+function norm(f,b){ // b：板着脸时的样子
+  const e=k=>{const q=f[k]/b[k]-1;return cl(q<0?q/.5:q/.22)},mw=f.mw/b.mw-1,sm=b.sm-f.sm,br=f.br-b.br;
+  return{mo:cl((f.mo-b.mo)/.38,0),mw:cl(mw<0?mw/.24:mw/.24),sm:cl(sm<0?sm/.05:sm/.07),el:e('el'),er:e('er'),br:cl(br<0?br/.045:br/.06),ro:cl((f.ro-b.ro)/.36),ya:cl((f.ya-b.ya)/.2),sh:cl((f.sh-b.sh)/.09)};
+}
+const KEYS=['mo','mw','sm','el','er','br','ro','ya','sh'];
+const flip=t=>({...t,el:t.er,er:t.el,ro:-t.ro,ya:-t.ya,sh:-t.sh});
+function like(v,t){ // 左右反过来做也算对
+  const one=t=>{let s=0,w=0;for(const k of KEYS){if(t[k]==null||t[k]!==t[k])continue;const W=.35+Math.abs(t[k]);w+=W;s+=W*cl(1-Math.abs(v[k]-t[k])/Math.max(.8,Math.abs(t[k])),0)}return s/w};
+  return Math.round(100*Math.max(one(t),one(flip(t)))**.85);
+}
+self.__t={raw,norm,like,LIST};
+
+// ---------- 声音 ----------
+let ac;
+const tone=(f,ms=120,type='triangle',when=0,v=.25)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1000)};
+function speak(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='zh-CN';u.rate=1.15;u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- 镜头和人 ----------
+const cv=$('cv'),g=cv.getContext('2d'),COL=['#d81f33','#1552b5','#0b8f4d','#7b2fbe'],CN=['红色','蓝色','绿色','紫色'],FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+let W=0,H=0,D=1,stream=null,mesh=null,raf=0,mode='off',faces=[],P=[],round=0,deck=[],left=0,last=0,hold=0,shots=[],still=null,flash=0,seenAt=0,downloads=null;
+window.claude?.use?.('downloads').then(d=>downloads=d,()=>{});
+function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function found(res){
+  seenAt=performance.now();
+  faces=(res.multiFaceLandmarks||[]).map(m=>{const q=i=>[W*(1-m[i].x),H*m[i].y],t=q(10),c=q(152),n=q(4);
+    return{f:raw(m,W,H),x:(t[0]+c[0])/2,y:(t[1]+c[1])/2,h:Math.hypot(t[0]-c[0],t[1]-c[1]),n}}).filter(f=>f.x>0&&f.x<W&&f.y>0&&f.y<H).sort((a,b)=>a.x-b.x);
+  if(mode==='ask')P=faces.slice(0,4).map((f,i)=>({i,f,at:seenAt,s:0,sum:[],now:0,best:0}));
+  else{ // 每张脸认回最近的那个人
+    const free=[...faces],pairs=P.flatMap(p=>free.map(f=>({p,f,d:Math.hypot(f.x-p.f.x,f.y-p.f.y)}))).sort((a,b)=>a.d-b.d),up=new Set,uf=new Set;
+    for(const{p,f,d}of pairs)if(!up.has(p)&&!uf.has(f)&&d<W*.45){up.add(p);uf.add(f);p.f=f;p.at=seenAt;
+      if(mode==='calm')p.sum.push(f.f);
+      if(mode==='pose'){p.now=like(norm(f.f,p.b),deck[round]);if(left<.7)p.best=Math.max(p.best,p.now)}}
+  }
+}
+// 只把画面上看得到的部分拿去找脸，脸会大一些，站远一点也找得到
+const inp=document.createElement('canvas'),ix=inp.getContext('2d');
+async function watch(){const v=$('video'),me=stream;while(stream===me&&stream){if(v.readyState>=2&&W&&H)try{
+    const k=Math.max(W/v.videoWidth,H/v.videoHeight),w=W/k,h=H/k,z=Math.min(1,1000/Math.max(w,h));
+    const a=Math.round(w*z),b=Math.round(h*z);if(inp.width!==a||inp.height!==b){inp.width=a;inp.height=b}
+    ix.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,a,b);await mesh.send({image:inp})}catch(e){}await new Promise(r=>requestAnimationFrame(r))}}
+const here=(p,now)=>now-p.at<700;
+function badge(p,now){
+  const f=p.f;if(!f)return;const r=f.h*.085;
+  const q=g.createRadialGradient(f.n[0]-r*.3,f.n[1]-r*.4,r*.1,f.n[0],f.n[1],r);q.addColorStop(0,'#ff9a9a');q.addColorStop(.35,'#e3242b');q.addColorStop(1,'#98101b');g.fillStyle=q;g.beginPath();g.arc(...f.n,r,0,7);g.fill();
+  const w=Math.max(84,f.h*.72),h=Math.max(28,f.h*.2),x=cl(f.x-w/2,4,W-w-4),y=Math.max(4,f.y-f.h*.72-h);
+  g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,w,h,h/2);g.fill();
+  const s=mode==='show'?p.best:p.now;
+  if(mode==='pose'||mode==='show'){g.save();g.beginPath();g.roundRect(x,y,w,h,h/2);g.clip();g.fillStyle=COL[p.i];g.fillRect(x,y,w*s/100,h);g.restore()}
+  g.lineWidth=3;g.strokeStyle=COL[p.i];g.beginPath();g.roundRect(x,y,w,h,h/2);g.stroke();
+  g.font=`900 ${h*.62}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const t=mode==='pose'||mode==='show'?s+' 分':CN[p.i];g.strokeStyle='#fff';g.lineWidth=h*.18;g.strokeText(t,x+w/2,y+h*.54);g.fillStyle='#2b1238';g.fillText(t,x+w/2,y+h*.54);
+  if(mode==='show'&&p.win){const c=h*1.1,X=x+w/2,Y=y-2;g.fillStyle='#ffd23f';g.strokeStyle='#2b1238';g.lineWidth=3;g.beginPath();g.moveTo(X-c,Y);g.lineTo(X-c*1.1,Y-c);g.lineTo(X-c*.45,Y-c*.5);g.lineTo(X,Y-c*1.2);g.lineTo(X+c*.45,Y-c*.5);g.lineTo(X+c*1.1,Y-c);g.lineTo(X+c,Y);g.closePath();g.fill();g.stroke()}
+}
+function camera(){const v=$('video'),k=Math.max(W/v.videoWidth,H/v.videoHeight);g.save();g.translate(W/2,H/2);g.scale(-k,k);g.drawImage(v,-v.videoWidth/2,-v.videoHeight/2,v.videoWidth,v.videoHeight);g.restore()}
+
+// ---------- 规则 ----------
+function frame(now){
+  raf=requestAnimationFrame(frame);const dt=Math.min(.2,(now-last)/1000);last=now;if(!W||!$('video').videoWidth)return;
+  g.setTransform(D,0,0,D,0,0);
+  if(mode==='show'){g.drawImage(still,0,0,W,H)}else{camera();for(const p of P)if(here(p,now))badge(p,now)}
+  if(flash>0){g.fillStyle=`rgba(255,255,255,${flash})`;g.fillRect(0,0,W,H);flash-=dt*2.5}
+  if(mode==='ask'){$('say').textContent=!seenAt?'正在准备找脸，等几秒……':P.length?`看到 ${P.length} 个人`:'还没看到脸，靠近一点';$('all').disabled=!P.length}
+  if(mode==='calm'){hold-=dt;$('clock').textContent=Math.max(1,Math.ceil(hold));if(hold<=0)calm()}
+  if(mode==='pose'){const w=Math.ceil(left);left-=dt;const n=Math.max(0,Math.ceil(left));if(n<w&&n&&n<4)tone(660,110,'square',0,.12);$('clock').textContent=n||'';if(left<=0)shoot(now)}
+  if(mode==='show'&&(hold-=dt)<=0){round++;round<ROUNDS?pose():finish()}
+}
+function calm(){
+  P=P.filter(p=>p.sum.length>2);
+  if(!P.length){mode='ask';$('ask').hidden=false;$('name').textContent='刚才没看到脸，再来一次';$('clock').textContent='';return}
+  for(const p of P){p.b={};for(const k of KEYS){const a=p.sum.map(f=>f[k]).sort((x,y)=>x-y);p.b[k]=a[a.length>>1]}}
+  pose();
+}
+function pose(){
+  const t=deck[round];mode='pose';left=SECONDS;$('pic').innerHTML=clown(t);$('name').textContent=t.n;$('turn').textContent=`${round+1} / ${ROUNDS}`;
+  for(const p of P){p.now=p.best=0;p.win=false}speak(t.n);
+}
+function shoot(now){
+  const top=Math.max(...P.map(p=>here(p,now)?p.best:p.best=0));
+  for(const p of P){p.win=top>0&&p.best===top;p.s+=p.best}
+  camera();mode='show';for(const p of P)if(here(p,now))badge(p,now);
+  still=document.createElement('canvas');still.width=cv.width;still.height=cv.height;still.getContext('2d').drawImage(cv,0,0);
+  const w=P.filter(p=>p.win).map(p=>CN[p.i]).join('和'),t=!top?'没有人入镜！':P.length<2?`${top} 分！`:w+'最像！';
+  shots.push({c:still,t,p:deck[round]});flash=1;hold=3.4;$('name').textContent=t;$('clock').textContent='';
+  tone(1800,50,'square',0,.2);tone(900,60,'square',.07,.2);[523,659,784].forEach((f,i)=>tone(f,200,'triangle',.35+i*.12));speak(t);
+}
+const pic=p=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml,'+encodeURIComponent(clown(p))});
+async function finish(){
+  cancelAnimationFrame(raf);mode='off';stop();
+  const S=520,G=16,B=70,c=$('photo'),x=c.getContext('2d'),R=[...P].sort((a,b)=>b.s-a.s),top=R[0].s,win=R.filter(p=>p.s===top).map(p=>CN[p.i]).join('和');
+  const cells=shots.length+1,rows=Math.ceil(cells/2);c.width=2*(S+G)+G;c.height=rows*(S+B+G)+G;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';
+  for(let i=0;i<shots.length;i++){const s=shots[i],X=G+i%2*(S+G),Y=G+(i>>1)*(S+B+G),k=Math.max(S/s.c.width,S/s.c.height),w=S/k,h=S/k;
+    x.drawImage(s.c,(s.c.width-w)/2,(s.c.height-h)/2,w,h,X,Y,S,S);
+    const m=await pic(s.p);x.fillStyle='#ff8db0';x.beginPath();x.roundRect(X+S-172,Y+S-160,164,152,20);x.fill();if(m)x.drawImage(m,X+S-163,Y+S-157,146,145);
+    x.fillStyle='#2b1238';x.font=`900 34px ${FONT}`;x.fillText(`${s.p.n}：${s.t}`,X+S/2,Y+S+B/2,S)}
+  const i=shots.length,X=G+i%2*(S+G),Y=G+(i>>1)*(S+B+G);x.fillStyle='#ffd23f';x.fillRect(X,Y,S,S+B);
+  x.fillStyle='#2b1238';x.font=`900 58px ${FONT}`;x.fillText('表情模仿王',X+S/2,Y+90);
+  R.forEach((p,j)=>{const y=Y+190+j*92;x.fillStyle=COL[p.i];x.beginPath();x.roundRect(X+40,y-36,S-80,74,20);x.fill();x.fillStyle='#fff';x.font=`900 40px ${FONT}`;x.fillText(`${CN[p.i]}　${p.s} 分`,X+S/2,y+2)});
+  const t=P.length<2?`总共 ${top} 分！`:`${win}是模仿王！`;$('who').textContent=t;$('msg').textContent='';speak(t);[523,659,784,1047].forEach((f,i)=>tone(f,240,'triangle',i*.14));show('end');
+}
+const show=id=>{for(const i of['home','play','end'])$(i).hidden=i!==id;scrollTo(0,0)};
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
+function leave(){cancelAnimationFrame(raf);mode='off';stop();show('home')}
+async function start(){
+  $('err').hidden=true;$('start').disabled=true;let bad='';
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('video').srcObject=stream;await $('video').play()}
+  catch(e){bad='镜头没有打开。请允许使用镜头，再按一次。如果是在 Claude 或 WhatsApp 里，请改用 Chrome 或 Safari 打开。'}
+  $('start').disabled=false;
+  if(!bad){
+    deck=[...LIST];for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+    P=[];faces=[];shots=[];round=0;seenAt=0;mode='ask';$('ask').hidden=false;$('all').disabled=true;$('pic').innerHTML=clown({n:'板着脸'});$('name').textContent='全部人先站好';$('clock').textContent=$('turn').textContent='';
+    show('play');size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    try{if(!mesh){mesh=new FaceMesh({locateFile:n=>FACE+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:4,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5});await mesh.initialize()}watch()}
+    catch(e){mesh=null;bad='找脸的工具载入失败。请检查网络，再试一次。'}
+  }
+  if(bad){leave();$('err').textContent=bad;$('err').hidden=false}
+}
+$('start').onclick=start;$('quit').onclick=leave;$('back').onclick=()=>show('home');$('again').onclick=()=>{show('home');start()};
+$('all').onclick=()=>{mode='calm';hold=3;for(const p of P)p.sum=[];$('ask').hidden=true;$('name').textContent='先板着脸，不要笑！';speak('先板着脸，不要笑！')};
+$('save').onclick=()=>$('photo').toBlob(async b=>{
+  let m='照片已保存。';const filename='biaoqing.jpg',file=new File([b],filename,{type:'image/jpeg'});
+  try{
+    if(downloads)await downloads.save({filename,data:b});
+    else if(self===top&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});m=''}catch(e){if(e.name!=='AbortError')throw e;m=''}}
+    else if(self===top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    else throw 0;
+  }catch(e){m='这里不能直接保存，请用截图。'}
+  $('msg').textContent=m;
+},'image/jpeg',.9);
+}
+</script>
+</body>
+</html>
