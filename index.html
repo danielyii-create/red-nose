@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>红鼻子相机</title>
+<meta name="claude:search" content="A red clown nose camera by Jubilee Red Nose, in Chinese, English and Malay. A person takes or picks a photo, a glossy red foam nose lands on every face, and they pick a birthday, school show or plain frame, add a name and save it with the logo and a WhatsApp booking QR code. A deep teal velvet stage curtain under a spotlight, with one big red nose. Also known as a clown nose filter or photo booth.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--sun:#0b3035;--ink:#06191c;--ivory:#fbf1e2;--red:#d9141c;--glass:rgba(251,241,226,.12);--line:rgba(251,241,226,.34);
+/* 丝绒幕布：直的褶子、中间一束舞台灯、下面暗下去 */
+--velvet:linear-gradient(180deg,rgba(3,14,16,.55),rgba(3,14,16,0) 22%,rgba(3,14,16,0) 55%,rgba(3,14,16,.86) 88%),radial-gradient(ellipse 75% 46% at 50% 38%,rgba(255,226,180,.34),rgba(255,226,180,.1) 52%,rgba(255,226,180,0) 74%),repeating-linear-gradient(90deg,#072327 0,#0d3d43 14px,#17575e 25px,#0f444a 34px,#082a2f 47px,#061f23 54px,#0c3a40 66px,#134c53 74px,#072327 88px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--velvet) fixed var(--sun);color:var(--ivory);font:16px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,.btn{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;min-height:48px;padding:12px 18px;border:1px solid var(--line);border-radius:24px;background:var(--glass);color:var(--ivory);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+button:disabled{opacity:.5}
+.main{background:linear-gradient(180deg,#ea2a2d,#c50d16);border-color:#ff7a6c;color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:12px 16px 8px;text-align:center}#logo{height:58px;width:auto;display:block;margin:0 auto}.editing header{display:none}.editing #stage{margin-top:12px}
+h1{margin:0;font:700 26px/1.25 "Noto Serif SC","Songti SC",Georgia,serif}
+#stage{flex:1 1 0;min-height:250px;margin:0 16px;position:relative;display:flex;align-items:center;justify-content:center}
+#view{max-width:100%;max-height:100%;border-radius:14px;display:block}#view.edit{box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#view.edit{touch-action:none;cursor:grab}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:400 140px/1 "ZCOOL KuaiLe",sans-serif;color:#fff;-webkit-text-stroke:4px var(--red);pointer-events:none}
+#msg{margin:8px 16px 0;min-height:48px;text-align:center;display:grid;place-items:center}
+</style>
+<header><canvas id="logo" width="600" height="230" role="img" aria-label="Jubilee Red Nose"></canvas><h1 data-t="title">红鼻子相机</h1></header>
+<div id="stage"><canvas id="view" width="900" height="900" role="img" aria-label="相机画面"></canvas><div id="count" hidden></div></div>
+<div id="msg" role="status"></div>
+<style>
+.bar{padding:6px 16px 14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;max-width:560px;width:100%;margin:0 auto}
+.btn{position:relative;overflow:hidden}
+.btn input{position:absolute;inset:0;opacity:0;font-size:60px;cursor:pointer;width:100%;height:100%}
+#home .big{box-shadow:0 10px 26px rgba(0,0,0,.4);flex:1 1 40%;min-height:64px;font-size:20px;border-radius:32px}
+#shot{width:76px;height:76px;border-radius:50%;padding:0;background:radial-gradient(circle at 36% 30%,#ff6a5c,#e0181d 38%,#8c0610);border:5px solid var(--ivory);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+#live button:not(#shot){min-width:92px}
+.seg{display:flex;width:100%;background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:3px}
+.seg button{background:none;border:0;flex:1;min-height:44px;padding:6px;border-radius:21px}
+.seg [aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;width:100%}
+.set input:not([type=range]){font-family:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:rgba(3,16,18,.62);color:var(--ivory)}
+.set input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
+.two{display:flex;gap:8px}.two input:last-child{flex:0 1 150px}
+#lang{width:280px;margin:0 calc(50% - 140px);background:none;border-color:transparent}#lang button{font-size:15px}#lang [aria-pressed=true]{background:var(--glass);color:var(--ivory)}
+#sheet{position:fixed;inset:0;background:var(--velvet) var(--sun);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;z-index:2;overflow:auto;text-align:center}
+#sheet>img{flex:1 1 0;min-height:240px;max-width:100%;object-fit:contain;-webkit-touch-callout:default}
+#share{flex:none;width:100%;max-width:360px;min-height:60px;font-size:20px;border-radius:30px}#send{background:rgba(3,16,18,.62);border:1px solid var(--line);border-radius:16px;padding:10px 14px;max-width:420px}
+#sheet h2{margin:6px 0 0;font:700 22px/1.3 "Noto Serif SC","Songti SC",Georgia,serif}
+#book{display:flex;gap:14px;align-items:center;background:var(--ivory);border-radius:18px;padding:12px;text-align:left;text-decoration:none;color:var(--ink)}
+#book canvas{width:104px;height:104px;flex:none}#book b{display:block;color:var(--red);font-size:20px}
+</style>
+<div class="bar" id="home">
+ <label class="btn main big"><span data-t="other">拍别人</span><input id="snap" type="file" accept="image/*" capture="environment"></label>
+ <label class="btn main big"><span data-t="selfie">自拍</span><input id="self" type="file" accept="image/*" capture="user"></label>
+ <label class="btn"><span data-t="pick">选相片</span><input id="pick" type="file" accept="image/*"></label>
+ <button id="open" data-t="open">边看边拍</button>
+ <div class="seg" id="lang"><button data-v="zh">中文</button><button data-v="en">English</button><button data-v="ms">Melayu</button></div>
+</div>
+<div class="bar" id="live" hidden>
+ <button id="flip" data-t="flip">换镜头</button><button id="shot" aria-label="拍照"></button><button id="close" data-t="close">关镜头</button>
+</div>
+<div class="bar" id="edit" hidden>
+ <div class="seg" id="frame"><button data-v="plain" data-t="plain">普通</button><button data-v="bday" data-t="bday">生日会</button><button data-v="school" data-t="school">学校表演</button></div>
+ <div class="set"><label for="words" id="wl">文字</label><div class="two"><input id="words" type="text" maxlength="30" autocomplete="off"><input id="date" type="date" aria-label="日期"></div>
+ <label for="size" data-t="size">鼻子大小</label><input id="size" type="range" min="60" max="160" value="100"></div>
+ <button id="again" data-t="again">重拍</button><button class="main" id="save" data-t="save">保存 / 分享</button>
+</div>
+<div id="sheet" hidden><img id="out" alt=""><div id="how"></div>
+ <button class="main" id="share" data-t="share" hidden>分享相片</button><div id="send" data-t="send"></div>
+ <h2 data-t="ask">想请小丑 Jubi 来你的生日会？</h2>
+ <a id="book" target="_blank" rel="noopener"><canvas id="qr" width="330" height="330" role="img" aria-label="WhatsApp QR code"></canvas><span><span data-t="wa">点这里或扫码 WhatsApp 预约</span><b>016-323 4624</b></span></a>
+ <button id="back" data-t="back">返回</button></div>
+
+<script src="brand.js"></script>
+<script src="models.js"></script>
+<script src="human.js"></script>
+<script src="shapes.js"></script>
+<script src="nose.js"></script>
+</body></html>
