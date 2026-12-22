@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>大嘴吃榴莲</title>
+<meta name="claude:search" content="A silly camera party game for one or two players. Food flies at your face: open your mouth to eat durian and chicken, shut it to dodge chillies, smelly socks and fish bones. Your mouth is shown comically enlarged, wrong bites make you breathe fire, and the funniest faces are kept as a photo sheet. In Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffcf24;--red:#d81f33;--ink:#3a0d18;--big:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,.big{font-family:var(--big);font-weight:400;line-height:1.08;margin:0}
+button{font:400 24px/1.1 var(--big);color:var(--ink);background:#fff;border:0;border-radius:16px;min-height:60px;padding:8px 22px;cursor:pointer;box-shadow:0 5px 0 #0003}
+button.go{background:var(--red);color:#fff;box-shadow:0 5px 0 #85101e}button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.6}:focus-visible{outline:4px solid #1463d8;outline-offset:3px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{min-height:100%;display:grid;grid-template-rows:minmax(240px,1fr) auto}
+#home svg{width:100%;height:100%;display:block;max-height:58vh}
+.in{padding:8px max(20px,5vw) 36px;display:grid;gap:14px;max-width:900px}
+.in h1{font-size:clamp(42px,9vw,76px)}.in p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:14px}#err{background:#fff;border-radius:12px;padding:12px 16px}.note{font-size:14px}
+</style>
+<main id="home">
+<svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<ellipse cx="450" cy="225" rx="300" ry="175" fill="#d81f33"/><path d="M150 225A300 175 0 0 0 750 225h-40A260 140 0 0 1 190 225z" fill="#a81426"/>
+<ellipse cx="450" cy="225" rx="245" ry="128" fill="#3a0d18"/><path d="M262 143Q450 60 638 143L622 178Q450 214 278 178z" fill="#fff"/><path d="M350 108v84M450 98v98M550 108v84" stroke="#e5dcd2" stroke-width="5"/>
+<path d="M300 300q150-105 300 0-60 53-150 53t-150-53z" fill="#ff7d8b"/><path d="M450 262v70" stroke="#d81f33" stroke-width="6" stroke-linecap="round"/>
+<g id="art"></g></svg>
+<section class="in"><h1>大嘴吃榴莲</h1>
+<p>好吃的飞过来，<b>张大嘴</b>吃掉它。辣椒、臭袜子、鱼骨头飞过来，<b>赶快闭嘴</b>！小心，有些到嘴边才突然变样。</p>
+<p id="err" role="alert" hidden></p>
+<div class="row"><button class="go" data-n="1">一个人玩</button><button class="go" data-n="2">两个人比赛</button></div>
+<p class="note">画面只在这台机器里处理，不会录影，也不会上传。第一次要下载约 10 MB。</p></section>
+</main>
+<style>
+#play{position:fixed;inset:0;background:#3a0d18}#cv{position:absolute;inset:0;width:100%;height:100%}
+#video{position:absolute;width:2px;height:2px;opacity:0}
+#hud{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#hud .big{background:#fff;border-radius:16px;padding:8px 18px;font-size:clamp(24px,4vw,42px)}#clock{background:var(--sun)!important}
+#btns{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}#quit,#mute{min-height:48px;white-space:nowrap;font-size:18px;padding:6px 14px}
+#say{position:absolute;inset:auto 12px 16%;text-align:center;font-size:clamp(30px,6.5vw,76px);color:#fff;-webkit-text-stroke:10px #85101e;paint-order:stroke fill;pointer-events:none}
+</style>
+<main id="play" hidden><video id="video" playsinline muted autoplay></video><canvas id="cv"></canvas>
+<div id="hud"><div class="big" id="s0">0</div><div class="big" id="clock">45</div><div class="big" id="s1">0</div></div>
+<div id="btns"><button id="mute" aria-pressed="false">关音乐</button><button id="quit">结束</button></div>
+<div id="say" class="big" role="status"></div></main>
+<style>
+#end{min-height:100%;padding:24px max(18px,4vw) 40px;display:grid;gap:18px;justify-items:start;align-content:start}
+#end h1{font-size:clamp(36px,7vw,68px)}#photo{max-width:100%;max-height:64vh;border-radius:14px}
+</style>
+<main id="end" hidden><h1 id="who"></h1><canvas id="photo" role="img" aria-label="搞笑照片"></canvas>
+<div class="row"><button class="go" id="again">再来一次</button><button id="save">保存照片</button><button id="back">回首页</button></div><p id="msg" role="status" hidden></p></main>
+
+<script src="../cny/face/face_mesh.js"></script>
+<script>
+{
+// ====== 想改，就改这里 ======
+const SECONDS=45;                 // 一局几秒
+const SLOW=1900,FAST=850;         // 飞过来要几毫秒：开始时、结束时
+const BAD=.45,TRICK=.22;          // 坏东西出现的机会、到嘴边突然变样的机会
+const FOOD={durian:['榴莲！',3],chicken:['好吃！',1],melon:['好甜！',1],cake:['还要！',1]};
+const YUCK={chili:['辣死了！',-2],sock:['好臭啊！',-2],bone:['卡到了！',-2]};
+const OPEN=.07;                   // 嘴巴张多大才算开，越小越容易
+// ===========================
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),PI=Math.PI;
+let W=0,H=0,D=1,np=1,P=[],items=[],mode='off',left=0,last=0,raf=0,stream=null,mesh=null,wait=0,shots=[],ac=null,hiss=null,downloads=null,ready=false,fly=[];
+if(window.claude?.use)window.claude.use('downloads').then(d=>downloads=d,()=>{});
+const show=id=>{for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)};
+const pick=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
+function speak(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='zh-CN';u.rate=1.25;u.pitch=1.5;speechSynthesis.speak(u)}catch(e){}}
+function tone(a,b,ms,type='square',v=.15,d=0){if(!ac)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+d,e=t+ms/1000;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,e);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,e);o.connect(q).connect(ac.destination);o.start(t);o.stop(e)}
+function crunch(d,ms=90,v=.5){if(!ac)return;if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=hiss.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const b=ac.createBufferSource(),q=ac.createGain(),t=ac.currentTime+d;b.buffer=hiss;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+ms/1000);b.connect(q).connect(ac.destination);b.start(t);b.stop(t+ms/1000)}
+
+// ---------- party 音乐（原创，没有版权问题）。speed 越大越快 ----------
+const TUNE={speed:128,chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],stab:'..x..x....x..x..',low:'..xx..xx..xx..xx',drum:'x.o.b.o.x.o.b.oh',lead:[76,0,0,76,0,0,79,0,76,0,74,0,72,0,74,0,72,0,0,72,0,0,76,0,72,0,71,0,69,0,0,0]};
+let band=null,quiet=false;try{quiet=localStorage.getItem('dazui-quiet')==='1'}catch(e){}
+function label(){$('mute').textContent=quiet?'开音乐':'关音乐';$('mute').setAttribute('aria-pressed',quiet)}label();
+function sing(){hush();if(!ac||quiet)return;const out=ac.createGain();out.gain.value=.26;out.connect(ac.destination);band={out,i:0,at:ac.currentTime+.05}}
+function hush(){if(band){band.out.gain.value=0;band.out.disconnect();band=null}}
+$('mute').onclick=()=>{quiet=!quiet;try{localStorage.setItem('dazui-quiet',quiet?'1':'0')}catch(e){}label();quiet?hush():mode==='play'&&sing()};
+function note(m,at,len,type,v,to){const o=ac.createOscillator(),q=ac.createGain(),f=440*2**((m-69)/12);o.type=type;o.frequency.setValueAtTime(f,at);if(to)o.frequency.exponentialRampToValueAtTime(to,at+len*.8);q.gain.setValueAtTime(v,at);q.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(q).connect(band.out);o.start(at);o.stop(at+len)}
+function hat(at,len,v){const b=ac.createBufferSource(),q=ac.createGain();b.buffer=hiss;q.gain.setValueAtTime(v,at);q.gain.exponentialRampToValueAtTime(.001,at+len);b.connect(q).connect(band.out);b.start(at);b.stop(at+len)}
+function feed(){if(!band)return;if(!hiss)crunch(0,20,.001);const b=band,t=TUNE,len=15/(t.speed*(1+.25*(1-left/SECONDS)));if(b.at<ac.currentTime)b.at=ac.currentTime+.02;
+ while(b.at<ac.currentTime+.3){const i=b.i++,j=i%16,c=t.chords[(i>>4)%4],m=t.lead[i%32],k=t.drum[j],a=b.at;
+  if(t.stab[j]==='x')c.forEach(n=>note(n+12,a,len*1.8,'sawtooth',.12));if(t.low[j]==='x')note(c[0]-24,a,len*1.4,'sawtooth',.24);
+  if(m&&(i>>6)%2)note(m,a,len*1.8,'square',.11);if(k==='x'||k==='b')note(51,a,.2,'sine',1,42);
+  if(k==='b')hat(a,.15,.38);if(k==='h')hat(a,.03,.14);if(k==='o')hat(a,.1,.2);b.at+=len}}
+
+// ---------- 画食物 ----------
+function draw(c,k,x,y,r,a=0){c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);c.lineCap=c.lineJoin='round';const f=(s,d)=>{c.fillStyle=s;c.fill(new Path2D(d))},l=(s,w,d)=>{c.strokeStyle=s;c.lineWidth=w;c.stroke(new Path2D(d))},o=(s,X,Y,R,Q=R)=>{c.fillStyle=s;c.beginPath();c.ellipse(X,Y,R,Q,0,0,7);c.fill()};
+ if(k==='durian'){let d='';for(let i=0;i<36;i++){const t=i*PI/18,R=i%2?.82:1.06;d+=(i?'L':'M')+Math.cos(t)*R*.86+' '+Math.sin(t)*R}l('#6b4a1d',.16,'M0-1V-1.3');f('#7d8f22',d+'z');c.save();c.clip(new Path2D(d+'z'));o('#a9ba3a',-.18,-.18,.8,.92);for(let i=-3;i<4;i++)for(let j=-4;j<5;j++)f('#6c7d18',`M${i*.3+(j%2)*.15-.09} ${j*.24+.1}l.09-.2.09.2z`);c.restore();o('#f3e7b0',.08,.1,.4,.62);o('#ffd23f',.08,-.08,.27,.27);o('#ffd23f',.08,.36,.24,.24);o('#fff0a8',0,-.16,.08)}
+ if(k==='chicken'){l('#fff',.26,'M.35.4.95 1');o('#fff',.86,1.06,.17);o('#fff',1.04,.9,.17);f('#8f4a12','M.5.62Q.1.8-.45.45-1.1-.05-.8-.62-.4-1.1.2-.72.7-.3.68.42z');f('#c9741f','M.36.4Q.05.6-.42.28-.95-.1-.72-.55-.38-.95.12-.62.55-.25.36.4z');l('#f0b060',.11,'M-.55-.3Q-.45-.62-.12-.6')}
+ if(k==='melon'){f('#1f7a34','M-1.1-.3A1.1 1.1 0 0 0 1.1-.3z');f('#eaf5cf','M-.96-.3A.96.96 0 0 0 .96-.3z');f('#e8323f','M-.85-.3A.85.85 0 0 0 .85-.3z');for(const[X,Y]of[[-.45,-.1],[0,-.08],[.42,-.1],[-.2,.2],[.22,.2]])o('#2b0a10',X,Y,.05,.09)}
+ if(k==='cake'){f('#fff1dc','M-.9-.1h1.8v.95H-.9z');f('#e58ba4','M-.9.25h1.8v.2H-.9z');f('#ff7fa6','M-1-.35h2V0Q.8.25.6 0 .4.3.2 0 0 .25-.2 0-.4.3-.6 0-.8.25-1 0z');o('#d81f33',0,-.52,.22);l('#1f7a34',.07,'M0-.7Q.1-.95.3-.95')}
+ if(k==='chili'){f('#a80f1e','M-.55-.75Q.55-.75.5.1.4.85-.65 1.15.05.5-.1-.05-.2-.35-.75-.4z');f('#ec2a35','M-.5-.7Q.35-.7.3.05.25.65-.4 1 .1.45 0-.1-.12-.42-.7-.45z');f('#2c8a3a','M-.85-.35Q-.95-.95-.35-.88-.3-.55-.85-.35z');l('#2c8a3a',.14,'M-.72-.75-.95-1.15')}
+ if(k==='sock'){f('#e9e4d4','M-.35-1.05h.75V.05Q.4.3.75.4 1.1.55 1 .85.85 1.05.4 1L-.3.75Q-.55.6-.45.2z');f('#4f7fc4','M-.35-1.05h.75v.3h-.75zM-.37-.6h.77v.16h-.77z');f('#b9ad86','M.55.98Q1.05 1.05 1 .8.95.5.72.42.5.7.55.98z');o('#d99b86',.05,.35,.13,.16);l('#7fae3a',.09,'M-.95-.5q.2-.2 0-.4t0-.4M-.8.5q.2-.2 0-.4t0-.4M.85-.1q.2-.2 0-.4t0-.4')}
+ if(k==='bone'){l('#fff',.13,'M-.55 0H.8M-.25-.42-.1 0-.25.42M.1-.5.25 0 .1.5M.45-.38.56 0 .45.38');f('#fff','M-1.15 0Q-.9-.5-.45-.36V.36Q-.9.5-1.15 0z');f('#fff','M.7 0 1.1-.42V.42z');l('#3a0d18',.07,'M-.86-.16l.16.16M-.7-.16l-.16.16')}
+ c.restore()}
+const NS='http://www.w3.org/2000/svg';for(const[k,x,y,s]of[['durian',120,120,72],['chicken',790,110,62],['chili',95,330,56],['sock',800,325,58]]){const c=document.createElement('canvas');c.width=c.height=300;draw(c.getContext('2d'),k,150,158,100);const i=document.createElementNS(NS,'image');i.setAttribute('href',c.toDataURL());i.setAttribute('x',x-s*1.5);i.setAttribute('y',y-s*1.5);i.setAttribute('width',s*3);i.setAttribute('height',s*3);$('art').append(i)}
+
+// ---------- 找脸 ----------
+function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||1,1.5);cv.width=W*D;cv.height=H*D}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function found(res){const v=$('video'),k=Math.max(W/v.videoWidth,H/v.videoHeight),now=performance.now();ready=true;
+ const F=(res.multiFaceLandmarks||[]).map(m=>{const q=i=>[W/2-(m[i].x-.5)*v.videoWidth*k,H/2+(m[i].y-.5)*v.videoHeight*k],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),up=q(13),lo=q(14),t=q(10),c=q(152);
+  return{x:(up[0]+lo[0])/2,y:(up[1]+lo[1])/2,w:d(q(61),q(291)),h:d(t,c),fx:(t[0]+c[0])/2,fy:(t[1]+c[1])/2,o:d(up,lo)/d(t,c),tilt:Math.atan2(c[0]-t[0],c[1]-t[1])}}).sort((a,b)=>a.fx-b.fx);
+ const set=(p,f)=>{p.f=f;p.at=now;p.open=f.o>(p.open?OPEN*.7:OPEN)};
+ if(F.length>=np)P.forEach((p,i)=>set(p,F[i]));else if(F.length){const f=F[0];set(P[f.fx<W/2?0:1]||P[0],f)}}
+async function watch(){const v=$('video');while(stream){if(v.readyState>=2)try{await mesh.send({image:v})}catch(e){}await new Promise(r=>requestAnimationFrame(r))}}
+
+// ---------- 大嘴特效 ----------
+const mo=document.createElement('canvas'),mx=mo.getContext('2d');
+function face(p,now){const f=p.f,v=$('video');if(!f||now-p.at>500)return;const bad=p.fx&&YUCK[p.fx.k];
+ p.z+=((p.open?2.1:1.35)-p.z)*.35; // 张嘴时放大
+ const k=Math.max(W/v.videoWidth,H/v.videoHeight),rx=f.w*.85,ry=Math.max(f.w*.55,f.o*f.h*.5+f.w*.42),z=p.z,w=mo.width=Math.ceil(rx*2*z),h=mo.height=Math.ceil(ry*2*z);
+ mx.save();mx.translate(w/2,h/2);mx.scale(z,z);mx.translate(W/2-f.x,H/2-f.y);mx.scale(-k,k);mx.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);mx.restore();
+ mx.globalCompositeOperation='destination-in';mx.save();mx.translate(w/2,h/2);mx.scale(w/2,h/2);const q=mx.createRadialGradient(0,0,.62,0,0,1);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');mx.fillStyle=q;mx.fillRect(-1,-1,2,2);mx.restore();mx.globalCompositeOperation='source-over';
+ g.drawImage(mo,f.x-w/2,f.y-h/2);
+ if(bad){g.save();g.translate(f.fx,f.fy);g.rotate(-f.tilt);g.globalCompositeOperation='multiply';g.fillStyle={chili:'#ff3b2f',sock:'#8fd14a',bone:'#8db4ff'}[p.fx.k];g.beginPath();g.ellipse(0,0,f.h*.44,f.h*.6,0,0,7);g.fill();g.restore()}
+ if(p.fx?.k==='chili'){for(const[c,s]of[['#ff5a1f',1],['#ffcf24',.62]]){g.fillStyle=c;g.beginPath();const L=f.h*s*(1+Math.sin(now/45)*.12),b=f.w*.34*s;g.moveTo(f.x-b,f.y);g.quadraticCurveTo(f.x-b*3,f.y+L*.6,f.x-b*1.4+Math.sin(now/60)*b,f.y+L);g.quadraticCurveTo(f.x-b*.4,f.y+L*.75,f.x,f.y+L*1.25);g.quadraticCurveTo(f.x+b*.4,f.y+L*.75,f.x+b*1.4,f.y+L*.95);g.quadraticCurveTo(f.x+b*3,f.y+L*.6,f.x+b,f.y);g.fill()}}
+ if(p.fx?.k==='sock'){g.strokeStyle='#7fae3a';g.lineWidth=f.w*.09;g.lineCap='round';for(let i=-2;i<3;i++){g.beginPath();for(let j=0;j<12;j++)g.lineTo(f.fx+i*f.h*.24+Math.sin(j*.8+now/120)*f.w*.12,f.fy-f.h*(.5+j*.045));g.stroke()}}
+ if(p.fx?.k==='bone')draw(g,'bone',f.x,f.y,f.w*.62,.3)}
+function snap(p){const f=p.f;if(!f)return;const s=f.h*1.95,c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage(cv,(f.fx-s/2)*D,(f.fy-s*.44)*D,s*D,s*D,0,0,480,480);shots.push({c,t:(YUCK[p.fx.k]||FOOD[p.fx.k])[0],bad:!!YUCK[p.fx.k],p})}
+
+// ---------- 规则 ----------
+function eat(p,k){const y=YUCK[k],d=y||FOOD[k];p.s=Math.max(0,p.s+d[1]);$('s'+p.i).textContent=p.s;p.fx={k,t:y?1500:600,snap:y?420:250};fly.push({t:d[0]+(d[1]>0?' +':' ')+d[1],x:p.f.fx,y:p.f.fy-p.f.h*.62,a:1,c:y?'#d81f33':'#1f7a34',z:p.f.h*.24});
+ if(y){speak(d[0]);tone(300,60,600,'sawtooth',.25)}else{crunch(0);crunch(.12);crunch(.24);tone(660,1320,140,'triangle',.25,.05)}}
+function step(dt,now){const was=Math.ceil(left);left-=dt/1000;const n=Math.max(0,Math.ceil(left));$('clock').textContent=n;if(n<was&&n&&n<6)tone(880,880,90);const go=1-left/SECONDS,T=SLOW+(FAST-SLOW)*go;
+ for(const p of P){p.next-=dt;const on=p.f&&now-p.at<500;if(p.next<0&&on){p.next=T*(.62+Math.random()*.3);const bad=Math.random()<BAD,k=pick(bad?YUCK:FOOD),t=Math.random()<TRICK+go*.12;const s=Math.random()*3|0,l=W/np*p.i;
+   items.push({p,k,to:t?pick(bad?FOOD:YUCK):null,t:0,T,x:s===0?l-40:s===1?l+W/np+40:l+Math.random()*W/np,y:s===2?-60:H*Math.random()*.7,r:Math.random()*6});tone(200,500,120,'sine',.06)}
+  if(p.fx){p.fx.t-=dt;if(p.fx.snap>0&&(p.fx.snap-=dt)<=0)p.shoot=true}}
+ for(const m of items){m.t+=dt/m.T;if(m.to&&m.t>.62){m.k=m.to;m.to=null;m.pop=1;tone(1200,300,120,'square',.1)}
+  if(m.t>=1){m.done=true;const p=m.p;if(!p.f||now-p.at>500)continue;if(p.open)eat(p,m.k);else{tone(180,120,90,'sine',.2);fly.push({k:m.k,x:p.f.x,y:p.f.y,vx:(Math.random()-.5)*W*.9,vy:-H*.7,a:1,z:p.f.w*.6});if(YUCK[m.k])fly.push({t:'躲开了！',x:p.f.fx,y:p.f.fy-p.f.h*.62,a:.8,c:'#1463d8',z:p.f.h*.16})}}}
+ items=items.filter(m=>!m.done);if(left<=0)finish()}
+function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(150,now-last),v=$('video');last=now;feed();if(!W||!v.videoWidth)return;
+ g.setTransform(D,0,0,D,0,0);const k=Math.max(W/v.videoWidth,H/v.videoHeight);g.save();g.translate(W/2,H/2);g.scale(-k,k);g.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);g.restore();
+ for(const p of P)if(p.fx&&p.fx.t<=0)p.fx=null;
+ P.forEach(p=>face(p,now));if(np>1){g.fillStyle='#fff';g.fillRect(W/2-3,0,6,H)}
+ for(const p of P)if(p.shoot){p.shoot=false;if(p.fx)snap(p)}
+ if(mode==='ready'){if(!ready)return;const seen=P.every(p=>p.f&&now-p.at<500);$('say').textContent=seen?'张大嘴，就开始！':np>1?'两张脸都要入镜，左右各一个':'把脸对着镜头';wait=seen&&P.every(p=>p.open)?wait+dt:0;if(wait>700){mode='play';left=SECONDS;$('say').textContent='';speak('开始！');sing();tone(520,1040,300,'triangle',.3);P.forEach((p,i)=>p.next=700+i*250)}return}
+ for(const m of items){const f=m.p.f,e=m.t**1.5,x=m.x+(f.x-m.x)*e,y=m.y+(f.y-m.y)*e-Math.sin(m.t*PI)*H*.08;m.pop=Math.max(0,(m.pop||0)-dt/200);draw(g,m.k,x,y,f.w*(.45+.5*e)*(1+m.pop*.6),m.r+m.t*5)}
+ for(const q of fly){q.a-=dt/900;if(q.k){q.x+=q.vx*dt/1000;q.y+=q.vy*dt/1000;q.vy+=H*2.2*dt/1000;draw(g,q.k,q.x,q.y,q.z,q.a*12)}else{q.y-=dt*.05;g.font=`${q.z}px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=q.z*.22;g.strokeStyle='#fff';g.strokeText(q.t,q.x,q.y);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}}fly=fly.filter(q=>q.a>0);
+ if(mode==='play')step(dt,now)}
+function finish(){hush();cancelAnimationFrame(raf);mode='off';stop();const best=[...shots.filter(s=>s.bad),...shots.filter(s=>!s.bad)].slice(0,4),c=$('photo'),x=c.getContext('2d'),n=Math.max(1,best.length),col=n===4?2:n,row=Math.ceil(n/col),S=480,G=16,B=64;
+ c.hidden=!best.length;c.width=col*(S+G)+G;c.height=row*(S+B+G)+G;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';x.font='44px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';
+ best.forEach((s,i)=>{const X=G+i%col*(S+G),Y=G+(i/col|0)*(S+B+G);x.drawImage(s.c,X,Y);x.fillStyle=s.bad?'#d81f33':'#1f7a34';x.fillText(s.t,X+S/2,Y+S+B/2+4)});
+ const a=P[0].s,b=P[1]?.s,t=np===1?`你得了 ${a} 分！`:a===b?'平手！两个都是大嘴！':(a>b?'左边':'右边')+'的大嘴赢了！'+Math.max(a,b)+' 比 '+Math.min(a,b);$('who').textContent=t;speak(t);[523,659,784,1047].forEach((f,i)=>tone(f,f,220,'triangle',.25,i*.14));$('msg').hidden=true;show('end')}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
+function leave(){hush();cancelAnimationFrame(raf);mode='off';stop();show('home')}
+async function start(n){np=n;$('err').hidden=true;const B=document.querySelectorAll('[data-n]');B.forEach(b=>b.disabled=true);let bad='';
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('video').srcObject=stream;await $('video').play()}catch(e){bad='镜头没有打开。请允许使用镜头，再按一次。如果是在 Claude 或 WhatsApp 里，请改用 Chrome 或 Safari 打开。'}
+ B.forEach(b=>b.disabled=false);
+ if(!bad){P=Array.from({length:np},(_,i)=>({i,s:0,open:false,z:1.35,next:0,f:null,at:0,fx:null}));items=[];fly=[];shots=[];wait=0;ready=false;mode='ready';$('s0').textContent=$('s1').textContent=0;$('s1').hidden=np<2;$('clock').textContent=SECONDS;$('say').textContent='正在找你的嘴巴……';show('play');size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  try{if(!mesh){mesh=new FaceMesh({locateFile:n=>'../cny/face/'+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:np,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await mesh.initialize()}else mesh.setOptions({maxNumFaces:np});watch()}catch(e){mesh=null;bad='找脸的工具载入失败。请检查网络，再试一次。'}}
+ if(bad){leave();$('err').textContent=bad;$('err').hidden=false}}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));$('quit').onclick=leave;$('back').onclick=()=>show('home');$('again').onclick=()=>{show('home');start(np)};
+$('save').onclick=()=>$('photo').toBlob(async b=>{let m='照片已保存。';const filename='dazui.png';try{if(downloads)await downloads.save({filename,data:b});else if(self===top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}else throw 0}catch(e){m='这里不能直接保存，请用截图。'}$('msg').textContent=m;$('msg').hidden=false},'image/png');
+}
+</script>
+</body>
+</html>
