@@ -192,18 +192,32 @@ function drawTop(ctx, W, h) {
   fit(ctx, title, W / 2, y0 + room * (sub ? .36 : .5), h * .34, W * (b ? .92 : .72));
   if (sub) fit(ctx, sub, W / 2, y0 + room * .78, h * .18, W * .7);
 }
-function drawFoot(ctx, W, y, h) {
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#d9141c'; ctx.fillRect(0, y, W, Math.max(3, h * .035));
-  const p = h * .1, qr = Math.round(h * .86), lw = Math.min(W * .36, h * .62 * BRAND.W / BRAND.H), lh = lw * BRAND.H / BRAND.W;
-  drawLogo(ctx, p, y + (h - lh) / 2, lh); drawQR(ctx, W - qr - p * .6, y + h * .09, qr);
-  const x = W - qr - p, max = x - lw - p * 2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#2a1210'; fit(ctx, tr('strip'), x, y + h * .28, h * .16, max);
-  ctx.fillStyle = '#d9141c'; fit(ctx, '016-323 4624', x, y + h * .53, h * .23, max);
-  ctx.fillStyle = '#2a1210'; fit(ctx, '@jubileerednose', x, y + h * .78, h * .15, max);
+// Jubi 小丑造型，站在相片左下角
+const jubi = new Image(); jubi.onload = () => photo && render(); jubi.src = 'jubi.png';
+// 相片上的宣传：没有底色，直接放在相片下缘；会挡到脸就自动缩小
+function drawPromo(ctx, W, bottom, h, faces) {
+  ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.imageSmoothingQuality = 'high';
+  const text = [['Clown Jubi', .23, '#d9141c'], [tr('strip'), .13, '#2a1210'], ['016-323 4624', .25, '#2a1210'], ['@jubileerednose', .12, '#2a1210']];
+  const tall = text.reduce((t, l) => t + l[1] * 1.22, 0), ok = jubi.complete && jubi.naturalWidth;
+  const width = u => Math.max(...text.map(([t, s]) => { ctx.font = `600 ${u * s}px ${FACE}`; return ctx.measureText(t).width; }));
+  const hit = (x0, x1, y0) => faces.some(n => Math.hypot(n.x - Math.max(x0, Math.min(x1, n.x)), n.y - Math.max(y0, n.y)) < n.r * 3);
+  let u, p, qr, aw, ah;
+  for (const k of [1, .85, .7, .55]) {
+    u = h * k; p = u * .1; qr = Math.round(u * .74); aw = ok ? Math.min(W * .4, u * 1.5 * jubi.naturalWidth / jubi.naturalHeight) : 0; ah = ok ? aw * jubi.naturalHeight / jubi.naturalWidth : 0;
+    if (!hit(p, p + aw, bottom - p - ah) && !hit(W - p * 2.4 - qr - width(u), W, bottom - p - Math.max(qr, tall * u))) break;
+  }
+  if (ok) ctx.drawImage(jubi, p, bottom - p * .6 - ah, aw, ah);
+  const qx = Math.round(W - p - qr), qy = Math.round(bottom - p - qr), e = p * .2;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(qx - e, qy - e, qr + e * 2, qr + e * 2, p * .6) : ctx.rect(qx, qy, qr, qr); ctx.fill(); drawQR(ctx, qx, qy, qr);
+  const x = qx - p * .9, max = x - aw - p * 2; let y = bottom - p - tall * u; ctx.textAlign = 'right';
+  for (const [t, s, c] of text) {   // 字有白边，什么颜色的相片都看得清楚
+    const z = u * s; ctx.font = `600 ${z}px ${FACE}`; const w = ctx.measureText(t).width; if (w > max) ctx.font = `600 ${z * max / w}px ${FACE}`;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = z * .26; ctx.strokeText(t, x, y + z * .61); ctx.fillStyle = c; ctx.fillText(t, x, y + z * .61); y += z * 1.22;
+  }
 }
 function render() {
   const W = photo.width, H = photo.height, { top, foot } = layout();
-  if (view.width !== W || view.height !== H + top + foot) { view.width = W; view.height = H + top + foot; }
+  if (view.width !== W || view.height !== H + top) { view.width = W; view.height = H + top; }
   g.save(); if (top) drawTop(g, W, top); g.translate(0, top); g.beginPath(); g.rect(0, 0, W, H); g.clip();
   g.drawImage(photo, 0, 0);
   const k = $('size').value / 100; for (const n of noses) drawNose(g, n, k);
@@ -211,9 +225,9 @@ function render() {
   if (t) {
     let s = Math.min(W, H) * .075; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
     const font = () => g.font = `600 ${s}px ${FACE}`; font(); const w = g.measureText(t).width; if (w > W * .9) { s *= W * .9 / w; font(); }
-    g.lineWidth = s * .22; g.strokeStyle = '#d9141c'; g.fillStyle = '#fff'; g.strokeText(t, W / 2, H - s * .6); g.fillText(t, W / 2, H - s * .6);
+    g.lineWidth = s * .22; g.strokeStyle = '#d9141c'; g.fillStyle = '#fff'; g.strokeText(t, W / 2, s * 1.15); g.fillText(t, W / 2, s * 1.15);
   }
-  g.restore(); g.save(); drawFoot(g, W, H + top, foot); g.restore();
+  g.restore(); g.save(); drawPromo(g, W, H + top, foot, noses.map(n => ({ x: n.x, y: n.y + top, r: n.r }))); g.restore();
 }
 
 /* ---------- 4. 镜头 ---------- */
