@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>剪刀石头布</title>
+<meta name="description" content="对镜头出拳，跟小丑 Jubi 比剪刀石头布。用镜头玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#2f7fe0;--go:#d81f33;--go2:#8d0f1e;--text:#fff}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 出剪刀，你出石头"></canvas></div>
+  <section>
+    <h1>剪刀石头布</h1>
+    <p>听口令，对着镜头出拳。看你赢得了小丑 Jubi 吗？</p>
+    <p>先赢三次就是冠军。手掌对着镜头，离镜头大约一个手臂远，手指分开一点。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const WIN=3;             // 先赢几次
+const BEAT=.62;          // 口令多快（秒），越小越快
+const LOSE=['哈哈哈，我赢了！','你慢慢来，不要怕！','再练十年吧！'];       // Jubi 赢了说的话
+const WINS=['哎呀，我的脸！','不算不算，再来！','你偷看我！'];               // Jubi 输了说的话
+const DRAW=['心有灵犀！','你学我！','一样的啦！'];
+// ==================================================
+const KIND=['剪刀','石头','布'],jubi=K.img('../jubi.png'); // 0 剪刀 1 石头 2 布
+let mode='',t=0,note=0,me=0,you=0,H1=null,at=0,votes=[],mine=0,yours=0,res=0,wait=0,line='',cream=0,shot=false;
+K.run({name:'剪刀石头布',file:'caiquan',track:'hand',opts:[[1,'出拳！']],
+  view:(W,H)=>W>H?[W*.5,0,W*.5,H]:[0,H*.48,W,H*.52],
+  start(){mode='seek';t=wait=0;me=you=0;H1=null;cream=0},off(){mode=''},
+  found(L,now){const f=L.sort((a,b)=>b.size-a.size)[0];if(f){H1=f;at=now;f.k=read(f.q);if(mode==='look'&&f.k!=null)votes.push(f.k)}},
+  tick(dt,now){
+    t+=dt;const here=now-at<500;if(here&&H1)bones(H1,mode==='look'||mode==='seek');scene(dt,now);
+    if(mode==='seek'){K.say(here?'准备……':'把手伸到镜头前');wait=here?wait+dt:0;if(wait>.8){mode='count';t=0;note=0;mine=Math.random()*3|0}}
+    else if(mode==='count'){const i=Math.min(3,Math.floor(t/BEAT)+1);if(i>note){note=i;K.say(['剪刀……','石头……','布！'][i-1]);K.tone(i<3?440:880,i<3?440:880,i<3?120:300,'square',.14);if(i===1)K.speak('剪刀，石头，布！',1.3,1.25)}
+      if(t>BEAT*2+.25){mode='look';t=0;votes=[]}}
+    else if(mode==='look'){const c=[0,0,0];votes.forEach(k=>c[k]++);const top=Math.max(...c);
+      if(top>=4||t>1.3){if(!top){mode='miss';t=0;K.say('没看清楚，手伸出来一点');return}
+        yours=c.indexOf(top);res=yours===mine?0:(yours-mine+3)%3===1?1:-1;K.say('');mode='show';t=0;
+        line=(res>0?WINS:res<0?LOSE:DRAW)[Math.random()*3|0];
+        if(res>0){you++;cream=1;K.noise(260,.6,0,900);K.tone(500,90,300,'sine',.3);[523,784].forEach((f,i)=>K.tone(f,f,180,'triangle',.25,.3+i*.13))}else if(res<0){me++;[0,1,2,3].forEach(i=>K.tone(620-i*50,480-i*50,130,'square',.12,i*.16))}else K.tone(400,600,200,'sine',.25);
+        K.speak(line,1.7,1.15);shot=false}}
+    else if(mode==='miss'&&t>1.5){mode='seek';wait=0}
+    else if(mode==='show'&&!shot&&t>.4){shot=true;if(res)K.snap(0,0,0,res>0?'打中 Jubi！':'被 Jubi 笑！',res>0?'#0b8f4d':'#d81f33')}
+    else if(mode==='show'&&t>2.7){if(you>=WIN||me>=WIN)K.finish(you>me?`${you} 比 ${me}，打败 Jubi！`:`${you} 比 ${me}，Jubi 赢了！`,you>me);else{mode='seek';wait=.3;cream=0}}
+  }});
+const g=K.g;
+// 看手指有没有伸直：手指尖比中间关节离手腕远，就是伸直
+function read(q){const w=q(0),d=i=>Math.hypot(q(i)[0]-w[0],q(i)[1]-w[1]),up=[[8,6],[12,10],[16,14],[20,18]].map(([a,b])=>d(a)>d(b)*1.1),n=up.filter(Boolean).length;
+  return up[0]&&up[1]&&!up[2]&&!up[3]?0:n===0?1:n>=3?2:null}
+function bones(f,on){g.strokeStyle='#ffffffcc';g.lineWidth=Math.max(3,f.size*.05);g.lineCap=g.lineJoin='round';for(const l of[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]]){g.beginPath();l.forEach(i=>g.lineTo(...f.q(i)));g.stroke()}
+  if(on&&f.k!=null)K.text(KIND[f.k],f.x,Math.max(K.view.y+30,f.y-f.size*1.6),Math.max(26,f.size*.35),'#d81f33')}
+// 小丑的白手套
+function glove(c,k,x,y,s,r=0,flip=1){c.save();c.translate(x,y);c.rotate(r);c.scale(s*flip/100,s/100);c.lineCap=c.lineJoin='round';
+  const F=k===0?[[-14,-20,-34,-92],[14,-20,34,-92]]:k===2?[[-30,-14,-52,-74],[-11,-22,-18,-94],[11,-22,18,-94],[30,-14,52,-72]]:[],T=k===2?[-34,18,-80,-12]:[-30,12,-6,4];
+  for(const[w,col]of[[40,'#2b1238'],[27,'#fff']]){c.strokeStyle=c.fillStyle=col;c.lineWidth=w;for(const[a,b,d,e]of F){c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}
+    if(k===2){c.beginPath();c.moveTo(T[0],T[1]);c.lineTo(T[2],T[3]);c.stroke()}const p=w===40?7:0;c.beginPath();c.roundRect(-42-p,-34-p,84+p*2,82+p*2,30);c.fill()}
+  c.strokeStyle='#2b1238';c.lineWidth=6;if(k!==2){const n=k===1?[-21,0,21]:[14];for(const X of n){c.beginPath();c.moveTo(X,-30);c.lineTo(X,-2);c.stroke()}c.beginPath();c.moveTo(-36,10);c.quadraticCurveTo(0,-4,8,14);c.stroke()}
+  c.fillStyle='#d81f33';c.strokeStyle='#2b1238';c.lineWidth=7;c.beginPath();c.roundRect(-40,46,80,26,8);c.fill();c.stroke();c.restore()}
+function pie(c,x,y,s){c.fillStyle='#fffaf0';c.strokeStyle='#e8d3ae';c.lineWidth=s*.04;c.beginPath();for(let i=0;i<=90;i++){const a=i*.069813,r=s*(.88+.13*Math.sin(a*7)+.07*Math.sin(a*4+1));c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill();c.stroke();c.fillStyle='#f2dcb4';c.beginPath();c.arc(x-s*.25,y-s*.2,s*.14,0,7);c.arc(x+s*.3,y+s*.25,s*.1,0,7);c.fill();c.fillStyle='#e3242b';c.beginPath();c.arc(x+s*.02,y+s*.02,s*.2,0,7);c.fill()}
+function scene(dt,now){const w=K.view.x||K.W,h=K.view.x?K.H:K.view.y,z=Math.min(w,h);g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle=mode==='show'?(res>0?'#0b8f4d':res<0?'#d81f33':'#7b2fbe'):'#2f7fe0';g.fillRect(0,0,w,h);
+  g.fillStyle='#ffffff1c';for(let i=0;i<12;i++){g.beginPath();g.moveTo(w*.36,h*.6);g.arc(w*.36,h*.6,w+h,i*.5236+now/6000,i*.5236+.2618+now/6000);g.fill()}
+  const lol=mode==='show'&&res<0,hop=mode==='count'?Math.abs(Math.sin(t/BEAT*Math.PI))*h*.05:lol?Math.abs(Math.sin(now/90))*h*.07:Math.sin(now/400)*h*.008,s=z*.94,x=w*.36,y=h*1.0-hop,r=lol?Math.sin(now/110)*.12:mode==='show'&&res>0?-.1:0;
+  if(jubi.complete){g.save();g.translate(x,y);g.rotate(r);g.drawImage(jubi,-285/800*s,-s,716/800*s,s);if(cream&&mode==='show')pie(g,0,-s*.665,s*.27*Math.min(1,t*7));g.restore()}
+  const X=w*.79,Y=h*.66;if(mode==='show'||mode==='look')glove(g,mine,X,Y,z*.36*(mode==='show'?1+Math.max(0,.3-t)*1.5:1),.05);else glove(g,1,X,Y-hop*2,z*.3,mode==='count'?Math.sin(t/BEAT*Math.PI*2)*.25:0);
+  if(mode==='show')K.fit(line,w*.5,h*.15,z*.13,w*.92,'#2b1238');
+  else{K.text(`你 ${you}`,w-14,h*.09,z*.095,'#0b8f4d','#fff','right');K.text(`Jubi ${me}`,w-14,h*.21,z*.095,'#d81f33','#fff','right')}
+  g.restore();if(mode==='show')K.text(`你出${KIND[yours]}`,K.view.x+K.view.w/2,K.view.y+K.view.h-76,34,res>0?'#0b8f4d':'#d81f33')}
+{const c=document.getElementById('hero').getContext('2d'),d=()=>{c.clearRect(0,0,900,740);c.fillStyle='#4f98ee';for(let i=0;i<9;i++){c.beginPath();c.moveTo(420,420);c.arc(420,420,900,i*.698,i*.698+.349);c.fill()}c.drawImage(jubi,20,30,590,660);glove(c,0,650,300,215,.12);glove(c,1,745,585,190,-.35)};jubi.complete&&jubi.width?d():jubi.onload=d}
+self.__s=()=>({mode,me,you,mine,yours,res,k:H1?.k});
+}
+</script>
+</body>
+</html>

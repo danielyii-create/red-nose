@@ -14,6 +14,8 @@
 
 **表情模仿王**：`biaoqing/` 文件夹是镜头游戏，一到四个人模仿小丑的表情，看谁最像。照片不会上传。找脸的工具也用 `cny/face/` 里那一份。要改回合、时间和表情，打开 `biaoqing/index.html` 找「想改，就改这里」。
 
+**新的 5 个镜头游戏**：`biexiao/` 憋笑大挑战、`zhayan/` 眨眼对决、`dingqiu/` 鼻子顶气球、`caiquan/` 剪刀石头布、`qieguo/` 空中切水果。它们共用 `kit/`（开镜头、声音、拍照），所以不要删掉 `kit` 和 `cny/face`。找手的工具在 `kit/hands/`（MediaPipe Hands，Apache-2.0）。要改难度和台词，打开每个游戏的 `index.html` 找「想改，就改这里」。
+
 - `index.html`：页面和外观
 - `nose.js`：拍照、找脸、相框、三种语言的文字
 - `shapes.js`：立体红鼻子

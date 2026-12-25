@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>憋笑大挑战</title>
+<meta name="description" content="手机出搞笑画面，谁先笑谁出局。用镜头玩，1 到 4 个人。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#ff8a3c;--go:#5b1fa6;--go2:#371067}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><svg viewBox="0 0 400 330" role="img" aria-label="一张快要忍不住笑的脸" stroke-linecap="round" stroke-linejoin="round"><circle cx="200" cy="170" r="190" fill="#ffb03c"/><ellipse cx="78" cy="175" rx="20" ry="30" fill="#e59a68"/><ellipse cx="322" cy="175" rx="20" ry="30" fill="#e59a68"/><path d="M85 150C85 60 130 30 200 30s115 30 115 120c40 30 40 150-115 150S45 180 85 150z" fill="#f7b98a"/><path d="M88 128C80 40 130 12 200 14s122 24 112 114c-14-44-40-58-70-54-40 4-60-14-80-12-40 4-60 20-74 66z" fill="#2b1238"/><circle cx="106" cy="222" r="42" fill="#ff7f6e"/><circle cx="294" cy="222" r="42" fill="#ff7f6e"/><path d="M118 122l48 16M282 122l-48 16" stroke="#2b1238" stroke-width="11"/><path d="M126 160l36 10-36 12M274 160l-36 10 36 12" fill="none" stroke="#2b1238" stroke-width="10"/><circle cx="200" cy="200" r="27" fill="#e3242b"/><circle cx="191" cy="190" r="8" fill="#ff9a9a"/><path d="M160 256q10-14 20 0t20 0 20 0 20 0" fill="none" stroke="#8d0f1e" stroke-width="10"/><path d="M96 178q-26 30-8 42 20-2 8-42zM304 178q26 30 8 42-20-2-8-42z" fill="#7cd0ff"/><path d="M34 90l-20-16M30 124H6M366 90l20-16M370 124h24" stroke="#5b1fa6" stroke-width="9"/></svg></div>
+  <section>
+    <h1>憋笑大挑战</h1>
+    <p>手机会出怪事，你的脸不能笑。谁先笑，谁出局！</p>
+    <p>先板着脸 3 秒，让手机记住你的样子。之后忍 60 秒就赢。躲起来不给镜头看，也算输。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/kit.js"></script>
+<script src="../kit/clown.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const SECONDS=60;      // 要忍几秒
+const EASY=1;          // 越大越宽松：1.3 小孩玩，0.8 很严格
+const HIDE=3;          // 躲起来几秒算输
+const JOKES=[          // 冷笑话：[问, 答]
+  ['有一只鸡，在路上一直走一直走','后来它变成了，走地鸡！'],
+  ['榴莲去相亲，为什么失败？','对方说：你人很好，就是带刺。'],
+  ['哪一种水果最忙？','芒果！一直忙，一直忙。'],
+  ['为什么企鹅不吃榴莲？','手太短，打不开！'],
+  ['蚊子咬了我，还跟我说什么？','谢谢你请我喝一杯。'],
+  ['小丑的鼻子为什么是红的？','因为红灯，不准笑！'],
+];
+// ==================================================
+const jubi=K.img('../jubi.png'),FACES=[{mo:1,el:1,er:1,br:1},{mw:-1,el:-1,er:-1},{mw:1,sm:.6,el:1,er:1,br:1},{sh:1,br:.5,ro:1},{mo:.5,mw:1,sm:1,el:-1,er:-1},{br:-1,sm:-.8,mw:-.3},{ro:-1,mo:1,el:-1,er:1}].map(p=>K.img('data:image/svg+xml,'+encodeURIComponent(clown({n:'',...p}))));
+let P=[],mode='',t=0,left=0,act=null,deck=[],jokes=[],faces=[],beat=0,seen=0;
+const BG=['#ffd23f','#7be0c3','#ff8db0','#8fd3f0'];
+K.run({name:'憋笑大挑战',file:'biexiao',track:'face',opts:[[4,'开始憋笑']],
+  view:(W,H)=>W>H?[W*.45,0,W*.55,H]:[0,H*.42,W,H*.58],
+  start(){P=[];faces=[];mode='wait';t=0;seen=0;act=null;deck=[];jokes=K.shuffle(JOKES)},
+  off(){mode=''},
+  found(L,now){
+    faces=L.slice(0,4);
+    if(mode==='wait')P=faces.map((f,i)=>({i,f,at:now,sum:[],smile:0,out:false,hide:0}));
+    else K.match(P.filter(p=>!p.out),faces,now);
+    for(const p of P)if(p.at===now&&!p.out){
+      if(mode==='calm')p.sum.push(p.f.f);
+      if(mode==='play'&&p.b)p.now=smile(p.f.f,p.b);
+    }
+  },
+  tick(dt,now){
+    t+=dt;const g=K.g;
+    for(const p of P)if(p.f&&!p.out&&now-p.at<700)mask(p,now);
+    stage(dt,now);
+    for(const p of P)if(p.f&&!p.out&&now-p.at<700)bar(p);
+    if(mode==='wait'){seen=P.length?seen+dt:0;K.say(P.length?`看到 ${P.length} 个人，准备……`:'把脸对着镜头，光线要亮');if(seen>2.5){mode='calm';t=0;K.speak('板着脸，不要笑！')}}
+    else if(mode==='calm'){K.say('板着脸！ '+Math.max(1,Math.ceil(3-t)));if(t>3){
+      P=P.filter(p=>p.sum.length>2);if(!P.length){mode='wait';seen=0;return}
+      for(const p of P){p.b={};for(const k of['mo','mw','sm']){const a=p.sum.map(f=>f[k]).sort((x,y)=>x-y);p.b[k]=a[a.length>>1]}p.at=now}
+      mode='play';left=SECONDS;K.say('');next()}}
+    else if(mode==='play'){
+      left-=dt;for(const p of P)if(!p.out){
+        const here=now-p.at<700;p.hide=here?0:p.hide+dt;
+        p.smile=here&&p.now>=1?p.smile+dt:Math.max(0,p.smile-dt*2);
+        if(p.smile>.28)lose(p,'笑了！');else if(p.hide>HIDE)lose(p,'躲起来了！')}
+      const live=P.filter(p=>!p.out);
+      if(P.length>1&&live.length===1||!live.length||left<=0){mode='over';t=0;K.say('');
+        for(const p of live)if(p.f)K.snap(p.f.x,p.f.y,p.f.h*2,'忍住了！',K.COL[p.i])}
+    }
+    else if(mode==='over'&&t>1.6){const live=P.filter(p=>!p.out),s=Math.round(SECONDS-Math.max(0,left));
+      if(P.length<2)K.finish(live.length?`忍住 ${SECONDS} 秒，太厉害了！`:`忍了 ${s} 秒，笑了！`,!!live.length);
+      else K.finish(live.length>1?'平手！都没有笑':live.length?K.CN[live[0].i]+'赢了！':'大家一起笑了！')}
+  }});
+const g=K.g;
+// 1 分以上就是笑了：嘴变宽、嘴角往上，或是张嘴大笑
+function smile(f,b){const w=(f.mw/b.mw-1)/.13,u=(b.sm-f.sm)/.035,o=(f.mo-b.mo)/.12;return Math.max(0,Math.min(w,1.6)*.55+Math.min(u,1.6)*.45+(w>.4?K.cl(o,0)*.3:0))/EASY}
+function lose(p,why){p.out=true;K.snap(p.f.x,p.f.y,p.f.h*2,why,K.COL[p.i]);K.tone(700,90,500,'sawtooth',.2);K.noise(300,.3);K.speak(P.length>1?K.CN[p.i]+why:why);p.flash=1}
+function bar(p){const f=p.f,w=Math.max(80,f.h*.7),h=Math.max(16,f.h*.11),x=K.cl(f.x-w/2,K.view.x+4,K.view.x+K.view.w-w-4),y=Math.max(K.view.y+6,f.y-f.h*.72-h),q=mode==='play'?K.cl(p.now||0,0):0;
+  g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,w,h,h/2);g.fill();g.save();g.clip();g.fillStyle=K.COL[p.i];g.fillRect(x,y,w*q,h);g.restore();g.lineWidth=3;g.strokeStyle=K.COL[p.i];g.stroke()}
+// 哈哈镜：把真人的嘴巴眼睛放大
+function mask(p,now){const f=p.f;if(mode==='play'&&act?.k==='mirror'){const z=1+Math.min(1,act.t)*1.1+Math.sin(now/160)*.18,[mx,my]=f.mouth,[a,b]=[f.q(263),f.q(33)],e=f.E*.3;
+    const oval=(x,y,rx,ry)=>()=>g.ellipse(x,y,rx,ry,0,0,7);
+    if(act.v!==1)K.zoom(oval(mx,my,f.E*.42*z,f.E*.3*z),mx,my,mx,my,z*1.15,z);
+    if(act.v!==0)for(const s of[-1,1]){const x=f.eye[0]+s*f.E*.27,y=f.eye[1];K.zoom(oval(x+s*f.E*.12,y,e*z*.85,e*z*.75),x,y,x+s*f.E*.12,y,z*1.1)}}
+  K.nose(...f.n,f.h*(.085+(mode==='play'&&act?.k==='mirror'&&act.v===2?.07*Math.abs(Math.sin(now/200)):0)))}
+function next(){if(!deck.length)deck=K.shuffle(['mirror','fart','morph','joke','dance','mirror','joke','fart']);const k=deck.pop();act={k,t:0,c:BG[beat++%4],v:beat%3,n:0};
+  if(k==='joke'){if(!jokes.length)jokes=K.shuffle(JOKES);act.j=jokes.pop();K.speak(act.j[0],1.2,1)}
+  if(k==='mirror')K.speak(['看看你的大嘴巴','你的眼睛怎么了','哇，好漂亮哦'][act.v],1.9,1.1);
+  if(k==='dance')K.speak('看我跳舞！',1.8,1.2)}
+function stage(dt,now){const w=K.view.x||K.W,h=K.view.x?K.H:K.view.y,cx=w/2,z=Math.min(w,h);
+  g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.fillStyle=act?.c||'#ff8a3c';g.fillRect(0,0,w,h);
+  const J=(x,y,s,sx=1,sy=1,r=0)=>{if(!jubi.complete)return;g.save();g.translate(x,y);g.rotate(r);g.scale(s*sx/800,s*sy/800);g.drawImage(jubi,-300,-800);g.restore()};
+  if(mode!=='play'){J(cx,h*.98,z*.86);g.restore();return}
+  const a=act;a.t+=dt;
+  if(a.k==='fart'){const T=a.t;if(T<1.6)J(cx+Math.sin(now/30)*T*4,h*.97,z*.8,1+T*.12,1-T*.16);
+    else{if(!a.n){a.n=1;K.tone(170,60,900,'sawtooth',.3);K.tone(95,48,900,'square',.18);K.noise(900,.25,0,500);K.speak('哎呀，不好意思！',1.7,1.2)}
+      const q=T-1.6,y=h*.97-q*q*h*1.6;g.fillStyle='#8fbf3a';for(let i=0;i<9;i++){g.globalAlpha=Math.max(0,.9-q*.3);g.beginPath();g.arc(cx+Math.sin(i*2.4)*z*.12*(1+q*2),h*.92-(i%4)*z*.07,z*(.05+.05*Math.min(q,2))*(1+i%3*.3),0,7);g.fill()}g.globalAlpha=1;
+      if(q<1)J(cx+Math.sin(q*20)*20,y,z*.8,.8,1.25,Math.sin(q*14)*.3);else if(q>1.7){const d=Math.min(1,(q-1.7)/.35);if(d===1&&a.n<2){a.n=2;K.noise(200,.5,0,400);K.tone(120,50,250,'sine',.4)}J(cx,h*.98-(1-d)*h,z*.8,d===1?1.35:.8,d===1?.5+Math.min(.2,(q-2.05)*.4):1.2,Math.PI*0)}}
+    if(T>5.2)next()}
+  else if(a.k==='morph'){const i=Math.floor(a.t/.75),q=a.t/.75-i;if(i>=a.n){a.n=i+1;K.tone(200+Math.random()*300,700+Math.random()*500,260,'sine',.3)}const im=FACES[(i+a.v)%FACES.length],s=z*.95*(1+Math.sin(q*9)*Math.exp(-q*4)*.35),u=z*.95*(1-Math.sin(q*9)*Math.exp(-q*4)*.35);if(im.complete)g.drawImage(im,cx-s/2,h/2-u/2,s,u);if(a.t>5.2)next()}
+  else if(a.k==='joke'){J(w*.17,h*.98,z*.62,1,1+Math.sin(now/70)*.02);const x=w*.36,ww=w*.61,hh=h*.62;g.fillStyle='#fff';g.beginPath();g.roundRect(x,h*.26,ww,hh,22);g.fill();g.beginPath();g.moveTo(x+4,h*.5);g.lineTo(x-w*.06,h*.58);g.lineTo(x+4,h*.62);g.fill();
+    wrap(a.t<4?a.j[0]:a.j[1],x+ww/2,h*.26+hh/2,ww-26,Math.min(z*.12,ww*.115),a.t<4?'#2b1238':'#d81f33');if(a.t>4&&!a.n){a.n=1;K.speak(a.j[1],1.6,1);K.tone(300,900,160,'square',.1,1.8);K.tone(900,300,200,'square',.1,2)}if(a.t>8)next()}
+  else if(a.k==='dance'){const i=Math.floor(a.t/.3);if(i>=a.n){a.n=i+1;const m=[262,262,392,330,262,440,392,196][i%8];K.tone(m,m,160,'square',.12);K.tone(m/2,m/2,120,'triangle',.25);K.noise(60,.15,.15,6000)}const q=Math.sin(a.t*10.5);for(const d of[-1,0,1])J(cx+d*w*.3,h*.98,z*(d?.55:.8),(i%2?1:-1)*(1+q*.15),1-Math.abs(q)*.25,q*.22*(d||1));if(a.t>5.5)next()}
+  else{J(w*.19,h*.98,z*.66,1,1+Math.sin(now/60)*.03);wrap(['大嘴怪出现了','眼睛怎么这样大','哇，谁这样漂亮'][a.v],w*.72,h*.55,w*.46,z*.135,'#2b1238');if(a.t>5.5)next()}
+  K.text(Math.max(0,Math.ceil(left)),w-z*.13,z*.13,z*.17,'#d81f33');g.restore()}
+function wrap(s,x,y,w,z,c){g.font=`${z}px sans-serif`;const L=[''];for(const ch of s){if(g.measureText(L.at(-1)+ch).width>w&&!'，。！？'.includes(ch))L.push('');L[L.length-1]+=ch}L.forEach((l,i)=>K.text(l,x,y+(i-(L.length-1)/2)*z*1.25,z,c,null))}
+self.__s=()=>({mode,left,act:act?.k,P:P.map(p=>[p.out,p.now])});
+}
+</script>
+</body>
+</html>

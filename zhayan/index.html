@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>眨眼对决</title>
+<meta name="description" content="两个人对看，谁先眨眼谁输。用镜头玩，1 到 2 个人。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#f4b04a;--go:#a8230f;--go2:#661204}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice" style="object-fit:cover" role="img" aria-label="沙漠里两双眼睛对看"><path fill="#f26a35" d="M-300-200h1000v700H-300z"/><circle cx="200" cy="165" r="105" fill="#ffd96b"/><path d="M-300 270h1000v300H-300z" fill="#f4b04a"/><path d="M-300 270h200l30-60h90l26 60h300l24-44h80l30 44h220v20H-300z" fill="#a8401f"/><path d="M-300-60h1000V120H-300z" fill="#e8a573"/><path d="M-300 210h1000v110H-300z" fill="#b8734a"/><g stroke="#2b1238" stroke-width="5"><path d="M50 56q50-46 104 6-54 42-104-6zM246 62q54-52 104-6-50 48-104 6z" fill="#fff"/><path d="M50 262q50-46 104 6-54 42-104-6zM246 268q54-52 104-6-50 48-104 6z" fill="#fff"/></g><g fill="#2b1238"><circle cx="108" cy="58" r="17"/><circle cx="296" cy="58" r="17"/><circle cx="108" cy="264" r="17"/><circle cx="296" cy="264" r="17"/></g><g fill="#fff"><circle cx="114" cy="52" r="5"/><circle cx="302" cy="52" r="5"/><circle cx="114" cy="258" r="5"/><circle cx="302" cy="258" r="5"/></g><path d="M36 22l126 18M364 22L238 40M40 236l122 0M360 236H238" stroke="#2b1238" stroke-width="15" stroke-linecap="round"/></svg></div>
+  <section>
+    <h1>眨眼对决</h1>
+    <p>眼睛张大，互相瞪着。谁先眨眼，谁就输！</p>
+    <p>两个人左右坐好，看着手机。三局两胜。一个人玩，就看自己能忍几秒。眼睛不舒服就眨，不要硬撑。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const WIN=2;           // 先赢几局
+const MAX=45;          // 一局最多几秒，时间到算平手
+const SHUT=.58;        // 眼睛剩多少算眨眼，越大越严格
+// ==================================================
+let n=1,P=[],mode='',t=0,note=0,best=0,trick=null,wait=0;try{best=+localStorage.getItem('zhayan-best')||0}catch(e){}
+const strip=(W,H)=>W>H?H*.2:Math.min(H*.24,W*.42);
+K.run({name:'眨眼对决',file:'zhayan',track:'face',opts:[[1,'一个人练'],[2,'两个人对决']],
+  view:(W,H,k)=>{if(W>H)return[0,0,W,H];const s=strip(W,H);return[0,s,W,H-s*(k>1?2:1)]},
+  start(k){n=k;P=Array.from({length:n},(_,i)=>({i,f:null,at:0,win:0,sum:[],b:0,now:1,shut:0}));mode='seek';t=wait=0;trick=null},
+  off(){mode=''},
+  found(L,now){
+    if(mode==='seek'&&L.length>=n)P.forEach((p,i)=>{p.f=L[i];p.at=now});else K.match(P,L,now);
+    for(const p of P)if(p.at===now){if(mode==='ready')p.sum.push(p.f.f.eye);if(p.b){p.now=p.f.f.eye/p.b;if(mode==='play'&&p.now<SHUT&&!p.shut)p.shut=now}}
+  },
+  tick(dt,now){
+    t+=dt;const here=p=>p.f&&now-p.at<600,all=P.every(here),g=K.g;
+    for(const p of P)if(here(p))K.nose(...p.f.n,p.f.h*.08);
+    eyes(now);
+    if(mode==='seek'){K.say(all?'眼睛张大……':n>1?'两张脸都要入镜，左右各一个':'把脸对着镜头');wait=all?wait+dt:0;if(wait>1.2){mode='ready';t=0;note=0;for(const p of P){p.sum=[];p.b=0;p.shut=0;p.now=1}}}
+    else if(mode==='ready'){const c=3-Math.floor(t);if(c!==note&&c>0){note=c;K.tone(440,440,140,'square',.12)}K.say(c>0?'先眨一眨，张大！ '+c:'');
+      if(t>3){if(!P.every(p=>p.sum.length>2)){mode='seek';wait=0;return}
+        for(const p of P){const a=p.sum.sort((x,y)=>x-y);p.b=a[Math.floor(a.length*.7)];p.shut=0}mode='play';t=0;K.say('');K.speak('开始！');K.tone(880,880,350,'square',.15)}}
+    else if(mode==='play'){
+      if(!all){if((wait+=dt)>1.5){mode='seek';wait=0;trick=null;K.speak('脸不见了，重来');return}}else wait=0;
+      tricks(dt,now);
+      const L=P.filter(p=>p.shut).sort((a,b)=>a.shut-b.shut);
+      if(L.length){const p=L[0];p.lost=true;mode='show';note=t;t=0;trick=null;K.snap(p.f.x,p.f.y,p.f.h*1.9,n>1?K.CN[p.i]+'眨眼了！':`${note.toFixed(1)} 秒`,K.COL[p.i]);K.tone(900,120,400,'sawtooth',.2);
+        if(n>1){P[1-p.i].win++;K.say(`${K.CN[p.i]}眨眼了！`);K.speak(K.CN[p.i]+'眨眼了！')}else K.say('眨眼了！')}
+      else if(t>MAX){mode='show';note=t;t=0;trick=null;for(const p of P){K.snap(p.f.x,p.f.y,p.f.h*1.9,'铁眼睛！',K.COL[p.i]);if(n>1)p.win++}K.say('时间到，都没眨！');K.speak('太厉害了')}
+    }
+    else if(mode==='show'&&t>2.4){const w=P.filter(p=>p.win>=WIN);for(const p of P)p.lost=false;
+      if(n<2){const s=Math.min(MAX,note),top=s>best;if(top){best=s;try{localStorage.setItem('zhayan-best',s)}catch(e){}}K.finish(`${s.toFixed(1)} 秒没眨眼！${top?'新纪录！':''}`)}
+      else if(w.length)K.finish(w.length>1?'平手！都是铁眼睛':`${K.CN[w[0].i]}赢了！`);
+      else{mode='seek';wait=0}}
+  }});
+const g=K.g;
+// 西部片的眼睛大特写
+function eyes(now){const W=K.W,H=K.H,s=strip(W,H);P.forEach((p,i)=>{const y=i?H-s:0,c=K.COL[i];g.fillStyle='#2b1238';g.fillRect(0,y,W,s);
+    if(p.f&&now-p.at<900){const z=W*.8/(p.f.E*1.25);K.zoom(()=>g.rect(0,y,W,s),p.f.eye[0],p.f.eye[1]-p.f.E*.04,W/2,y+s/2,z,z,-p.f.tilt)}
+    g.fillStyle=c;g.fillRect(0,i?y-5:y+s-5,W,10);
+    if(n>1){const Y=i?y+24:y+s-28;K.text(K.CN[i],14,Y,22,c,'#fff','left');for(let k=0;k<WIN;k++){g.fillStyle=k<p.win?'#ffd23f':'#ffffff88';g.strokeStyle='#2b1238';g.lineWidth=3;g.beginPath();g.arc(W-24-k*30,Y,10,0,7);g.fill();g.stroke()}}
+    if(p.lost){g.fillStyle='#d81f3355';g.fillRect(0,y,W,s);K.text('眨了！',W/2,y+s/2,s*.4,'#d81f33')}});
+  if(mode==='play'){const y=Math.max(K.view.y,strip(K.W,K.H))+34;K.text(t.toFixed(1),W/2,y,44,'#fff','#2b1238');if(n<2&&best)K.text('最好 '+best.toFixed(1)+' 秒',W/2,y+40,20,'#fff','#2b1238')}}
+// 6 秒后开始捣蛋：苍蝇飞过、突然大喊
+function tricks(dt,now){if(t<6)return;if(!trick)trick={k:Math.random()<.6?'fly':'boo',t:-Math.random()*3};trick.t+=dt;const q=trick.t,W=K.W,V=K.view;if(q<0)return;
+  if(!trick.on){trick.on=1;if(trick.k==='fly')for(let i=0;i<12;i++)K.tone(210+i%2*40,190,170,'sawtooth',.06,i*.16);else{K.noise(250,.4);K.speak(['哇！','看这里！','你后面有人！'][Math.random()*3|0],1.8,1.4)}}
+  if(trick.k==='fly'){const x=W*(q/2),y=V.y+V.h*(.4+Math.sin(q*9)*.2),r=16;g.fillStyle='#ffffffcc';const f=Math.sin(now/12)*8;g.beginPath();g.ellipse(x-6,y-r-f/2,8,14,-.5,0,7);g.ellipse(x+8,y-r-f/2,8,14,.5,0,7);g.fill();g.fillStyle='#1c1420';g.beginPath();g.ellipse(x,y,r,r*.7,0,0,7);g.fill();g.fillStyle='#d81f33';g.beginPath();g.arc(x+r*.8,y-4,5,0,7);g.fill()}
+  else{const s=Math.min(1,q*6)*V.h*.3;K.text('哇！',W/2,V.y+V.h*.72,s,'#ffd23f','#2b1238')}
+  if(q>2)trick=null}
+self.__s=()=>({mode,t,P:P.map(p=>[p.now,p.b,p.win])});
+}
+</script>
+</body>
+</html>

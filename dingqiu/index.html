@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>鼻子顶气球</title>
+<meta name="description" content="用红鼻子顶住气球，不要让它掉下来。用镜头玩，1 到 4 个人一起。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#5cc0f2;--go:#d81f33;--go2:#8d0f1e}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><svg viewBox="0 0 400 330" role="img" aria-label="小丑用红鼻子顶着气球"><path d="M-300 262q250-60 500-10t500-10v400H-300z" fill="#2f9e4f"/><g fill="#fff"><ellipse cx="62" cy="70" rx="46" ry="18"/><ellipse cx="82" cy="56" rx="26" ry="20"/><ellipse cx="350" cy="126" rx="40" ry="15"/></g><g transform="rotate(-6 200 260)"><circle cx="112" cy="258" r="34" fill="#ffd23f"/><circle cx="288" cy="258" r="34" fill="#ffd23f"/><circle cx="118" cy="222" r="28" fill="#ffd23f"/><circle cx="282" cy="222" r="28" fill="#ffd23f"/><ellipse cx="200" cy="260" rx="84" ry="80" fill="#ffe2b8"/><path d="M158 238q12-18 26 0M216 238q12-18 26 0" stroke="#2b1238" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 278q50 60 100 0z" fill="#7d1220" stroke="#d81f33" stroke-width="8" stroke-linejoin="round"/></g><circle cx="196" cy="222" r="27" fill="#e3242b"/><circle cx="187" cy="212" r="8" fill="#ff9a9a"/><path d="M196 192l-10 12h20z" fill="#b3206f"/><ellipse cx="196" cy="116" rx="66" ry="77" fill="#ff4f9a"/><ellipse cx="172" cy="84" rx="15" ry="24" fill="#ffb5d5" transform="rotate(25 172 84)"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M112 184l-18 10M280 184l18 10M104 154H84M288 154h20"/></g></svg></div>
+  <section>
+    <h1>鼻子顶气球</h1>
+    <p>每个人都有红鼻子。一起顶住气球，不要掉地上！</p>
+    <p>一个人可以玩，最多四个人一起顶。顶得越多，气球越多。掉三个就结束。站远一点比较好玩。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const LIVES=3;               // 可以掉几个
+const FALL=.34,UP=.64;       // 掉下来多快；顶一下飞多高
+const MORE=[8,20,40];        // 顶到第几下，多一个气球
+const BIG=.115;              // 气球多大
+// ==================================================
+const C=[['#ff4f9a','#ffb5d5'],['#ffd23f','#fff3b8'],['#7b2fbe','#cfa6f2'],['#ff7a2f','#ffc7a3']];
+let F=[],B=[],score=0,life=0,mode='',t=0,fx=[],best=0;try{best=+localStorage.getItem('dingqiu-best')||0}catch(e){}
+K.run({name:'鼻子顶气球',file:'dingqiu',track:'face',opts:[[1,'开始顶气球']],
+  start(){F=[];B=[];fx=[];score=0;life=LIVES;mode='seek';t=0},off(){mode=''},
+  found(L,now){const old=F;F=L.slice(0,4).map(f=>{const o=old.find(o=>Math.hypot(o.f.x-f.x,o.f.y-f.y)<K.W*.25),d=o?Math.max(.016,(now-o.at)/1000):1;return{f,at:now,vx:o?(f.n[0]-o.f.n[0])/d:0,vy:o?(f.n[1]-o.f.n[1])/d:0}})},
+  tick(dt,now){
+    const W=K.W,H=K.H,g=K.g,r=Math.min(W,H)*BIG*(W>H?1.15:1.1);F=F.filter(o=>now-o.at<500);
+    for(const o of F)K.nose(...o.f.n,nr(o));
+    if(mode==='seek'){K.say(F.length?'准备……':'把脸对着镜头');t=F.length?t+dt:0;if(t>1.5){mode='play';K.say('');K.speak('开始！');add(r)}}
+    else if(mode==='play'){for(const b of B){
+        b.cool-=dt;b.vy+=H*FALL*dt;b.vx*=1-.5*dt;b.vy=Math.min(b.vy,H*.5);b.x+=b.vx*dt;b.y+=b.vy*dt;b.sq*=1-6*dt;
+        if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}if(b.x>W-r){b.x=W-r;b.vx=-Math.abs(b.vx)}if(b.y<r&&b.vy<0){b.y=r;b.vy*=-.3}
+        if(b.cool<0)for(const o of F){const[x,y]=o.f.n,dx=b.x-x,dy=b.y-y;if(Math.hypot(dx,dy)<r*1.05+nr(o)&&dy<r*.6){
+          b.vy=-H*UP*(1+K.cl(-o.vy/(H*2),0,.25));b.vx=K.cl(dx/r)*W*.42+K.cl(o.vx/W)*W*.2;b.cool=.3;b.sq=.28;score++;K.tone(300,900+score*8,150,'sine',.3);
+          fx.push({s:'+1',x,y:y-o.f.h*.3,a:1});
+          if(score%10===0){K.speak(score+'下！');K.snap(x,Math.min(y,(y+b.y)/2+r),Math.max(o.f.h*2.2,r*5),`顶了 ${score} 下！`,'#0b8f4d')}
+          if(MORE.includes(score)){add(r);fx.push({s:'多一个气球！',x:W/2,y:H*.3,a:1.6})}break}}
+        if(b.y>H-r){b.dead=true;life--;K.noise(180,.6,0,3500);K.tone(400,80,250,'square',.15);const o=F.length?F.reduce((a,c)=>Math.abs(c.f.x-b.x)<Math.abs(a.f.x-b.x)?c:a):null;
+          if(o)K.snap(o.f.x,o.f.y,o.f.h*2,['哎呀！','没顶到！','掉了啦！'][life%3]);fx.push({s:'啪！',x:b.x,y:H-r*2,a:1.2});if(life<=0){mode='over';t=0;K.speak('哎呀！')}}}
+      B=B.filter(b=>!b.dead);if(mode==='play')while(B.length<1+MORE.filter(m=>score>=m).length)add(r)}
+    for(const b of B)balloon(b,r);
+    for(const q of fx){q.a-=dt;q.y-=50*dt;g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,q.x,q.y,Math.min(W,H)*.1,W*.9,'#d81f33');g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
+    if(mode!=='seek'){K.text(score,W/2,52,64,'#fff','#2b1238');for(let i=0;i<LIVES;i++){g.globalAlpha=i<life?1:.25;K.nose(28+i*32,34,12);g.globalAlpha=1}if(best)K.text('最好 '+best,W-14,34,22,'#fff','#2b1238','right')}
+    if(mode==='over'&&(t+=dt)>1){const top=score>best;if(top){best=score;try{localStorage.setItem('dingqiu-best',score)}catch(e){}}K.finish(`顶了 ${score} 下！${top&&score?'新纪录！':''}`,score>4)}
+  }});
+const g=K.g,nr=o=>o.f.h*.11;let ci=0;
+function add(r){B.push({x:K.W*(.3+Math.random()*.4),y:-r-B.length*r*1.5,vx:(Math.random()-.5)*60,vy:0,cool:0,sq:0,c:C[ci++%4]})}
+function balloon(b,r){g.save();g.translate(b.x,b.y);g.rotate(b.vx/K.W*.6);g.scale(1+b.sq,1-b.sq);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(0,r*1.15);g.quadraticCurveTo(r*.3,r*1.5,0,r*1.9);g.stroke();
+  g.fillStyle=b.c[0];g.beginPath();g.moveTo(0,r);g.lineTo(-r*.17,r*1.2);g.lineTo(r*.17,r*1.2);g.fill();g.beginPath();g.ellipse(0,0,r*.92,r*1.06,0,0,7);g.fill();g.fillStyle=b.c[1];g.beginPath();g.ellipse(-r*.36,-r*.45,r*.17,r*.3,.45,0,7);g.fill();g.restore()}
+self.__s=()=>({mode,score,life,B:B.map(b=>[b.x|0,b.y|0])});
+}
+</script>
+</body>
+</html>

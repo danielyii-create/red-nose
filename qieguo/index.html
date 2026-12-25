@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>空中切水果</title>
+<meta name="description" content="用手指在空中切榴莲、山竹、红毛丹，不要切到炸弹。用镜头玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#0c5a4a;--go:#ff7a1f;--go2:#a84a08;--text:#fff}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="手指切开榴莲，旁边有西瓜、山竹、红毛丹和炸弹"></canvas></div>
+  <section>
+    <h1>空中切水果</h1>
+    <p>伸出食指，在空中快快划过去，把水果切开！</p>
+    <p>两只手都可以切，两个人各用一只手也行。榴莲 3 分，其他 1 分。切到三个炸弹就结束。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/kit.js"></script>
+<script src="../kit/food.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const SECONDS=60;                    // 一局几秒
+const LIVES=3;                       // 可以切到几个炸弹
+const BOMB=.18;                      // 炸弹出现的机会
+const SLOW=1.25,FAST=.55;            // 几秒飞出一批：开始时、结束时
+const FRUIT={durian:['榴莲',3,'#ffe06a'],melon:['西瓜',1,'#ff4a57'],mangosteen:['山竹',1,'#c98ad8'],rambutan:['红毛丹',1,'#ffd6cf']};
+// ==================================================
+let A=[],bits=[],fx=[],hands=[],score=0,life=0,left=0,mode='',t=0,next=0,combo=0,comboAt=0,shake=0,white=0,boom=0,best=0;try{best=+localStorage.getItem('qieguo-best')||0}catch(e){}
+K.run({name:'空中切水果',file:'qieguo',track:'hand',opts:[[1,'开始切']],
+  start(){A=[];bits=[];fx=[];hands=[];score=0;boom=0;life=LIVES;left=SECONDS;mode='seek';t=0;next=0;combo=0},off(){mode=''},
+  found(L,now){const old=hands.filter(h=>now-h.at<300),used=new Set;
+    hands=L.map(f=>{const[x,y]=f.tip;let o=null,b=K.W*.6;for(const h of old){const d=Math.hypot(h.x-x,h.y-y);if(d<b&&!used.has(h)){b=d;o=h}}if(o)used.add(o);
+      const h={x,y,at:now,size:f.size,trail:o?o.trail:[]};h.trail.push([x,y,now]);if(h.trail.length>14)h.trail.shift();if(o)cut(o.x,o.y,x,y,(now-o.at)/1000);return h})},
+  tick(dt,now){
+    t+=dt;const W=K.W,H=K.H,r=Math.min(W,H)*.115;hands=hands.filter(h=>now-h.at<300);g.save();if(shake>0){shake-=dt;g.translate((Math.random()-.5)*20,(Math.random()-.5)*20);K.cam()}
+    g.fillStyle='#0c5a4a55';g.fillRect(0,0,W,H);
+    if(mode==='seek'){K.say(hands.length?'快快划！':'伸出食指给镜头看');t=hands.length?t:0;if(t>1.4){mode='play';K.say('');K.speak('开始切！')}}
+    if(mode==='play'){const w=Math.ceil(left);left-=dt;if(Math.ceil(left)<w&&left>0&&left<5)K.tone(880,880,90,'square',.1);
+      if((next-=dt)<0){const go=1-left/SECONDS;next=SLOW+(FAST-SLOW)*go;const m=Math.random()<.3+go*.3?3:Math.random()<.5?2:1;for(let i=0;i<m;i++)toss(r,Math.random()<BOMB*(1+go*.5));K.tone(180,420,160,'sine',.07)}
+      if(left<=0||life<=0){mode='over';t=0;K.say(life<=0?'轰！':'时间到！');if(life>0&&hands[0])K.snap(W/2,H/2,Math.min(W,H),'切完了！','#0b8f4d')}}
+    for(const a of A){a.t+=dt;a.vy+=H*1.05*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.a+=a.w*dt;food(g,a.k,a.x,a.y,a.r,a.a);if(a.k==='bomb'){g.fillStyle='#ffcf24';g.beginPath();g.arc(a.x+Math.cos(a.a-.77)*a.r*1.5,a.y+Math.sin(a.a-.77)*a.r*1.5,a.r*(.12+Math.random()*.14),0,7);g.fill()}}
+    A=A.filter(a=>!a.cut&&(a.vy<0||a.y<H+a.r*2));
+    for(const b of bits){b.vy+=H*1.2*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;if(b.k){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.beginPath();g.rect(-b.r*2,b.side>0?0:-b.r*2,b.r*4,b.r*2);g.clip();food(g,b.k,0,0,b.r,b.a0);g.restore();g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle=b.c;g.beginPath();g.ellipse(0,0,b.r*.9,b.r*.17,0,0,7);g.fill();g.restore()}else{g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}}
+    bits=bits.filter(b=>b.y<H+b.r*2);
+    for(const h of hands)blade(h,now);
+    for(const q of fx){q.a-=dt;q.y-=60*dt;g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,K.cl(q.x,W*.15,W*.85),q.y,q.z||r*.7,W*.9,q.c||'#d81f33');g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
+    if(white>0){g.fillStyle=`rgba(255,255,255,${K.cl(white,0)})`;g.fillRect(0,0,W,H);white-=dt*2.5}
+    if(boom>0&&(boom-=dt)<=0)K.snap(W/2,H/2,Math.min(W,H),'切到炸弹了！');
+    if(mode!=='seek'){K.text(score,16,44,56,'#ff7a1f','#fff','left');K.text(Math.max(0,Math.ceil(left)),W/2,40,46,'#2b1238');for(let i=0;i<LIVES;i++){g.globalAlpha=i<life?1:.25;food(g,'bomb',W-28-i*40,38,14);g.globalAlpha=1}}
+    g.restore();
+    if(mode==='over'&&t>1.5){const top=score>best;if(top){best=score;try{localStorage.setItem('qieguo-best',score)}catch(e){}}K.finish(`切了 ${score} 分！${top&&score?'新纪录！':''}`,score>9)}
+  }});
+const g=K.g;
+function toss(r,bad){const W=K.W,H=K.H,F=Object.keys(FRUIT),k=bad?'bomb':F[Math.random()*F.length|0],x=W*(.15+Math.random()*.7),up=.55+Math.random()*.27;A.push({k,x,y:H+r,vx:(W/2-x)*(.1+Math.random()*.4),vy:-Math.sqrt(2*H*1.05*(H*up+r)),a:Math.random()*6,w:(Math.random()-.5)*5,r:k==='durian'?r*1.15:k==='bomb'?r*.85:r*.9,t:0})}
+// 手指划过的线，有没有碰到水果
+function cut(x1,y1,x2,y2,d){if(mode!=='play')return;const L=Math.hypot(x2-x1,y2-y1),W=Math.min(K.W,K.H);if(L<W*.035||L/Math.max(d,.016)<W*.55)return;const ang=Math.atan2(y2-y1,x2-x1);
+  for(const a of A){if(a.cut)continue;const u=K.cl(((a.x-x1)*(x2-x1)+(a.y-y1)*(y2-y1))/(L*L),0),e=Math.hypot(x1+(x2-x1)*u-a.x,y1+(y2-y1)*u-a.y);if(e>a.r*1.1)continue;a.cut=true;
+    if(a.k==='bomb'){life--;white=1;shake=.5;combo=0;K.noise(700,.8,0,700);K.tone(140,35,700,'sawtooth',.35);fx.push({s:'轰！',x:a.x,y:a.y,a:1.2,z:a.r*1.6});boom=.45;for(let i=0;i<16;i++)bits.push({x:a.x,y:a.y,vx:(Math.random()-.5)*W*2.4,vy:-Math.random()*W*1.6,r:4+Math.random()*9,c:i%2?'#ff7a1f':'#2b1238',a:0,w:0});continue}
+    const[nm,p,c]=FRUIT[a.k],now=performance.now();score+=p;combo=now-comboAt<650?combo+1:1;comboAt=now;K.noise(90,.4,0,5000);K.tone(700+combo*140,1500+combo*140,110,'triangle',.2);
+    fx.push({s:`${nm} +${p}`,x:a.x,y:a.y-a.r,a:.8,c:'#0b8f4d'});
+    for(const s of[-1,1])bits.push({k:a.k,side:s,x:a.x,y:a.y,vx:a.vx-Math.sin(ang)*s*W*.28,vy:Math.min(a.vy,0)*.4+Math.cos(ang)*s*W*.28,r:a.r,a:ang,a0:a.a-ang,w:s*2.2,c});
+    for(let i=0;i<9;i++)bits.push({x:a.x,y:a.y,vx:(Math.random()-.5)*W*1.2,vy:-Math.random()*W*.8,r:3+Math.random()*7,c,a:0,w:0});
+    if(combo>=3){score+=combo;fx.push({s:`连切 ${combo} 个！+${combo}`,x:K.W/2,y:K.H*.3,a:1.3,z:W*.12});if(combo===3)K.snap(K.W/2,K.H/2,W,'连切高手！','#0b8f4d');K.speak('厉害！')}}}
+function blade(h,now){const T=h.trail.filter(p=>now-p[2]<230);h.trail=T;g.lineCap='round';for(const[c,z]of[['#ff7a1f',.2],['#fff',.1]]){g.strokeStyle=c;for(let i=1;i<T.length;i++){g.lineWidth=Math.max(4,h.size*z*i/T.length*1.6);g.beginPath();g.moveTo(T[i-1][0],T[i-1][1]);g.lineTo(T[i][0],T[i][1]);g.stroke()}}
+  g.fillStyle='#fff';g.strokeStyle='#ff7a1f';g.lineWidth=5;g.beginPath();g.arc(h.x,h.y,Math.max(9,h.size*.13),0,7);g.fill();g.stroke()}
+{const c=document.getElementById('hero').getContext('2d');food(c,'melon',170,250,105,-.4);food(c,'mangosteen',735,560,88,.2);food(c,'rambutan',185,560,84);food(c,'bomb',720,190,78,.1);
+  for(const s of[-1,1]){c.save();c.translate(450-s*34,370+s*52);c.rotate(-.55);c.beginPath();c.rect(-400,s>0?0:-400,800,400);c.clip();food(c,'durian',0,0,190,.55);c.restore();c.save();c.translate(450-s*34,370+s*52);c.rotate(-.55);c.fillStyle='#ffe06a';c.beginPath();c.ellipse(0,0,165,26,0,0,7);c.fill();c.restore()}
+  c.save();c.translate(450,370);c.rotate(-.55);c.fillStyle='#fff';c.beginPath();c.moveTo(-430,0);c.quadraticCurveTo(0,-22,430,0);c.quadraticCurveTo(0,22,-430,0);c.fill();c.restore();
+  c.fillStyle='#ffe06a';for(const[x,y,r]of[[330,190,12],[560,150,9],[610,600,14],[360,640,10],[640,330,8]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
+self.__s=()=>({mode,score,life,left,A,hands:hands.length});self.__cut=cut;
+}
+</script>
+</body>
+</html>
