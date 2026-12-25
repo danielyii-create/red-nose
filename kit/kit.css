@@ -14,7 +14,7 @@ a{color:inherit}
 #home{max-width:980px;margin:auto;padding:0 18px 36px;display:grid;gap:18px}
 #home section{display:grid;gap:12px}
 #home h1{font-size:clamp(40px,12vw,60px)}
-#art{height:clamp(230px,42dvh,440px);display:grid;place-items:center;margin:0 -18px;overflow:hidden}
+#art{height:clamp(230px,42dvh,440px);display:grid;grid-template:100%/100%;margin:0 -18px;overflow:hidden}
 #art svg,#art canvas,#art img{display:block;width:100%;height:100%;object-fit:contain}
 #opts{display:flex;flex-wrap:wrap;gap:12px}
 #err{background:#fff;color:#2b1238;border-radius:14px;padding:10px 14px}
