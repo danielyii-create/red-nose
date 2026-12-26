@@ -21,6 +21,7 @@
     <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
   </section>
 </main>
+<script src="../kit/zone.js"></script>
 <script src="../kit/kit.js"></script>
 <script src="../kit/clown.js"></script>
 <script>
@@ -41,9 +42,9 @@ const JOKES=[          // 冷笑话：[问, 答]
 const jubi=K.img('../jubi.png'),FACES=[{mo:1,el:1,er:1,br:1},{mw:-1,el:-1,er:-1},{mw:1,sm:.6,el:1,er:1,br:1},{sh:1,br:.5,ro:1},{mo:.5,mw:1,sm:1,el:-1,er:-1},{br:-1,sm:-.8,mw:-.3},{ro:-1,mo:1,el:-1,er:1}].map(p=>K.img('data:image/svg+xml,'+encodeURIComponent(clown({n:'',...p}))));
 let P=[],mode='',t=0,left=0,act=null,deck=[],jokes=[],faces=[],beat=0,seen=0;
 const BG=['#ffd23f','#7be0c3','#ff8db0','#8fd3f0'];
-K.run({name:'憋笑大挑战',file:'biexiao',track:'face',opts:[[4,'开始憋笑']],
+K.run({name:'憋笑大挑战',file:'biexiao',track:'face',opts:[[1,'一个人'],[2,'两个人'],[4,'三四个人']],
   view:(W,H)=>W>H?[W*.45,0,W*.55,H]:[0,H*.42,W,H*.58],
-  start(){P=[];faces=[];mode='wait';t=0;seen=0;act=null;deck=[];jokes=K.shuffle(JOKES)},
+  start(k){K.limit(k);P=[];faces=[];mode='wait';t=0;seen=0;act=null;deck=[];jokes=K.shuffle(JOKES)},
   off(){mode=''},
   found(L,now){
     faces=L.slice(0,4);

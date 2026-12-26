@@ -15,12 +15,13 @@
   <section>
     <h1>空中切水果</h1>
     <p>伸出食指，在空中快快划过去，把水果切开！</p>
-    <p>两只手都可以切，两个人各用一只手也行。榴莲 3 分，其他 1 分。切到三个炸弹就结束。</p>
+    <p>一只手最顺。两只手要手机快一点，两个人各用一只手也行。榴莲 3 分，其他 1 分。切到三个炸弹就结束。</p>
     <div id="opts"></div>
     <p id="err" role="alert" hidden></p>
     <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
   </section>
 </main>
+<script src="../kit/zone.js"></script>
 <script src="../kit/kit.js"></script>
 <script src="../kit/food.js"></script>
 <script>
@@ -33,8 +34,8 @@ const SLOW=1.25,FAST=.55;            // 几秒飞出一批：开始时、结束�
 const FRUIT={durian:['榴莲',3,'#ffe06a'],melon:['西瓜',1,'#ff4a57'],mangosteen:['山竹',1,'#c98ad8'],rambutan:['红毛丹',1,'#ffd6cf']};
 // ==================================================
 let A=[],bits=[],fx=[],hands=[],score=0,life=0,left=0,mode='',t=0,next=0,combo=0,comboAt=0,shake=0,white=0,boom=0,best=0;try{best=+localStorage.getItem('qieguo-best')||0}catch(e){}
-K.run({name:'空中切水果',file:'qieguo',track:'hand',opts:[[1,'开始切']],
-  start(){A=[];bits=[];fx=[];hands=[];score=0;boom=0;life=LIVES;left=SECONDS;mode='seek';t=0;next=0;combo=0},off(){mode=''},
+K.run({name:'空中切水果',file:'qieguo',track:'hand',opts:[[1,'一只手'],[2,'两只手']],
+  start(k){K.limit(k);A=[];bits=[];fx=[];hands=[];score=0;boom=0;life=LIVES;left=SECONDS;mode='seek';t=0;next=0;combo=0},off(){mode=''},
   found(L,now){const old=hands.filter(h=>now-h.at<300),used=new Set;
     hands=L.map(f=>{const[x,y]=f.tip;let o=null,b=K.W*.6;for(const h of old){const d=Math.hypot(h.x-x,h.y-y);if(d<b&&!used.has(h)){b=d;o=h}}if(o)used.add(o);
       const h={x,y,at:now,size:f.size,trail:o?o.trail:[]};h.trail.push([x,y,now]);if(h.trail.length>14)h.trail.shift();if(o)cut(o.x,o.y,x,y,(now-o.at)/1000);return h})},

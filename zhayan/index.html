@@ -21,6 +21,7 @@
     <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
   </section>
 </main>
+<script src="../kit/zone.js"></script>
 <script src="../kit/kit.js"></script>
 <script>
 {
@@ -33,7 +34,7 @@ let n=1,P=[],mode='',t=0,note=0,best=0,trick=null,wait=0;try{best=+localStorage.
 const strip=(W,H)=>W>H?H*.2:Math.min(H*.24,W*.42);
 K.run({name:'眨眼对决',file:'zhayan',track:'face',opts:[[1,'一个人练'],[2,'两个人对决']],
   view:(W,H,k)=>{if(W>H)return[0,0,W,H];const s=strip(W,H);return[0,s,W,H-s*(k>1?2:1)]},
-  start(k){n=k;P=Array.from({length:n},(_,i)=>({i,f:null,at:0,win:0,sum:[],b:0,now:1,shut:0}));mode='seek';t=wait=0;trick=null},
+  start(k){n=k;K.limit(k);P=Array.from({length:n},(_,i)=>({i,f:null,at:0,win:0,sum:[],b:0,now:1,shut:0}));mode='seek';t=wait=0;trick=null},
   off(){mode=''},
   found(L,now){
     if(mode==='seek'&&L.length>=n)P.forEach((p,i)=>{p.f=L[i];p.at=now});else K.match(P,L,now);

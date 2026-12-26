@@ -21,6 +21,7 @@
     <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
   </section>
 </main>
+<script src="../kit/zone.js"></script>
 <script src="../kit/kit.js"></script>
 <script>
 {
@@ -32,8 +33,8 @@ const BIG=.115;              // 气球多大
 // ==================================================
 const C=[['#ff4f9a','#ffb5d5'],['#ffd23f','#fff3b8'],['#7b2fbe','#cfa6f2'],['#ff7a2f','#ffc7a3']];
 let F=[],B=[],score=0,life=0,mode='',t=0,fx=[],best=0;try{best=+localStorage.getItem('dingqiu-best')||0}catch(e){}
-K.run({name:'鼻子顶气球',file:'dingqiu',track:'face',opts:[[1,'开始顶气球']],
-  start(){F=[];B=[];fx=[];score=0;life=LIVES;mode='seek';t=0},off(){mode=''},
+K.run({name:'鼻子顶气球',file:'dingqiu',track:'face',opts:[[1,'一个人'],[2,'两个人'],[4,'三四个人']],
+  start(k){K.limit(k);F=[];B=[];fx=[];score=0;life=LIVES;mode='seek';t=0},off(){mode=''},
   found(L,now){const old=F;F=L.slice(0,4).map(f=>{const o=old.find(o=>Math.hypot(o.f.x-f.x,o.f.y-f.y)<K.W*.25),d=o?Math.max(.016,(now-o.at)/1000):1;return{f,at:now,vx:o?(f.n[0]-o.f.n[0])/d:0,vy:o?(f.n[1]-o.f.n[1])/d:0}})},
   tick(dt,now){
     const W=K.W,H=K.H,g=K.g,r=Math.min(W,H)*BIG*(W>H?1.15:1.1);F=F.filter(o=>now-o.at<500);

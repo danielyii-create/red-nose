@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),cl=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x))
 const HERE=document.currentScript.src.replace(/kit\.js.*/,''),FONT='"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';
 const COL=['#d81f33','#1552b5','#0b8f4d','#7b2fbe'],CN=['红色','蓝色','绿色','紫色'];
 let G=null,g,cv,v,W=0,H=0,D=1,stream=null,raf=0,last=0,ready=false,shots=[],queue=[],n=1,sayNow='',downloads=null;
-const nets={},view={x:0,y:0,w:0,h:0};
+const nets={};let want=0,bad=0,lastGood=0;const view={x:0,y:0,w:0,h:0};
 window.claude?.use?.('downloads').then(d=>downloads=d,()=>{});
 
 // ---------- 页面 ----------
@@ -51,10 +51,10 @@ function raw(m){ // 先把头转正，再量表情
   return{mo:d(13,14)/U,mw:d(61,291)/E,sm:((y(61)+y(291))/2-ey)/U,eye:(d(386,374)/d(362,263)+d(159,145)/d(33,133))/2};
 }
 function found(kind,res){
-  ready=true;if(!stream&&!self.__test)return;
+  ready=true;bad=0;lastGood=performance.now();if(!stream)return;
   const at=m=>i=>[view.x+view.w*(1-m[i].x),view.y+view.h*m[i].y];
   let L;
-  if(kind==='face')L=(res.multiFaceLandmarks||[]).map(m=>{const q=at(m),t=q(10),c=q(152),A=q(263),B=q(33),e=q(168);
+  if(kind==='face')L=zone.fix(res.multiFaceLandmarks).map(m=>{const q=at(m),t=q(10),c=q(152),A=q(263),B=q(33),e=q(168);
     return{f:raw(m),q,x:(t[0]+c[0])/2,y:(t[1]+c[1])/2,h:Math.hypot(t[0]-c[0],t[1]-c[1]),n:q(4),eye:[(A[0]+B[0])/2,(A[1]+B[1])/2],E:Math.hypot(A[0]-B[0],A[1]-B[1]),tilt:Math.atan2(B[1]-A[1],B[0]-A[0]),mouth:[(q(13)[0]+q(14)[0])/2,(q(13)[1]+q(14)[1])/2]}});
   else L=(res.multiHandLandmarks||[]).map(m=>{const q=at(m);return{q,x:q(9)[0],y:q(9)[1],tip:q(8),size:Math.hypot(q(0)[0]-q(9)[0],q(0)[1]-q(9)[1])}});
   G.found(L.sort((a,b)=>a.x-b.x),performance.now());
@@ -63,19 +63,23 @@ function found(kind,res){
 function match(P,L,now,far=.4){const pairs=P.flatMap(p=>L.map(f=>({p,f,d:p.f?Math.hypot(f.x-p.f.x,f.y-p.f.y):1e4}))).sort((a,b)=>a.d-b.d),up=new Set,uf=new Set;
   for(const{p,f,d}of pairs)if(!up.has(p)&&!uf.has(f)&&(d<W*far||!p.f||now-p.at>900)){up.add(p);uf.add(f);p.f=f;p.at=now;p.hit?.(f)}}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-async function net(kind){
-  if(nets[kind])return nets[kind];
+const net=kind=>nets[kind]??=load(kind).catch(e=>{nets[kind]=null;throw e});
+async function load(kind){
   const base=kind==='face'?HERE+'../cny/face/':HERE+'hands/',C=kind==='face'?'FaceMesh':'Hands';
   if(!window[C])await script(base+(kind==='face'?'face_mesh.js':'hands.js'));
   const m=new window[C]({locateFile:f=>base+f});m.onResults(r=>found(kind,r));
-  m.setOptions(kind==='face'?{maxNumFaces:4,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5}:{maxNumHands:2,modelComplexity:0,minDetectionConfidence:.5,minTrackingConfidence:.4});
-  await m.initialize();return nets[kind]=m;
+  m.setOptions(kind==='face'?{maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5}:{maxNumHands:1,modelComplexity:0,minDetectionConfidence:.5,minTrackingConfidence:.4});
+  await m.initialize();return m;
 }
-const inp=document.createElement('canvas'),ix=inp.getContext('2d');
-async function watch(m){const me=stream;while(stream&&stream===me){if(v.readyState>=2&&view.w)try{
-    const k=Math.max(view.w/v.videoWidth,view.h/v.videoHeight),w=view.w/k,h=view.h/k,z=Math.min(1,(G.track==='face'?900:640)/Math.max(w,h)),a=Math.round(w*z),b=Math.round(h*z);
-    if(inp.width!==a||inp.height!==b){inp.width=a;inp.height=b}
-    ix.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,a,b);await m.send({image:inp})}catch(e){}
+const zone=Zone(),inp=document.createElement('canvas'),ix=inp.getContext('2d');
+// 找越多人（手）越慢，所以每个游戏用 K.limit(几个) 只找需要的数目
+const limit=k=>want=k;
+async function watch(m){const me=stream;let has=0;bad=0;zone.reset();lastGood=performance.now();while(stream&&stream===me){if(v.readyState>=2&&view.w)try{
+    if(want!==has){has=want;m.setOptions(G.track==='face'?{maxNumFaces:has}:{maxNumHands:has})}
+    const k=Math.max(view.w/v.videoWidth,view.h/v.videoHeight),w=view.w/k,h=view.h/k,z=Math.min(1,640/Math.max(w,h)),a=Math.round(w*z),b=Math.round(h*z);
+    if(G.track==='face')zone.grab(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,inp,ix);
+    else{if(inp.width!==a||inp.height!==b){inp.width=a;inp.height=b}ix.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,a,b)}await m.send({image:inp})}catch(e){bad++}
+    if(stream===me&&(bad>20||performance.now()-lastGood>25000)){nets[G.track]=null;fail('认脸认手的工具停住了。请关掉其他 App，再按一次开始。');return}
   await new Promise(r=>requestAnimationFrame(r))}}
 
 // ---------- 画字、画红鼻子 ----------
@@ -107,17 +111,19 @@ function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,(now-l
   G.tick(dt,now);develop()}
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null}
 function leave(){cancelAnimationFrame(raf);stop();G.off?.();try{speechSynthesis.cancel()}catch(e){}show('home')}
+const fail=t=>{leave();$('err').textContent=t;$('err').hidden=false};
 async function start(k){
-  n=k;$('err').hidden=true;const B=document.querySelectorAll('[data-n]');B.forEach(b=>b.disabled=true);let bad='';
+  n=k;want=1;$('err').hidden=true;const B=document.querySelectorAll('[data-n]');B.forEach(b=>b.disabled=true);let oops='';
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});v.srcObject=stream;await v.play()}
-  catch(e){stop();bad='镜头没有打开。请允许使用镜头，再按一次。如果是在 WhatsApp 或 Facebook 里打开，请改用 Chrome 或 Safari。'}
+  catch(e){stop();oops='镜头没有打开。请允许使用镜头，再按一次。如果是在 WhatsApp 或 Facebook 里打开，请改用 Chrome 或 Safari。'}
   B.forEach(b=>b.disabled=false);
-  if(!bad){shots=[];queue=[];ready=false;sayNow=null;show('play');size();G.start(n);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
-    const me=stream;try{const m=await net(G.track);if(stream===me)watch(m)}catch(e){if(stream===me)bad='认脸认手的工具载入失败。请检查网络，再试一次。'}}
-  if(bad){leave();$('err').textContent=bad;$('err').hidden=false}
+  if(!oops){shots=[];queue=[];ready=false;sayNow=null;show('play');size();G.start(n);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    const me=stream;try{const m=await net(G.track);if(stream===me)watch(m)}catch(e){if(stream===me)oops='认脸认手的工具载入失败。请检查网络，再试一次。'}}
+  if(oops)fail(oops);
 }
-return{run(o){G=o;build()},say,tone,noise,speak,tada,sad,cam,zoom,text,fit,nose,snap,finish,match,cl,COL,CN,view,place,found,
+return{limit,run(o){G=o;build();setTimeout(()=>net(G.track).catch(()=>{}),800)}, // 打开网页就先下载，按开始时不用等
+  say,tone,noise,speak,tada,sad,cam,zoom,text,fit,nose,snap,finish,match,cl,COL,CN,view,place,found,
   get g(){return g},get W(){return W},get H(){return H},get shots(){return shots},
   img:src=>{const i=new Image;i.src=src;return i},shuffle:a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}};
 })();

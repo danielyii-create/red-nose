@@ -77,6 +77,7 @@ button:disabled{opacity:.6}:focus-visible{outline:3px solid var(--ink);outline-o
 </main>
 
 <script src="../cny/face/face_mesh.js"></script>
+<script src="../kit/zone.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),FACE='../cny/face/';
@@ -149,7 +150,7 @@ function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||
 const ro=new ResizeObserver(size);ro.observe(cv);
 function found(res){
   seenAt=performance.now();
-  faces=(res.multiFaceLandmarks||[]).map(m=>{const q=i=>[W*(1-m[i].x),H*m[i].y],t=q(10),c=q(152),n=q(4);
+  faces=zone.fix(res.multiFaceLandmarks).map(m=>{const q=i=>[W*(1-m[i].x),H*m[i].y],t=q(10),c=q(152),n=q(4);
     return{f:raw(m,W,H),x:(t[0]+c[0])/2,y:(t[1]+c[1])/2,h:Math.hypot(t[0]-c[0],t[1]-c[1]),n}}).filter(f=>f.x>0&&f.x<W&&f.y>0&&f.y<H).sort((a,b)=>a.x-b.x);
   if(mode==='ask')P=faces.slice(0,4).map((f,i)=>({i,f,at:seenAt,s:0,sum:[],now:0,best:0}));
   else{ // 每张脸认回最近的那个人
@@ -160,11 +161,10 @@ function found(res){
   }
 }
 // 只把画面上看得到的部分拿去找脸，脸会大一些，站远一点也找得到
-const inp=document.createElement('canvas'),ix=inp.getContext('2d');
-async function watch(){const v=$('video'),me=stream;while(stream===me&&stream){if(v.readyState>=2&&W&&H)try{
-    const k=Math.max(W/v.videoWidth,H/v.videoHeight),w=W/k,h=H/k,z=Math.min(1,1000/Math.max(w,h));
-    const a=Math.round(w*z),b=Math.round(h*z);if(inp.width!==a||inp.height!==b){inp.width=a;inp.height=b}
-    ix.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,a,b);await mesh.send({image:inp})}catch(e){}await new Promise(r=>requestAnimationFrame(r))}}
+const zone=Zone(),inp=document.createElement('canvas'),ix=inp.getContext('2d');
+async function watch(){const v=$('video'),me=stream;let lost=0,has=0;zone.reset();while(stream===me&&stream){if(v.readyState>=2&&W&&H)try{
+    const want=mode==='pose'||mode==='show'?P.length:4;if(want!==has){has=want;mesh.setOptions({maxNumFaces:has})} // 开始后只找在玩的人，比较顺
+    const k=Math.max(W/v.videoWidth,H/v.videoHeight),w=W/k,h=H/k;zone.grab(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,inp,ix);await mesh.send({image:inp});lost=0}catch(e){if(++lost>20&&stream===me){mesh=null;leave();$('err').textContent='找脸的工具停住了。请关掉其他 App，再按一次开始。';$('err').hidden=false;return}}await new Promise(r=>requestAnimationFrame(r))}}
 const here=(p,now)=>now-p.at<700;
 function badge(p,now){
   const f=p.f;if(!f)return;const r=f.h*.085;

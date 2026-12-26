@@ -58,6 +58,7 @@ button:disabled{opacity:.6}:focus-visible{outline:4px solid #1463d8;outline-offs
 <div class="row"><button class="go" id="again">再来一次</button><button id="save">保存照片</button><button id="back">回首页</button></div><p id="msg" role="status" hidden></p></main>
 
 <script src="../cny/face/face_mesh.js"></script>
+<script src="../kit/zone.js"></script>
 <script>
 {
 // ====== 想改，就改这里 ======
@@ -66,7 +67,7 @@ const SLOW=1900,FAST=850;         // 飞过来要几毫秒：开始时、结束�
 const BAD=.45,TRICK=.22;          // 坏东西出现的机会、到嘴边突然变样的机会
 const FOOD={durian:['榴莲！',3],chicken:['好吃！',1],melon:['好甜！',1],cake:['还要！',1]};
 const YUCK={chili:['辣死了！',-2],sock:['好臭啊！',-2],bone:['卡到了！',-2]};
-const OPEN=.07;                   // 嘴巴张多大才算开，越小越容易
+const OPEN=.27;                   // 嘴巴张多大才算开，越小越容易（笑大约 .17，张大约 .5）
 // ===========================
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),PI=Math.PI;
 let W=0,H=0,D=1,np=1,P=[],items=[],mode='off',left=0,last=0,raf=0,stream=null,mesh=null,wait=0,shots=[],ac=null,hiss=null,downloads=null,ready=false,fly=[];
@@ -107,12 +108,17 @@ const NS='http://www.w3.org/2000/svg';for(const[k,x,y,s]of[['durian',120,120,72]
 // ---------- 找脸 ----------
 function size(){W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||1,1.5);cv.width=W*D;cv.height=H*D}
 const ro=new ResizeObserver(size);ro.observe(cv);
-function found(res){const v=$('video'),k=Math.max(W/v.videoWidth,H/v.videoHeight),now=performance.now();ready=true;
- const F=(res.multiFaceLandmarks||[]).map(m=>{const q=i=>[W/2-(m[i].x-.5)*v.videoWidth*k,H/2+(m[i].y-.5)*v.videoHeight*k],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),up=q(13),lo=q(14),t=q(10),c=q(152);
-  return{x:(up[0]+lo[0])/2,y:(up[1]+lo[1])/2,w:d(q(61),q(291)),h:d(t,c),fx:(t[0]+c[0])/2,fy:(t[1]+c[1])/2,o:d(up,lo)/d(t,c),tilt:Math.atan2(c[0]-t[0],c[1]-t[1])}}).sort((a,b)=>a.fx-b.fx);
- const set=(p,f)=>{p.f=f;p.at=now;p.open=f.o>(p.open?OPEN*.7:OPEN)};
+function found(res){const v=$('video'),k=Math.max(W/v.videoWidth,H/v.videoHeight),now=performance.now();ready=true;lost=0;good=now;
+ const F=zone.fix(res.multiFaceLandmarks).map(m=>{const q=i=>[W*(1-m[i].x),H*m[i].y],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),up=q(13),lo=q(14),t=q(10),c=q(152);
+  return{x:(up[0]+lo[0])/2,y:(up[1]+lo[1])/2,w:d(q(61),q(291)),h:d(t,c),fx:(t[0]+c[0])/2,fy:(t[1]+c[1])/2,o:d(up,lo)/d(t,c),r:d(up,lo)/d(q(78),q(308)),tilt:Math.atan2(c[0]-t[0],c[1]-t[1])}}).sort((a,b)=>a.fx-b.fx);
+ const set=(p,f)=>{p.f=f;p.at=now;p.open=f.r>(p.open?OPEN*.8:OPEN)};
  if(F.length>=np)P.forEach((p,i)=>set(p,F[i]));else if(F.length){const f=F[0];set(P[f.fx<W/2?0:1]||P[0],f)}}
-async function watch(){const v=$('video');while(stream){if(v.readyState>=2)try{await mesh.send({image:v})}catch(e){}await new Promise(r=>requestAnimationFrame(r))}}
+// 只拿画面上看得到的部分去找脸，缩小一点，比较快，也比较准
+let lost=0,good=0;const zone=Zone(),inp=document.createElement('canvas'),ix=inp.getContext('2d');
+async function watch(){const v=$('video'),me=stream;lost=0;zone.reset();good=performance.now();while(stream&&stream===me){if(v.readyState>=2&&W&&H)try{
+   const k=Math.max(W/v.videoWidth,H/v.videoHeight),w=W/k,h=H/k;zone.grab(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,inp,ix);await mesh.send({image:inp})}catch(e){lost++}
+  if(stream===me&&(lost>20||performance.now()-good>25000)){mesh=null;leave();$('err').textContent='找嘴巴的工具停住了。请关掉其他 App，再按一次开始。';$('err').hidden=false;return}
+  await new Promise(r=>requestAnimationFrame(r))}}
 
 // ---------- 大嘴特效 ----------
 const mo=document.createElement('canvas'),mx=mo.getContext('2d');
@@ -158,7 +164,7 @@ async function start(n){np=n;$('err').hidden=true;const B=document.querySelector
  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('video').srcObject=stream;await $('video').play()}catch(e){bad='镜头没有打开。请允许使用镜头，再按一次。如果是在 Claude 或 WhatsApp 里，请改用 Chrome 或 Safari 打开。'}
  B.forEach(b=>b.disabled=false);
  if(!bad){P=Array.from({length:np},(_,i)=>({i,s:0,open:false,z:1.35,next:0,f:null,at:0,fx:null}));items=[];fly=[];shots=[];wait=0;ready=false;mode='ready';$('s0').textContent=$('s1').textContent=0;$('s1').hidden=np<2;$('clock').textContent=SECONDS;$('say').textContent='正在找你的嘴巴……';show('play');size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
-  try{if(!mesh){mesh=new FaceMesh({locateFile:n=>'../cny/face/'+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:np,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await mesh.initialize()}else mesh.setOptions({maxNumFaces:np});watch()}catch(e){mesh=null;bad='找脸的工具载入失败。请检查网络，再试一次。'}}
+  try{if(!mesh){mesh=new FaceMesh({locateFile:n=>'../cny/face/'+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:np,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5});await mesh.initialize()}else mesh.setOptions({maxNumFaces:np});watch()}catch(e){mesh=null;bad='找脸的工具载入失败。请检查网络，再试一次。'}}
  if(bad){leave();$('err').textContent=bad;$('err').hidden=false}}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));$('quit').onclick=leave;$('back').onclick=()=>show('home');$('again').onclick=()=>{show('home');start(np)};
 $('save').onclick=()=>$('photo').toBlob(async b=>{let m='照片已保存。';const filename='dazui.png';try{if(downloads)await downloads.save({filename,data:b});else if(self===top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}else throw 0}catch(e){m='这里不能直接保存，请用截图。'}$('msg').textContent=m;$('msg').hidden=false},'image/png');
