@@ -145,10 +145,15 @@ function cards(){$('cards').innerHTML=Object.keys(ART).map(k=>`<button data-g="$
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b)pickGame(b.dataset.g)};
 let own={};try{own=JSON.parse(localStorage.getItem('party')||'{}')}catch(e){}
 function keep(){try{localStorage.setItem('party',JSON.stringify(own))}catch(e){}}
+// 跟游戏大厅用同一个语言：网址的 ?lang=ms，或上次选的
+{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('jubi-lang')}catch(e){}self.hallLang=['zh','ms','en'].includes(q)?q:null}
+function keepLang(){try{localStorage.setItem('jubi-lang',$('lang').value);const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}
 function words(){T=WORDS[$('lang').value];document.documentElement.lang=T.voice;document.title=T.title;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
  for(const k of['size','music'])[...$(k).options].forEach((o,i)=>o.textContent=T[k+'O'][i]);$('cams').setAttribute('aria-label',T.cam);
  $('cap').value=own.cap??T.capd;$('qs').value=own.qs??QS[$('lang').value].map(q=>q.split('|').join(' | ')).join('\n');$('picl').textContent=pic?pic.name:T.pick;$('picx').hidden=!pic;cards()}
-for(const k of['lang','size','music']){if([...$(k).options].some(o=>o.value===own[k]))$(k).value=own[k];$(k).oninput=()=>{own[k]=$(k).value;keep();words()}}
+if(hallLang)own.lang=hallLang;
+for(const k of['lang','size','music']){if([...$(k).options].some(o=>o.value===own[k]))$(k).value=own[k];$(k).oninput=()=>{own[k]=$(k).value;keep();if(k==='lang')keepLang();words()}}
+keepLang();
 $('cap').oninput=()=>{own.cap=$('cap').value;keep()};$('qs').oninput=()=>{own.qs=$('qs').value;keep()};$('qreset').onclick=()=>{delete own.qs;keep();words()};
 $('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{pic={img:i,name:f.name};words()};i.src=URL.createObjectURL(f)};
 $('picx').onclick=()=>{pic=null;$('pic').value='';words()};

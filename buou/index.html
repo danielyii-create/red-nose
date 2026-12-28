@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>声控布偶 Jubi</title>
-<meta name="description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。">
-<meta property="og:title" content="声控布偶 Jubi">
-<meta property="og:description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。">
+<title data-ms="Boneka Suara Jubi" data-en="Jubi the Voice Puppet">声控布偶 Jubi</title>
+<meta name="description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。" data-ms="Anda bercakap, boneka Jubi ikut buka mulut. Boleh juga guna jari." data-en="You talk and Jubi the puppet moves his mouth. Or control him with a finger.">
+<meta property="og:title" content="声控布偶 Jubi" data-ms="Boneka Suara Jubi" data-en="Jubi the Voice Puppet">
+<meta property="og:description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。" data-ms="Anda bercakap, boneka Jubi ikut buka mulut. Boleh juga guna jari." data-en="You talk and Jubi the puppet moves his mouth. Or control him with a finger.">
 <meta property="og:image" content="https://danielyii-create.github.io/red-nose/jubi.png">
 <meta name="claude:search" content="A voice-controlled felt puppet on a small theatre stage. Speak into the microphone and the puppet's mouth opens and closes in time. Pick Jubi the clown, a clown, monster or rabbit, change expression, wave, and go full stage for projecting. Like a digital ventriloquist dummy. Chinese interface.">
 <style>
@@ -34,8 +34,8 @@ button[aria-pressed=true]{background:var(--gold);color:#3a0510;font-weight:700}
 #wake{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(420px,80%);text-align:center;pointer-events:none;background:#2b030be6;border-radius:16px;padding:6px 16px 12px}#wake[hidden]{display:none}#wake b{font-size:20px;color:var(--gold)}#wake div{height:16px;border-radius:8px;background:#5a0a18;overflow:hidden}#wake i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
 </style>
 <div id="app">
-<div id="stage" aria-label="布偶舞台，按住可以手动张嘴">
-<svg viewBox="130 -70 540 840" preserveAspectRatio="xMidYMax meet" role="img" aria-label="会跟着声音张嘴的布偶">
+<div id="stage" aria-label="布偶舞台，按住可以手动张嘴" data-ms-label="Pentas boneka, tekan untuk buka mulut" data-en-label="Puppet stage, press and hold to open the mouth">
+<svg viewBox="130 -70 540 840" preserveAspectRatio="xMidYMax meet" role="img" aria-label="会跟着声音张嘴的布偶" data-ms-label="Boneka yang membuka mulut mengikut suara" data-en-label="A puppet whose mouth follows your voice">
 <defs>
 <pattern id="fuzz" width="46" height="46" patternUnits="userSpaceOnUse"><g id="fz" stroke-linecap="round" stroke-width="1.6"></g></pattern>
 <radialGradient id="shade" cx=".42" cy=".3" r=".75"><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#200010" stop-opacity=".34"/></radialGradient>
@@ -44,16 +44,16 @@ button[aria-pressed=true]{background:var(--gold);color:#3a0510;font-weight:700}
 <g id="pup"></g><g id="hearts" pointer-events="none"></g><g id="fx" pointer-events="none"></g>
 <g class="prop"><path d="M-900 700H1700V900H-900Z" fill="#5a0a18"/><path d="M-900 690H1700V716H-900Z" fill="#f6c445"/><g id="fringe" fill="#d99f22"></g></g>
 </svg>
-<div id="msg" role="status">按「开麦克风」，然后说话</div>
-<div id="quick" hidden></div><button id="qt" aria-expanded="true">收起表情</button><button id="exit">离开舞台</button>
-<div id="wake" hidden><b>大声叫醒他！</b><div><i></i></div></div>
+<div id="msg" role="status" data-ms="Tekan “Buka mikrofon”, kemudian bercakap" data-en="Press “Mic on”, then talk">按「开麦克风」，然后说话</div>
+<div id="quick" hidden></div><button id="qt" aria-expanded="true" data-ms="Sorok ekspresi" data-en="Hide faces">收起表情</button><button id="exit" data-ms="Keluar pentas" data-en="Leave stage">离开舞台</button>
+<div id="wake" hidden><b data-ms="Jerit untuk kejutkan dia!" data-en="Shout to wake him up!">大声叫醒他！</b><div><i></i></div></div>
 </div>
 <style>
 #panel{background:var(--deep);padding:14px 16px 20px}
 #in{max-width:1000px;margin:auto;display:grid;gap:12px}
 h1{font-size:26px;line-height:1.1;margin:0 auto 0 0;color:var(--gold)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>span{flex:0 0 3em;font-size:14px}
+.row>span{flex:0 0 3em;font-size:14px}html:not([lang^=zh]) .row>span{flex-basis:5em}
 #mic{background:var(--gold);color:#3a0510;font-weight:800;padding-inline:22px}
 #mic.on{background:#fff}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
@@ -65,28 +65,29 @@ input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--gold)}
 #dev{max-width:100%;flex:0 1 260px}
 p{margin:0;font-size:14px;max-width:70ch}
 </style>
-<div id="panel"><div id="in">
-<div class="row"><h1>声控布偶</h1><button id="mic">开麦克风</button><label class="file">放录音<input id="file" type="file" accept="audio/*"></label><button id="finger">手指控嘴</button><button id="demo" aria-pressed="false">试动嘴巴</button><button id="full">全屏上台</button></div>
-<div class="row"><span>布偶</span><div class="row" id="chars"></div></div>
-<div class="row"><span>表情</span><div class="row" id="moods"></div><button id="wave">挥手</button></div>
-<div class="row"><span>舞台</span><button id="bg" aria-pressed="false">绿幕背景</button><select id="dev" aria-label="选择麦克风" hidden></select></div>
-<div class="row"><span>音量</span><div id="meter"><div id="bar"></div><div id="gate"></div></div></div>
-<div class="row"><label for="sens">起动门槛</label><input id="sens" type="range" min="2" max="60" value="14"></div>
-<p>现场吵、嘴巴自己乱动：把门槛往右拉。说话小声、嘴巴不动：往左拉。绿线超过白线，嘴巴才会开。</p>
-<p>手指控嘴：在布偶上点一下，嘴巴张一下；按住往下拉，张更大；左右滑，头跟着转。放手就闭嘴。手指按着的时候，不听麦克风。</p>
-<p>打呼：Jubi 睡着了，叫大家对麦克风大喊，叫醒条满了泡泡就破。没开麦克风就连点他几下。打喷嚏：吸气约一秒半，再「啾」，跟着配音就好。</p>
-<p>亲嘴：选「亲嘴」，布偶会嘟嘴眨眼。每说一声或点一下，就飞出一颗爱心。</p>
-<p>上台快捷键：1–9 换表情（照上面那排的顺序），← → 看左右，W 挥手，空格按住张嘴，Esc 离开舞台。声音只在这台机器上用来动嘴巴，不会录音，也不会放大播出。</p>
+<div id="panel"><div id="in"><div data-langbar></div>
+<div class="row"><h1 data-ms="Boneka Suara" data-en="Voice Puppet">声控布偶</h1><button id="mic" data-ms="Buka mikrofon" data-en="Mic on">开麦克风</button><label class="file"><span data-ms="Main rakaman" data-en="Play recording">放录音</span><input id="file" type="file" accept="audio/*"></label><button id="finger" data-ms="Kawal dengan jari" data-en="Finger control">手指控嘴</button><button id="demo" aria-pressed="false" data-ms="Cuba gerak mulut" data-en="Test mouth">试动嘴巴</button><button id="full" data-ms="Skrin penuh" data-en="Full screen">全屏上台</button></div>
+<div class="row"><span data-ms="Boneka" data-en="Puppet">布偶</span><div class="row" id="chars"></div></div>
+<div class="row"><span data-ms="Ekspresi" data-en="Face">表情</span><div class="row" id="moods"></div><button id="wave" data-ms="Lambai" data-en="Wave">挥手</button></div>
+<div class="row"><span data-ms="Pentas" data-en="Stage">舞台</span><button id="bg" aria-pressed="false" data-ms="Latar hijau" data-en="Green screen">绿幕背景</button><select id="dev" aria-label="选择麦克风" data-ms-label="Pilih mikrofon" data-en-label="Choose microphone" hidden></select></div>
+<div class="row"><span data-ms="Suara" data-en="Volume">音量</span><div id="meter"><div id="bar"></div><div id="gate"></div></div></div>
+<div class="row"><label for="sens" data-ms="Tahap mula" data-en="Trigger level">起动门槛</label><input id="sens" type="range" min="2" max="60" value="14"></div>
+<p data-ms="Tempat bising dan mulut bergerak sendiri: tarik tahap mula ke kanan. Suara perlahan dan mulut tak bergerak: tarik ke kiri. Mulut terbuka bila bar hijau melepasi garis putih." data-en="Noisy room and the mouth moves by itself: drag the trigger level right. Soft voice and the mouth stays shut: drag it left. The mouth opens when the green bar passes the white line.">现场吵、嘴巴自己乱动：把门槛往右拉。说话小声、嘴巴不动：往左拉。绿线超过白线，嘴巴才会开。</p>
+<p data-ms="Kawal dengan jari: tekan boneka sekali, mulut buka sekali. Tekan dan tarik ke bawah untuk buka lebih besar. Leret kiri kanan, kepala ikut berpusing. Lepas untuk tutup mulut. Semasa jari menekan, mikrofon diabaikan." data-en="Finger control: tap the puppet and the mouth opens once. Hold and drag down to open wider. Slide left or right to turn the head. Let go to close. The mic is ignored while your finger is down.">手指控嘴：在布偶上点一下，嘴巴张一下；按住往下拉，张更大；左右滑，头跟着转。放手就闭嘴。手指按着的时候，不听麦克风。</p>
+<p data-ms="Berdengkur: Jubi tertidur. Ajak semua menjerit ke mikrofon. Bila bar penuh, buih pun pecah. Jika mikrofon tutup, tekan dia beberapa kali. Bersin: tarik nafas kira-kira satu setengah saat, kemudian “hacum”. Anda buat bunyinya." data-en="Snore: Jubi is asleep. Get everyone to shout into the mic. When the bar is full, the bubble pops. With no mic, tap him a few times. Sneeze: he breathes in for about a second and a half, then “achoo”. You add the sound.">打呼：Jubi 睡着了，叫大家对麦克风大喊，叫醒条满了泡泡就破。没开麦克风就连点他几下。打喷嚏：吸气约一秒半，再「啾」，跟着配音就好。</p>
+<p data-ms="Cium: pilih “Cium”, boneka muncungkan mulut dan kenyit mata. Setiap kali anda bersuara atau tekan, sebiji hati terbang keluar." data-en="Kiss: choose “Kiss” and the puppet puckers up and winks. Each sound or tap sends out a heart.">亲嘴：选「亲嘴」，布偶会嘟嘴眨眼。每说一声或点一下，就飞出一颗爱心。</p>
+<p data-ms="Kekunci pentas: 1–9 tukar ekspresi (ikut susunan di atas), ← → pandang kiri kanan, W lambai, tekan Space untuk buka mulut, Esc keluar. Suara hanya digunakan pada peranti ini untuk gerakkan mulut, tidak dirakam dan tidak dikuatkan." data-en="Stage keys: 1–9 change face (in the order above), ← → look left or right, W wave, hold Space to open the mouth, Esc to leave. Sound is only used on this device to move the mouth. It is never recorded or amplified.">上台快捷键：1–9 换表情（照上面那排的顺序），← → 看左右，W 挥手，空格按住张嘴，Esc 离开舞台。声音只在这台机器上用来动嘴巴，不会录音，也不会放大播出。</p>
 </div></div>
 </div>
 <audio id="au"></audio>
+<script src="../kit/lang.js"></script>
 <script>{
 const $=i=>document.getElementById(i),C={
  jubi:{n:'Jubi',skin:'#fbd3ae',hair:'#2c2228',body:'#fdc726',body2:'#e02a2f',nose:'#e3262e',lip:'#3a1a20'},
- clown:{n:'小丑',skin:'#f8d3ad',hair:'#f47b20',body:'#2a8fd0',body2:'#ffd23f',nose:'#e3262e',lip:'#d9333f'},
- monster:{n:'小怪兽',skin:'#8a5bd1',hair:'#b98cf0',body:'#7647bd',body2:'#ff9d3c',nose:'#ff9d3c',lip:'#5c3399'},
- rabbit:{n:'兔子',skin:'#f4efe9',hair:'#f4efe9',body:'#ef6f9b',body2:'#fff',nose:'#ef6f9b',lip:'#cdbfb6'}},
- M={happy:'开心',wow:'惊讶',angry:'生气',sleepy:'想睡',kiss:'亲嘴',tongue:'吐舌头',cry:'大哭',snore:'打呼',sneeze:'打喷嚏'};
+ clown:{n:TR('小丑','Badut','Clown'),skin:'#f8d3ad',hair:'#f47b20',body:'#2a8fd0',body2:'#ffd23f',nose:'#e3262e',lip:'#d9333f'},
+ monster:{n:TR('小怪兽','Raksasa','Monster'),skin:'#8a5bd1',hair:'#b98cf0',body:'#7647bd',body2:'#ff9d3c',nose:'#ff9d3c',lip:'#5c3399'},
+ rabbit:{n:TR('兔子','Arnab','Rabbit'),skin:'#f4efe9',hair:'#f4efe9',body:'#ef6f9b',body2:'#fff',nose:'#ef6f9b',lip:'#cdbfb6'}},
+ M={happy:TR('开心','Gembira','Happy'),wow:TR('惊讶','Terkejut','Surprised'),angry:TR('生气','Marah','Angry'),sleepy:TR('想睡','Mengantuk','Sleepy'),kiss:TR('亲嘴','Cium','Kiss'),tongue:TR('吐舌头','Jelir lidah','Tongue out'),cry:TR('大哭','Menangis','Crying'),snore:TR('打呼','Berdengkur','Snore'),sneeze:TR('打喷嚏','Bersin','Sneeze')};
 let ch='jubi',mood='happy',sens=14;
 try{const s=JSON.parse(localStorage.puppet2||'{}');if(C[s.ch])ch=s.ch;if(s.sens>=2)sens=+s.sens}catch{}
 const save=()=>{try{localStorage.puppet2=JSON.stringify({ch,sens})}catch{}};
@@ -142,31 +143,31 @@ const say=t=>$('msg').textContent=t;let HS=[],puffT=0;const puff=()=>{const t=pe
 let prev='happy',sT=0,wk=0,wokeT=0,blew=false;
 function setMood(m){if(m=='sneeze'){if(mood!='sneeze'&&mood!='snore')prev=mood;sT=performance.now()/1000;blew=false}mood=m;wk=0;wokeT=0;$('wake').hidden=m!='snore';if(m=='snore')say('');if(m=='kiss')puff();document.querySelectorAll('#moods button,#quick [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==m))}
 const btns=(id,o,f)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');$(id).onclick=e=>{const k=e.target.dataset.k;if(k)f(k)}};
-btns('chars',C,k=>{ch=k;build();save()});btns('moods',M,setMood);$('quick').innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('')+'<button data-w>挥手</button>';$('quick').hidden=false;build();setMood('happy');
+btns('chars',C,k=>{ch=k;build();save()});btns('moods',M,setMood);$('quick').innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('')+'<button data-w>'+TR('挥手','Lambai','Wave')+'</button>';$('quick').hidden=false;build();setMood('happy');
 
 // ---- 声音 ----
 let ac,an,buf,fq,stream,srcMic,srcFile,mode='',peak=.08,hold=0,relT=0,demo=false;
 
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.3;buf=new Float32Array(1024);fq=new Uint8Array(512)}ac.resume()}
-function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;srcMic?.disconnect();srcMic=null;$('au').pause();srcFile?.disconnect();mode='';$('mic').textContent='开麦克风';$('mic').classList.remove('on')}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;srcMic?.disconnect();srcMic=null;$('au').pause();srcFile?.disconnect();mode='';$('mic').textContent=TR('开麦克风','Buka mikrofon','Mic on');$('mic').classList.remove('on')}
 function setDemo(v){demo=v;$('demo').setAttribute('aria-pressed',v)}
 async function openMic(id){
  stop();setDemo(false);audio();
  try{
   const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}});
   audio();stream=s;srcMic=ac.createMediaStreamSource(s);srcMic.connect(an);mode='mic';peak=.08;
-  $('mic').textContent='关麦克风';$('mic').classList.add('on');say('麦克风开着，说话吧');setTimeout(()=>mode=='mic'&&say(''),2500);
+  $('mic').textContent=TR('关麦克风','Tutup mikrofon','Mic off');$('mic').classList.add('on');say(TR('麦克风开着，说话吧','Mikrofon dibuka, cakaplah','Mic is on, start talking'));setTimeout(()=>mode=='mic'&&say(''),2500);
   const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind=='audioinput');
-  $('dev').replaceChildren(...d.map((x,i)=>new Option(x.label||'麦克风 '+(i+1),x.deviceId)));$('dev').hidden=d.length<2;
+  $('dev').replaceChildren(...d.map((x,i)=>new Option(x.label||TR('麦克风 ','Mikrofon ','Microphone ')+(i+1),x.deviceId)));$('dev').hidden=d.length<2;
   $('dev').value=s.getAudioTracks()[0].getSettings().deviceId||d[0]?.deviceId;
- }catch(e){say(e.name=='NotFoundError'?'找不到麦克风，请先接上':'麦克风没有打开：请按「允许」再试一次。还是不行，就换 Chrome 或 Safari 打开。没有麦克风，也可以用「手指控嘴」')}}
-$('mic').onclick=()=>mode=='mic'?(stop(),say('麦克风已关')):openMic();
+ }catch(e){say(e.name=='NotFoundError'?TR('找不到麦克风，请先接上','Mikrofon tidak dijumpai, sila sambungkan','No microphone found, please plug one in'):TR('麦克风没有打开：请按「允许」再试一次。还是不行，就换 Chrome 或 Safari 打开。没有麦克风，也可以用「手指控嘴」','Mikrofon tidak dibuka: tekan “Allow” dan cuba lagi. Jika masih gagal, guna Chrome atau Safari. Tanpa mikrofon pun boleh guna “Kawal dengan jari”','The mic didn’t open: press “Allow” and try again. If that fails, use Chrome or Safari. No mic? Use “Finger control”'))}}
+$('mic').onclick=()=>mode=='mic'?(stop(),say(TR('麦克风已关','Mikrofon ditutup','Mic is off'))):openMic();
 $('dev').onchange=e=>openMic(e.target.value);
 let url;$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;stop();setDemo(false);audio();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
  const a=$('au');a.src=url;srcFile??=ac.createMediaElementSource(a);srcFile.connect(an);srcFile.connect(ac.destination);mode='file';peak=.08;
- try{await a.play();say('正在播放录音')}catch{say('这个录音播不出来，换 MP3 或 WAV 试试')}e.target.value=''};
-$('au').onended=()=>{stop();say('录音播完了')};
-$('demo').onclick=()=>{setDemo(!demo);say(demo?'这是无声示范，不是你的声音':'')};
+ try{await a.play();say(TR('正在播放录音','Rakaman sedang dimainkan','Playing the recording'))}catch{say(TR('这个录音播不出来，换 MP3 或 WAV 试试','Rakaman ini tak dapat dimainkan, cuba MP3 atau WAV','Can’t play this recording. Try MP3 or WAV'))}e.target.value=''};
+$('au').onended=()=>{stop();say(TR('录音播完了','Rakaman tamat','Recording finished'))};
+$('demo').onclick=()=>{setDemo(!demo);say(demo?TR('这是无声示范，不是你的声音','Ini demo tanpa suara, bukan suara anda','This is a silent demo, not your voice'):'')};
 $('sens').value=sens;$('sens').oninput=e=>{sens=+e.target.value;save()};
 $('bg').onclick=e=>e.target.setAttribute('aria-pressed',$('stage').classList.toggle('green'));
 
@@ -183,9 +184,9 @@ $('stage').onpointermove=e=>{if(e.pointerId!=pid)return;const h=$('stage').clien
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>e.pointerId==pid&&letGo());addEventListener('blur',letGo);
 const qk=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?setMood(b.dataset.k):wave()};
 $('quick').onpointerdown=qk;$('quick').onclick=e=>{if(!e.detail)qk(e)};
-$('qt').onclick=()=>{const h=$('quick').hidden=!$('quick').hidden;$('qt').textContent=h?'表情按钮':'收起表情';$('qt').setAttribute('aria-expanded',!h)};
+$('qt').onclick=()=>{const h=$('quick').hidden=!$('quick').hidden;$('qt').textContent=h?TR('表情按钮','Butang ekspresi','Show faces'):TR('收起表情','Sorok ekspresi','Hide faces');$('qt').setAttribute('aria-expanded',!h)};
 $('stage').oncontextmenu=e=>e.preventDefault();
-$('finger').onclick=()=>{stop();setDemo(false);full(true);say('点布偶，嘴巴就动；往下拉，张更大');setTimeout(()=>say(''),4000)};
+$('finger').onclick=()=>{stop();setDemo(false);full(true);say(TR('点布偶，嘴巴就动；往下拉，张更大','Tekan boneka untuk gerak mulut; tarik ke bawah, buka lebih besar','Tap the puppet to move the mouth; drag down to open wider'));setTimeout(()=>say(''),4000)};
 addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName)&&e.key!='Escape')return;
  const k=e.key.toLowerCase();if(k==' '){if(e.target.tagName=='BUTTON'&&!document.body.classList.contains('full'))return;e.preventDefault();hold=1;relT=0}
  else if('123456789'.includes(k))setMood(Object.keys(M)[k-1]);else if(k=='arrowleft')look=-1;else if(k=='arrowright')look=1;else if(k=='w')wave();else if(k=='escape')full(false)});

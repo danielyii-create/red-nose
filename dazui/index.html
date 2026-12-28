@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>大嘴吃榴莲</title>
+<title data-ms="Mulut Besar Makan Durian" data-en="Big Mouth Durian">大嘴吃榴莲</title>
 <meta name="claude:search" content="A silly camera party game for one or two players. Food flies at your face: open your mouth to eat durian and chicken, shut it to dodge chillies, smelly socks and fish bones. Your mouth is shown comically enlarged, wrong bites make you breathe fire, and the funniest faces are kept as a photo sheet. In Chinese.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,11 +32,11 @@ button:disabled{opacity:.6}:focus-visible{outline:4px solid #1463d8;outline-offs
 <ellipse cx="450" cy="225" rx="245" ry="128" fill="#3a0d18"/><path d="M262 143Q450 60 638 143L622 178Q450 214 278 178z" fill="#fff"/><path d="M350 108v84M450 98v98M550 108v84" stroke="#e5dcd2" stroke-width="5"/>
 <path d="M300 300q150-105 300 0-60 53-150 53t-150-53z" fill="#ff7d8b"/><path d="M450 262v70" stroke="#d81f33" stroke-width="6" stroke-linecap="round"/>
 <g id="art"></g></svg>
-<section class="in"><h1>大嘴吃榴莲</h1>
-<p>好吃的飞过来，<b>张大嘴</b>吃掉它。辣椒、臭袜子、鱼骨头飞过来，<b>赶快闭嘴</b>！小心，有些到嘴边才突然变样。</p>
+<section class="in"><h1 data-ms="Mulut Besar Makan Durian" data-en="Big Mouth Durian">大嘴吃榴莲</h1>
+<p data-ms="Makanan sedap terbang datang, &lt;b&gt;buka mulut besar&lt;/b&gt; dan makan. Cili, stoking busuk atau tulang ikan datang, &lt;b&gt;cepat tutup mulut&lt;/b&gt;! Awas, ada yang bertukar bila sudah dekat." data-en="When tasty food flies at you, &lt;b&gt;open wide&lt;/b&gt; and eat it. When chillies, smelly socks or fish bones come, &lt;b&gt;shut your mouth&lt;/b&gt; fast! Careful, some change at the last moment.">好吃的飞过来，<b>张大嘴</b>吃掉它。辣椒、臭袜子、鱼骨头飞过来，<b>赶快闭嘴</b>！小心，有些到嘴边才突然变样。</p>
 <p id="err" role="alert" hidden></p>
-<div class="row"><button class="go" data-n="1">一个人玩</button><button class="go" data-n="2">两个人比赛</button></div>
-<p class="note">画面只在这台机器里处理，不会录影，也不会上传。第一次要下载约 10 MB。</p></section>
+<div class="row"><button class="go" data-n="1" data-ms="Main seorang" data-en="1 player">一个人玩</button><button class="go" data-n="2" data-ms="Lawan berdua" data-en="2-player match">两个人比赛</button></div>
+<p class="note" data-ms="Video diproses dalam peranti ini sahaja, tidak dirakam dan tidak dimuat naik. Kali pertama perlu muat turun kira-kira 10 MB." data-en="Video is processed on this device only, never recorded or uploaded. The first time downloads about 10 MB.">画面只在这台机器里处理，不会录影，也不会上传。第一次要下载约 10 MB。</p></section>
 </main>
 <style>
 #play{position:fixed;inset:0;background:#3a0d18}#cv{position:absolute;inset:0;width:100%;height:100%}
@@ -48,15 +48,16 @@ button:disabled{opacity:.6}:focus-visible{outline:4px solid #1463d8;outline-offs
 </style>
 <main id="play" hidden><video id="video" playsinline muted autoplay></video><canvas id="cv"></canvas>
 <div id="hud"><div class="big" id="s0">0</div><div class="big" id="clock">45</div><div class="big" id="s1">0</div></div>
-<div id="btns"><button id="mute" aria-pressed="false">关音乐</button><button id="quit">结束</button></div>
+<div id="btns"><button id="mute" aria-pressed="false">关音乐</button><button id="quit" data-ms="Tamat" data-en="Stop">结束</button></div>
 <div id="say" class="big" role="status"></div></main>
 <style>
 #end{min-height:100%;padding:24px max(18px,4vw) 40px;display:grid;gap:18px;justify-items:start;align-content:start}
 #end h1{font-size:clamp(36px,7vw,68px)}#photo{max-width:100%;max-height:64vh;border-radius:14px}
 </style>
-<main id="end" hidden><h1 id="who"></h1><canvas id="photo" role="img" aria-label="搞笑照片"></canvas>
-<div class="row"><button class="go" id="again">再来一次</button><button id="save">保存照片</button><button id="back">回首页</button></div><p id="msg" role="status" hidden></p></main>
+<main id="end" hidden><h1 id="who"></h1><canvas id="photo" role="img" aria-label="搞笑照片" data-ms-label="Gambar lucu" data-en-label="Funny photos"></canvas>
+<div class="row"><button class="go" id="again" data-ms="Main lagi" data-en="Play again">再来一次</button><button id="save" data-ms="Simpan gambar" data-en="Save photo">保存照片</button><button id="back" data-ms="Kembali" data-en="Back">回首页</button></div><p id="msg" role="status" hidden></p></main>
 
+<script src="../kit/lang.js"></script>
 <script src="../cny/face/face_mesh.js"></script>
 <script src="../kit/zone.js"></script>
 <script>
@@ -65,8 +66,8 @@ button:disabled{opacity:.6}:focus-visible{outline:4px solid #1463d8;outline-offs
 const SECONDS=45;                 // 一局几秒
 const SLOW=1900,FAST=850;         // 飞过来要几毫秒：开始时、结束时
 const BAD=.45,TRICK=.22;          // 坏东西出现的机会、到嘴边突然变样的机会
-const FOOD={durian:['榴莲！',3],chicken:['好吃！',1],melon:['好甜！',1],cake:['还要！',1]};
-const YUCK={chili:['辣死了！',-2],sock:['好臭啊！',-2],bone:['卡到了！',-2]};
+const FOOD={durian:[TR('榴莲！','Durian!','Durian!'),3],chicken:[TR('好吃！','Sedap!','Yummy!'),1],melon:[TR('好甜！','Manisnya!','So sweet!'),1],cake:[TR('还要！','Nak lagi!','More!'),1]};
+const YUCK={chili:[TR('辣死了！','Pedasnya!','So spicy!'),-2],sock:[TR('好臭啊！','Busuknya!','So smelly!'),-2],bone:[TR('卡到了！','Tercekik!','Stuck!'),-2]};
 const OPEN=.27;                   // 嘴巴张多大才算开，越小越容易（笑大约 .17，张大约 .5）
 // ===========================
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),PI=Math.PI;
@@ -74,14 +75,14 @@ let W=0,H=0,D=1,np=1,P=[],items=[],mode='off',left=0,last=0,raf=0,stream=null,me
 if(window.claude?.use)window.claude.use('downloads').then(d=>downloads=d,()=>{});
 const show=id=>{for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)};
 const pick=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
-function speak(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='zh-CN';u.rate=1.25;u.pitch=1.5;speechSynthesis.speak(u)}catch(e){}}
+function speak(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);VOICE(u);u.rate=1.25;u.pitch=1.5;speechSynthesis.speak(u)}catch(e){}}
 function tone(a,b,ms,type='square',v=.15,d=0){if(!ac)return;const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+d,e=t+ms/1000;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,e);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,e);o.connect(q).connect(ac.destination);o.start(t);o.stop(e)}
 function crunch(d,ms=90,v=.5){if(!ac)return;if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=hiss.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const b=ac.createBufferSource(),q=ac.createGain(),t=ac.currentTime+d;b.buffer=hiss;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.001,t+ms/1000);b.connect(q).connect(ac.destination);b.start(t);b.stop(t+ms/1000)}
 
 // ---------- party 音乐（原创，没有版权问题）。speed 越大越快 ----------
 const TUNE={speed:128,chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],stab:'..x..x....x..x..',low:'..xx..xx..xx..xx',drum:'x.o.b.o.x.o.b.oh',lead:[76,0,0,76,0,0,79,0,76,0,74,0,72,0,74,0,72,0,0,72,0,0,76,0,72,0,71,0,69,0,0,0]};
 let band=null,quiet=false;try{quiet=localStorage.getItem('dazui-quiet')==='1'}catch(e){}
-function label(){$('mute').textContent=quiet?'开音乐':'关音乐';$('mute').setAttribute('aria-pressed',quiet)}label();
+function label(){$('mute').textContent=quiet?TR('开音乐','Buka muzik','Music on'):TR('关音乐','Tutup muzik','Music off');$('mute').setAttribute('aria-pressed',quiet)}label();
 function sing(){hush();if(!ac||quiet)return;const out=ac.createGain();out.gain.value=.26;out.connect(ac.destination);band={out,i:0,at:ac.currentTime+.05}}
 function hush(){if(band){band.out.gain.value=0;band.out.disconnect();band=null}}
 $('mute').onclick=()=>{quiet=!quiet;try{localStorage.setItem('dazui-quiet',quiet?'1':'0')}catch(e){}label();quiet?hush():mode==='play'&&sing()};
@@ -117,7 +118,7 @@ function found(res){const v=$('video'),k=Math.max(W/v.videoWidth,H/v.videoHeight
 let lost=0,good=0;const zone=Zone(),inp=document.createElement('canvas'),ix=inp.getContext('2d');
 async function watch(){const v=$('video'),me=stream;lost=0;zone.reset();good=performance.now();while(stream&&stream===me){if(v.readyState>=2&&W&&H)try{
    const k=Math.max(W/v.videoWidth,H/v.videoHeight),w=W/k,h=H/k;zone.grab(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,inp,ix);await mesh.send({image:inp})}catch(e){lost++}
-  if(stream===me&&(lost>20||performance.now()-good>25000)){mesh=null;leave();$('err').textContent='找嘴巴的工具停住了。请关掉其他 App，再按一次开始。';$('err').hidden=false;return}
+  if(stream===me&&(lost>20||performance.now()-good>25000)){mesh=null;leave();$('err').textContent=TR('找嘴巴的工具停住了。请关掉其他 App，再按一次开始。','Alat pengesan mulut terhenti. Tutup aplikasi lain dan tekan mula sekali lagi.','Mouth tracking stopped. Close other apps, then press start again.');$('err').hidden=false;return}
   await new Promise(r=>requestAnimationFrame(r))}}
 
 // ---------- 大嘴特效 ----------
@@ -142,32 +143,32 @@ function step(dt,now){const was=Math.ceil(left);left-=dt/1000;const n=Math.max(0
    items.push({p,k,to:t?pick(bad?FOOD:YUCK):null,t:0,T,x:s===0?l-40:s===1?l+W/np+40:l+Math.random()*W/np,y:s===2?-60:H*Math.random()*.7,r:Math.random()*6});tone(200,500,120,'sine',.06)}
   if(p.fx){p.fx.t-=dt;if(p.fx.snap>0&&(p.fx.snap-=dt)<=0)p.shoot=true}}
  for(const m of items){m.t+=dt/m.T;if(m.to&&m.t>.62){m.k=m.to;m.to=null;m.pop=1;tone(1200,300,120,'square',.1)}
-  if(m.t>=1){m.done=true;const p=m.p;if(!p.f||now-p.at>500)continue;if(p.open)eat(p,m.k);else{tone(180,120,90,'sine',.2);fly.push({k:m.k,x:p.f.x,y:p.f.y,vx:(Math.random()-.5)*W*.9,vy:-H*.7,a:1,z:p.f.w*.6});if(YUCK[m.k])fly.push({t:'躲开了！',x:p.f.fx,y:p.f.fy-p.f.h*.62,a:.8,c:'#1463d8',z:p.f.h*.16})}}}
+  if(m.t>=1){m.done=true;const p=m.p;if(!p.f||now-p.at>500)continue;if(p.open)eat(p,m.k);else{tone(180,120,90,'sine',.2);fly.push({k:m.k,x:p.f.x,y:p.f.y,vx:(Math.random()-.5)*W*.9,vy:-H*.7,a:1,z:p.f.w*.6});if(YUCK[m.k])fly.push({t:TR('躲开了！','Terselamat!','Dodged!'),x:p.f.fx,y:p.f.fy-p.f.h*.62,a:.8,c:'#1463d8',z:p.f.h*.16})}}}
  items=items.filter(m=>!m.done);if(left<=0)finish()}
 function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(150,now-last),v=$('video');last=now;feed();if(!W||!v.videoWidth)return;
  g.setTransform(D,0,0,D,0,0);const k=Math.max(W/v.videoWidth,H/v.videoHeight);g.save();g.translate(W/2,H/2);g.scale(-k,k);g.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);g.restore();
  for(const p of P)if(p.fx&&p.fx.t<=0)p.fx=null;
  P.forEach(p=>face(p,now));if(np>1){g.fillStyle='#fff';g.fillRect(W/2-3,0,6,H)}
  for(const p of P)if(p.shoot){p.shoot=false;if(p.fx)snap(p)}
- if(mode==='ready'){if(!ready)return;const seen=P.every(p=>p.f&&now-p.at<500);$('say').textContent=seen?'张大嘴，就开始！':np>1?'两张脸都要入镜，左右各一个':'把脸对着镜头';wait=seen&&P.every(p=>p.open)?wait+dt:0;if(wait>700){mode='play';left=SECONDS;$('say').textContent='';speak('开始！');sing();tone(520,1040,300,'triangle',.3);P.forEach((p,i)=>p.next=700+i*250)}return}
+ if(mode==='ready'){if(!ready)return;const seen=P.every(p=>p.f&&now-p.at<500);$('say').textContent=seen?TR('张大嘴，就开始！','Buka mulut besar untuk mula!','Open wide to start!'):np>1?TR('两张脸都要入镜，左右各一个','Dua muka mesti kelihatan, kiri dan kanan','Both faces in view, one left, one right'):TR('把脸对着镜头','Halakan muka ke kamera','Face the camera');wait=seen&&P.every(p=>p.open)?wait+dt:0;if(wait>700){mode='play';left=SECONDS;$('say').textContent='';speak(TR('开始！','Mula!','Go!'));sing();tone(520,1040,300,'triangle',.3);P.forEach((p,i)=>p.next=700+i*250)}return}
  for(const m of items){const f=m.p.f,e=m.t**1.5,x=m.x+(f.x-m.x)*e,y=m.y+(f.y-m.y)*e-Math.sin(m.t*PI)*H*.08;m.pop=Math.max(0,(m.pop||0)-dt/200);draw(g,m.k,x,y,f.w*(.45+.5*e)*(1+m.pop*.6),m.r+m.t*5)}
- for(const q of fly){q.a-=dt/900;if(q.k){q.x+=q.vx*dt/1000;q.y+=q.vy*dt/1000;q.vy+=H*2.2*dt/1000;draw(g,q.k,q.x,q.y,q.z,q.a*12)}else{q.y-=dt*.05;g.font=`${q.z}px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=q.z*.22;g.strokeStyle='#fff';g.strokeText(q.t,q.x,q.y);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}}fly=fly.filter(q=>q.a>0);
+ for(const q of fly){q.a-=dt/900;if(q.k){q.x+=q.vx*dt/1000;q.y+=q.vy*dt/1000;q.vy+=H*2.2*dt/1000;draw(g,q.k,q.x,q.y,q.z,q.a*12)}else{q.y-=dt*.05;const F=z=>g.font=`${z}px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif`;F(q.z);const w=g.measureText(q.t).width;if(w>W*.6)F(q.z*W*.6/w);g.textAlign='center';g.lineJoin='round';g.lineWidth=q.z*.22;g.strokeStyle='#fff';g.strokeText(q.t,q.x,q.y);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}}fly=fly.filter(q=>q.a>0);
  if(mode==='play')step(dt,now)}
 function finish(){hush();cancelAnimationFrame(raf);mode='off';stop();const best=[...shots.filter(s=>s.bad),...shots.filter(s=>!s.bad)].slice(0,4),c=$('photo'),x=c.getContext('2d'),n=Math.max(1,best.length),col=n===4?2:n,row=Math.ceil(n/col),S=480,G=16,B=64;
  c.hidden=!best.length;c.width=col*(S+G)+G;c.height=row*(S+B+G)+G;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';x.font='44px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';
- best.forEach((s,i)=>{const X=G+i%col*(S+G),Y=G+(i/col|0)*(S+B+G);x.drawImage(s.c,X,Y);x.fillStyle=s.bad?'#d81f33':'#1f7a34';x.fillText(s.t,X+S/2,Y+S+B/2+4)});
- const a=P[0].s,b=P[1]?.s,t=np===1?`你得了 ${a} 分！`:a===b?'平手！两个都是大嘴！':(a>b?'左边':'右边')+'的大嘴赢了！'+Math.max(a,b)+' 比 '+Math.min(a,b);$('who').textContent=t;speak(t);[523,659,784,1047].forEach((f,i)=>tone(f,f,220,'triangle',.25,i*.14));$('msg').hidden=true;show('end')}
+ best.forEach((s,i)=>{const X=G+i%col*(S+G),Y=G+(i/col|0)*(S+B+G);x.drawImage(s.c,X,Y);x.fillStyle=s.bad?'#d81f33':'#1f7a34';x.fillText(s.t,X+S/2,Y+S+B/2+4,S)});
+ const a=P[0].s,b=P[1]?.s,t=np===1?TR(`你得了 ${a} 分！`,`Anda dapat ${a} mata!`,`Your score: ${a}!`):a===b?TR('平手！两个都是大嘴！','Seri! Dua-dua mulut besar!','A tie! Two big mouths!'):TR((a>b?'左边':'右边')+'的大嘴赢了！',`Mulut besar ${a>b?'kiri':'kanan'} menang! `,`Big mouth on the ${a>b?'left':'right'} wins! `)+Math.max(a,b)+TR(' 比 ','–','–')+Math.min(a,b);$('who').textContent=t;speak(t);[523,659,784,1047].forEach((f,i)=>tone(f,f,220,'triangle',.25,i*.14));$('msg').hidden=true;show('end')}
 function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null}
 function leave(){hush();cancelAnimationFrame(raf);mode='off';stop();show('home')}
 async function start(n){np=n;$('err').hidden=true;const B=document.querySelectorAll('[data-n]');B.forEach(b=>b.disabled=true);let bad='';
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
- try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('video').srcObject=stream;await $('video').play()}catch(e){bad='镜头没有打开。请允许使用镜头，再按一次。如果是在 Claude 或 WhatsApp 里，请改用 Chrome 或 Safari 打开。'}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('video').srcObject=stream;await $('video').play()}catch(e){bad=TR('镜头没有打开。请允许使用镜头，再按一次。如果是在 Claude 或 WhatsApp 里，请改用 Chrome 或 Safari 打开。','Kamera tidak dibuka. Benarkan kamera, kemudian tekan sekali lagi. Jika dalam Claude atau WhatsApp, guna Chrome atau Safari.','The camera didn’t open. Allow the camera, then press again. If you’re inside Claude or WhatsApp, use Chrome or Safari.')}
  B.forEach(b=>b.disabled=false);
- if(!bad){P=Array.from({length:np},(_,i)=>({i,s:0,open:false,z:1.35,next:0,f:null,at:0,fx:null}));items=[];fly=[];shots=[];wait=0;ready=false;mode='ready';$('s0').textContent=$('s1').textContent=0;$('s1').hidden=np<2;$('clock').textContent=SECONDS;$('say').textContent='正在找你的嘴巴……';show('play');size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
-  try{if(!mesh){mesh=new FaceMesh({locateFile:n=>'../cny/face/'+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:np,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5});await mesh.initialize()}else mesh.setOptions({maxNumFaces:np});watch()}catch(e){mesh=null;bad='找脸的工具载入失败。请检查网络，再试一次。'}}
+ if(!bad){P=Array.from({length:np},(_,i)=>({i,s:0,open:false,z:1.35,next:0,f:null,at:0,fx:null}));items=[];fly=[];shots=[];wait=0;ready=false;mode='ready';$('s0').textContent=$('s1').textContent=0;$('s1').hidden=np<2;$('clock').textContent=SECONDS;$('say').textContent=TR('正在找你的嘴巴……','Sedang mencari mulut anda…','Looking for your mouth…');show('play');size();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  try{if(!mesh){mesh=new FaceMesh({locateFile:n=>'../cny/face/'+n});mesh.onResults(found);mesh.setOptions({maxNumFaces:np,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5});await mesh.initialize()}else mesh.setOptions({maxNumFaces:np});watch()}catch(e){mesh=null;bad=TR('找脸的工具载入失败。请检查网络，再试一次。','Alat pengesan muka gagal dimuatkan. Semak internet dan cuba lagi.','Face tracking failed to load. Check your internet and try again.')}}
  if(bad){leave();$('err').textContent=bad;$('err').hidden=false}}
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));$('quit').onclick=leave;$('back').onclick=()=>show('home');$('again').onclick=()=>{show('home');start(np)};
-$('save').onclick=()=>$('photo').toBlob(async b=>{let m='照片已保存。';const filename='dazui.png';try{if(downloads)await downloads.save({filename,data:b});else if(self===top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}else throw 0}catch(e){m='这里不能直接保存，请用截图。'}$('msg').textContent=m;$('msg').hidden=false},'image/png');
+$('save').onclick=()=>$('photo').toBlob(async b=>{let m=TR('照片已保存。','Gambar telah disimpan.','Photo saved.');const filename='dazui.png';try{if(downloads)await downloads.save({filename,data:b});else if(self===top){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}else throw 0}catch(e){m=TR('这里不能直接保存，请用截图。','Tidak dapat simpan di sini. Sila ambil tangkapan skrin.','Can’t save here. Please take a screenshot.')}$('msg').textContent=m;$('msg').hidden=false},'image/png');
 }
 </script>
 </body>

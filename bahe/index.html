@@ -134,11 +134,15 @@ $('crowd').innerHTML=[0,1,2].map(r=>Array.from({length:11},(_,i)=>{const x=i*60+
  return `<path d="M${x-20} ${y+40}L${x-26+l} ${y-28}M${x+20} ${y+40}L${x+26+l} ${y-34}" stroke="${s}" stroke-width="11" stroke-linecap="round"/><path d="M${x-26} 300V${y+48}q0-20 26-20t26 20V300z" fill="${c}"/><circle cx="${x}" cy="${y+8}" r="19" fill="${s}"/><path d="M${x-19} ${y+6}a19 19 0 0 1 38 0q-19-12-38 0z" fill="#2b1a1a"/>`}).join('')).join('');
 
 const IDS=['lang','rounds','time','music','mid'];
+// 跟游戏大厅用同一个语言：网址的 ?lang=ms，或上次选的
+{let q=null;try{q=new URLSearchParams(location.search).get('lang')||localStorage.getItem('jubi-lang')}catch(e){}self.hallLang=['zh','ms','en'].includes(q)?q:null}
+function keepLang(){try{localStorage.setItem('jubi-lang',$('lang').value);const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}}
 function words(){T=WORDS[$('lang').value];document.documentElement.lang=T.voice;document.title=T.title;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
  for(const k of['rounds','music'])[...$(k).options].forEach((o,i)=>o.textContent=T[k+'O'][i]);$('cams').setAttribute('aria-label',T.cam)}
 try{const s=JSON.parse(localStorage.getItem('bahe')||'{}');IDS.forEach(i=>{if(s[i])$(i).value=s[i];if(!$(i).value)$(i).selectedIndex=0})}catch(e){}
-IDS.forEach(i=>$(i).addEventListener('input',()=>{words();line();try{localStorage.setItem('bahe',JSON.stringify(Object.fromEntries(IDS.map(k=>[k,$(k).value]))))}catch(e){}}));
+if(hallLang)$('lang').value=hallLang;keepLang();
+IDS.forEach(i=>$(i).addEventListener('input',()=>{words();line();keepLang();try{localStorage.setItem('bahe',JSON.stringify(Object.fromEntries(IDS.map(k=>[k,$(k).value]))))}catch(e){}}));
 function line(){$('line').style.left=(mode==='cam'?$('mid').value:50)+'%'}
 words();line();
 

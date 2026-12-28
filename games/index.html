@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jubi 游戏大厅</title>
-<meta name="description" content="26 个免费小游戏，打开就玩，不用下载。">
-<meta property="og:title" content="Jubi 游戏大厅">
-<meta property="og:description" content="26 个免费小游戏，打开就玩，不用下载。">
+<title data-ms="Dewan Permainan Jubi" data-en="Jubi’s Game Hall">Jubi 游戏大厅</title>
+<meta name="description" content="26 个免费小游戏，打开就玩，不用下载。" data-ms="26 permainan percuma. Buka terus main, tak perlu muat turun." data-en="26 free mini games. Open and play, nothing to download.">
+<meta property="og:title" content="Jubi 游戏大厅" data-ms="Dewan Permainan Jubi" data-en="Jubi’s Game Hall">
+<meta property="og:description" content="26 个免费小游戏，打开就玩，不用下载。" data-ms="26 permainan percuma. Buka terus main, tak perlu muat turun." data-en="26 free mini games. Open and play, nothing to download.">
 <meta property="og:image" content="https://danielyii-create.github.io/red-nose/jubi.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
 <style>
@@ -18,6 +18,7 @@ p{margin:0}
 header{max-width:1080px;margin:auto;padding:22px 18px 0;display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:end;gap:8px}
 header div{padding-bottom:22px}
 h1{font-size:clamp(40px,12.5vw,84px)}
+html:not([lang^=zh]) h1{font-size:clamp(32px,10.5vw,76px)}
 header p{margin-top:8px}
 header img{display:block;width:100%;max-width:270px;height:clamp(150px,42vw,270px);object-fit:cover;object-position:top;justify-self:end}
 #list{max-width:1080px;margin:auto}
@@ -43,44 +44,103 @@ footer small{font-size:14px}
 <body>
 <header>
   <div>
-    <h1>Jubi<br>游戏大厅</h1>
-    <p>免费玩，不用下载。</p>
+    <h1 data-ms="Dewan Permainan Jubi" data-en="Jubi’s Game Hall">Jubi<br>游戏大厅</h1>
+    <p data-ms="Percuma, tak perlu muat turun." data-en="Free to play, nothing to download.">免费玩，不用下载。</p>
   </div>
-  <img id="jubi" alt="小丑 Jubi 拿着气球狗">
+  <img id="jubi" alt="Jubi">
 </header>
 <main id="list"></main>
 <footer>
-  <button id="share">把大厅发给朋友</button>
-  <p>用镜头的游戏会问你可不可以开镜头，请按「允许」。用声音的游戏也会问麦克风。画面和声音只留在你的手机里，不会上传。</p>
+  <button id="share" data-ms="Kongsi dengan kawan" data-en="Share with friends">把大厅发给朋友</button>
+  <p data-ms="Permainan kamera akan minta izin guna kamera, sila tekan “Allow”. Permainan suara akan minta mikrofon juga. Video dan suara kekal dalam telefon anda dan tidak dimuat naik." data-en="Camera games will ask to use your camera. Please press “Allow”. Voice games also ask for the microphone. Video and sound stay on your phone and are never uploaded.">用镜头的游戏会问你可不可以开镜头，请按「允许」。用声音的游戏也会问麦克风。画面和声音只留在你的手机里，不会上传。</p>
   <small>Jubilee Red Nose</small>
 </footer>
 
+<script src="../kit/lang.js"></script>
 <script>
 /* ===== 想加游戏，就改这里 =====
-   复制一整行 {...}，贴在下面，改名字和网址。
+   复制一整个 {...}，贴在下面，改名字和网址。
+   name 名字、say 介绍、who 几个人玩：每个都写三种语言，顺序是 [华文, 马来文, 英文]。
    pic 是封面图的名字，图放在这个文件最下面；没有图就写 "jubi"。 */
 const HOME = "https://danielyii-create.github.io/";
 const GAMES = [
-  {name:"木头人抓到你", say:"音乐停就不准动，谁动抓谁。", who:"1–4 人，用镜头", url:HOME+"red-nose/mutouren/", pic:"mutouren", bg:"#fff6df", fill:true},
-  {name:"大嘴吃榴莲", say:"张嘴吃好的，闭嘴躲坏的。", who:"1–2 人，用镜头", url:HOME+"red-nose/dazui/", pic:"dazui", bg:"#ffcf24"},
-  {name:"表情模仿王", say:"跟小丑做鬼脸，看谁最像。", who:"1–4 人，用镜头", url:HOME+"red-nose/biaoqing/", pic:"biaoqing", bg:"#ff8db0"},
-  {name:"猜词举额头", say:"手机贴额头，家人比，你来猜。", who:"全家分两队", url:HOME+"red-nose/etou/", pic:"etou", bg:"#ffc928"},
-  {name:"憋笑大挑战", say:"手机出怪事，谁先笑谁出局。", who:"1–4 人，用镜头", url:HOME+"red-nose/biexiao/", pic:"biexiao", bg:"#ff8a3c", fill:true},
-  {name:"眨眼对决", say:"互相瞪着，先眨眼就输。", who:"1–2 人，用镜头", url:HOME+"red-nose/zhayan/", pic:"zhayan", bg:"#f4b04a", fill:true},
-  {name:"鼻子顶气球", say:"用红鼻子顶，不要掉地上。", who:"1–4 人，用镜头", url:HOME+"red-nose/dingqiu/", pic:"dingqiu", bg:"#5cc0f2", fill:true},
-  {name:"剪刀石头布", say:"对镜头出拳，打败小丑 Jubi。", who:"1 个人，用镜头", url:HOME+"red-nose/caiquan/", pic:"caiquan", bg:"#1c62bd", white:true},
-  {name:"空中切水果", say:"手指划过去，不要切到炸弹。", who:"1–2 人，用镜头", url:HOME+"red-nose/qieguo/", pic:"qieguo", bg:"#0c5a4a", white:true},
-  {name:"吹泡泡", say:"像亲亲一样嘟嘴，手碰到就爆。", who:"1–4 人，用镜头", url:HOME+"red-nose/paopao/", pic:"paopao", bg:"#b7a0f0"},
-  {name:"喷火小丑 Jubi", say:"张大嘴加大喊，喷火烤棉花糖。", who:"1 个人，用镜头和麦克风", url:HOME+"red-nose/penhuo/", pic:"penhuo", bg:"#5b1a6e", white:true},
-  {name:"全身闪躲", say:"蹲、跳、闪，躲开飞来的蛋糕。", who:"1 个人，用镜头", url:HOME+"red-nose/duoshan/", pic:"duoshan", bg:"#12a594"},
-  {name:"三语泡泡", say:"听华文、马来文、英文，戳对的泡泡。", who:"小朋友学单词，用镜头或手指", url:HOME+"red-nose/sanyu/", pic:"sanyu", bg:"#ffd23f"},
-  {name:"声控布偶 Jubi", say:"你说话，Jubi 跟着张嘴。", who:"1 个人表演，用麦克风或手指", url:HOME+"red-nose/buou/", pic:"buou", bg:"#ffd23f", fill:true},
+  {name:["木头人抓到你","Patung Kayu Nampak!","Wooden Doll Sees You"],
+   say:["音乐停就不准动，谁动抓谁。","Muzik berhenti, jangan bergerak!","Music stops, nobody moves!"],
+   who:["1–4 人，用镜头","1–4 orang, guna kamera","1–4 players, camera"],
+   url:HOME+"red-nose/mutouren/", pic:"mutouren", bg:"#fff6df", fill:true},
+  {name:["大嘴吃榴莲","Mulut Besar Makan Durian","Big Mouth Durian"],
+   say:["张嘴吃好的，闭嘴躲坏的。","Buka mulut untuk yang sedap, tutup untuk yang teruk.","Open for the good, shut for the bad."],
+   who:["1–2 人，用镜头","1–2 orang, guna kamera","1–2 players, camera"],
+   url:HOME+"red-nose/dazui/", pic:"dazui", bg:"#ffcf24"},
+  {name:["表情模仿王","Raja Tiru Muka","Copy That Face"],
+   say:["跟小丑做鬼脸，看谁最像。","Tiru muka badut, siapa paling serupa?","Copy the clown’s face. Who matches best?"],
+   who:["1–4 人，用镜头","1–4 orang, guna kamera","1–4 players, camera"],
+   url:HOME+"red-nose/biaoqing/", pic:"biaoqing", bg:"#ff8db0"},
+  {name:["猜词举额头","Teka di Dahi","Forehead Guess"],
+   say:["手机贴额头，家人比，你来猜。","Telefon di dahi, keluarga buat gaya, anda teka.","Phone on your forehead, family acts, you guess."],
+   who:["全家分两队","Sekeluarga, dua pasukan","Whole family, two teams"],
+   url:HOME+"red-nose/etou/", pic:"etou", bg:"#ffc928"},
+  {name:["憋笑大挑战","Cabaran Tahan Ketawa","Don’t Laugh!"],
+   say:["手机出怪事，谁先笑谁出局。","Telefon buat lawak, siapa ketawa dulu keluar.","The phone gets silly. Laugh first, you’re out."],
+   who:["1–4 人，用镜头","1–4 orang, guna kamera","1–4 players, camera"],
+   url:HOME+"red-nose/biexiao/", pic:"biexiao", bg:"#ff8a3c", fill:true},
+  {name:["眨眼对决","Lawan Tak Kelip","Blink Duel"],
+   say:["互相瞪着，先眨眼就输。","Saling merenung, siapa kelip dulu kalah.","Stare hard. Blink first and you lose."],
+   who:["1–2 人，用镜头","1–2 orang, guna kamera","1–2 players, camera"],
+   url:HOME+"red-nose/zhayan/", pic:"zhayan", bg:"#f4b04a", fill:true},
+  {name:["鼻子顶气球","Tanduk Belon","Nose Balloon"],
+   say:["用红鼻子顶，不要掉地上。","Tanduk dengan hidung merah, jangan bagi jatuh.","Bounce it on your red nose. Don’t drop it."],
+   who:["1–4 人，用镜头","1–4 orang, guna kamera","1–4 players, camera"],
+   url:HOME+"red-nose/dingqiu/", pic:"dingqiu", bg:"#5cc0f2", fill:true},
+  {name:["剪刀石头布","Batu Gunting Kertas","Rock Paper Scissors"],
+   say:["对镜头出拳，打败小丑 Jubi。","Tunjuk tangan ke kamera, kalahkan badut Jubi.","Show your hand and beat Jubi the clown."],
+   who:["1 个人，用镜头","Seorang, guna kamera","1 player, camera"],
+   url:HOME+"red-nose/caiquan/", pic:"caiquan", bg:"#1c62bd", white:true},
+  {name:["空中切水果","Potong Buah","Fruit Slice"],
+   say:["手指划过去，不要切到炸弹。","Libas dengan jari, jangan kena bom.","Swipe with your finger. Miss the bombs."],
+   who:["1–2 人，用镜头","1–2 orang, guna kamera","1–2 players, camera"],
+   url:HOME+"red-nose/qieguo/", pic:"qieguo", bg:"#0c5a4a", white:true},
+  {name:["吹泡泡","Tiup Buih","Bubble Blow"],
+   say:["像亲亲一样嘟嘴，手碰到就爆。","Muncung macam nak cium, sentuh terus meletup.","Pucker up like a kiss. One touch and it pops."],
+   who:["1–4 人，用镜头","1–4 orang, guna kamera","1–4 players, camera"],
+   url:HOME+"red-nose/paopao/", pic:"paopao", bg:"#b7a0f0"},
+  {name:["喷火小丑 Jubi","Jubi Hembus Api","Fire-Breathing Jubi"],
+   say:["张大嘴加大喊，喷火烤棉花糖。","Buka mulut dan jerit, hembus api bakar marshmallow.","Open wide and shout to roast marshmallows."],
+   who:["1 个人，用镜头和麦克风","Seorang, guna kamera dan mikrofon","1 player, camera and mic"],
+   url:HOME+"red-nose/penhuo/", pic:"penhuo", bg:"#5b1a6e", white:true},
+  {name:["全身闪躲","Elak Kek!","Dodge the Cakes"],
+   say:["蹲、跳、闪，躲开飞来的蛋糕。","Cangkung, lompat dan elak kek yang terbang.","Duck, jump and dodge the flying cakes."],
+   who:["1 个人，用镜头","Seorang, guna kamera","1 player, camera"],
+   url:HOME+"red-nose/duoshan/", pic:"duoshan", bg:"#12a594"},
+  {name:["三语泡泡","Buih Tiga Bahasa","Three-Language Bubbles"],
+   say:["听华文、马来文、英文，戳对的泡泡。","Dengar Cina, Melayu, Inggeris, letupkan buih yang betul.","Hear Chinese, Malay or English, pop the right bubble."],
+   who:["小朋友学单词，用镜头或手指","Kanak-kanak belajar perkataan, kamera atau jari","Kids learn words, camera or finger"],
+   url:HOME+"red-nose/sanyu/", pic:"sanyu", bg:"#ffd23f"},
+  {name:["声控布偶 Jubi","Boneka Suara Jubi","Jubi the Voice Puppet"],
+   say:["你说话，Jubi 跟着张嘴。","Anda bercakap, Jubi ikut buka mulut.","You talk, Jubi moves his mouth."],
+   who:["1 个人表演，用麦克风或手指","Seorang, guna mikrofon atau jari","1 performer, mic or finger"],
+   url:HOME+"red-nose/buou/", pic:"buou", bg:"#ffd23f", fill:true},
   // 全场大屏幕玩：电脑接投影，镜头对着大家
-  {name:"百人派对", say:"8 个全场游戏：蛋糕大战、人浪、抽奖……", who:"1–100 人，电脑接大屏幕", url:HOME+"red-nose/paidui/", pic:"paidui", bg:"#ffc930", fill:true},
-  {name:"左右大拔河", say:"挥手更用力，把 Jubi 拉过来。", who:"2–100 人，电脑接大屏幕", url:HOME+"red-nose/bahe/", pic:"bahe", bg:"#fff6df", fill:true},
-  {name:"百人尖叫大比拼", say:"两队轮流大喊，看谁最大声。", who:"2–100 人，电脑接大屏幕，用麦克风", url:HOME+"red-nose/jianjiao/", pic:"jianjiao", bg:"#ffd23f"},
-  {name:"百人木头人", say:"音乐一停，动最多的一区出局。", who:"2–100 人，电脑接大屏幕", url:HOME+"red-nose/bairen/", pic:"bairen", bg:"#8fd6ee", fill:true},
-  {name:"数独", say:"从简单到地狱，四种难度。", who:"1 个人慢慢玩", url:HOME+"sudoku/", pic:"sudoku", bg:"#f4f1ea"},
+  {name:["百人派对","Pesta 100 Orang Jubi","Jubi’s Crowd Party"],
+   say:["8 个全场游戏：蛋糕大战、人浪、抽奖……","8 permainan satu dewan: perang kek, ombak, cabutan…","8 whole-room games: cake fight, wave, lucky draw…"],
+   who:["1–100 人，电脑接大屏幕","1–100 orang, komputer dan skrin besar","1–100 people, computer and big screen"],
+   url:HOME+"red-nose/paidui/", pic:"paidui", bg:"#ffc930", fill:true},
+  {name:["左右大拔河","Tarik Tali Gergasi","Giant Tug of War"],
+   say:["挥手更用力，把 Jubi 拉过来。","Lambai lebih kuat, tarik Jubi ke sini.","Wave harder to pull Jubi over."],
+   who:["2–100 人，电脑接大屏幕","2–100 orang, komputer dan skrin besar","2–100 people, computer and big screen"],
+   url:HOME+"red-nose/bahe/", pic:"bahe", bg:"#fff6df", fill:true},
+  {name:["百人尖叫大比拼","Pertandingan Menjerit","Scream Contest"],
+   say:["两队轮流大喊，看谁最大声。","Dua pasukan bergilir menjerit, siapa paling kuat?","Two teams take turns to scream. Who’s loudest?"],
+   who:["2–100 人，电脑接大屏幕，用麦克风","2–100 orang, komputer, skrin besar dan mikrofon","2–100 people, computer, big screen and mic"],
+   url:HOME+"red-nose/jianjiao/", pic:"jianjiao", bg:"#ffd23f"},
+  {name:["百人木头人","Patung Kayu 100 Orang","Freeze, Everybody!"],
+   say:["音乐一停，动最多的一区出局。","Muzik berhenti, zon paling banyak bergerak keluar.","Music stops, the zone that moves most is out."],
+   who:["2–100 人，电脑接大屏幕","2–100 orang, komputer dan skrin besar","2–100 people, computer and big screen"],
+   url:HOME+"red-nose/bairen/", pic:"bairen", bg:"#8fd6ee", fill:true},
+  {name:["数独","Sudoku","Sudoku"],
+   say:["从简单到地狱，四种难度。","Dari mudah ke paling gila, empat tahap.","Four levels, from easy to hell."],
+   who:["1 个人慢慢玩","Seorang, main santai","1 player, take your time"],
+   url:HOME+"sudoku/", pic:"sudoku", bg:"#f4f1ea"},
 ];
 </script>
 
@@ -114,17 +174,17 @@ const PICS = {
 /* 把上面的名单变成画面 */
 document.getElementById("jubi").src = PICS.jubi;
 document.getElementById("list").innerHTML = GAMES.map(g => `
-  <a class="game${g.fill ? " fill" : ""}${g.white ? " white" : ""}" href="${g.url}" style="--bg:${g.bg}">
+  <a class="game${g.fill ? " fill" : ""}${g.white ? " white" : ""}" href="${g.url}?lang=${UILANG}" style="--bg:${g.bg}">
     <span class="pic"><img src="${PICS[g.pic]}" alt=""></span>
-    <div class="txt"><h2>${g.name}</h2><p>${g.say}</p><p class="who">${g.who}</p><span class="play">开始玩</span></div>
+    <div class="txt"><h2>${TR(...g.name)}</h2><p>${TR(...g.say)}</p><p class="who">${TR(...g.who)}</p><span class="play">${TR('开始玩','Main','Play')}</span></div>
   </a>`).join("");
 
 /* 分享按钮：手机会跳出 WhatsApp 等选择，电脑就复制链接 */
 const btn = document.getElementById("share");
 btn.onclick = async () => {
-  const url = HOME + "red-nose/games/";
-  if (navigator.share) { try { await navigator.share({title:"Jubi 游戏大厅", text:"26 个免费小游戏，打开就玩！", url}); } catch(e) {} return; }
-  try { await navigator.clipboard.writeText(url); btn.textContent = "链接复制好了"; }
+  const url = HOME + "red-nose/games/" + (UILANG === "zh" ? "" : "?lang=" + UILANG); // 朋友打开也是同一种语言
+  if (navigator.share) { try { await navigator.share({title:TR('Jubi 游戏大厅','Dewan Permainan Jubi','Jubi’s Game Hall'), text:TR('26 个免费小游戏，打开就玩！','26 permainan percuma, buka terus main!','26 free mini games, open and play!'), url}); } catch(e) {} return; }
+  try { await navigator.clipboard.writeText(url); btn.textContent = TR('链接复制好了','Pautan disalin','Link copied'); }
   catch(e) { btn.textContent = url.replace("https://",""); }
 };
 </script>

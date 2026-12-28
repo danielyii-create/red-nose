@@ -2,9 +2,9 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<title>全身闪躲</title>
+<title data-ms="Elak Kek!" data-en="Dodge the Cakes">全身闪躲</title>
 <meta name="claude:search" content="全身闪躲：用镜头玩的全身运动小游戏。小丑 Jubi 丢蛋糕过来，看口令蹲下、跳起来或闪到一边，被打中就满脸奶油。三条命，越来越快，也有不用跳的玩法。Full body dodge game with webcam pose tracking, pie in the face.">
-<meta name="description" content="小丑 Jubi 丢蛋糕过来，快蹲、快跳、快闪！用镜头玩。">
+<meta name="description" content="小丑 Jubi 丢蛋糕过来，快蹲、快跳、快闪！用镜头玩。" data-ms="Badut Jubi baling kek! Cangkung, lompat dan elak cepat. Main dengan kamera." data-en="Jubi the clown is throwing cakes! Duck, jump and dodge. Camera game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
 <link rel="stylesheet" href="../kit/kit.css">
@@ -12,18 +12,19 @@
 </head>
 <body>
 <main id="home">
-  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 丢出三个奶油蛋糕"></canvas></div>
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 丢出三个奶油蛋糕" data-ms-label="Badut Jubi membaling tiga kek krim" data-en-label="Jubi the clown throwing three cream cakes"></canvas></div>
   <section>
-    <h1>全身闪躲</h1>
-    <p>小丑 Jubi 丢蛋糕过来了！看口令，<b>蹲下、跳起来，或者闪到一边</b>。被打中就满脸奶油，一共 3 条命。</p>
-    <p>离镜头 2 到 3 步，让镜头看到你的头到大腿。旁边清空，地上不要滑。</p>
+    <h1 data-ms="Elak Kek!" data-en="Dodge the Cakes">全身闪躲</h1>
+    <p data-ms="Badut Jubi baling kek! Ikut arahan: <b>cangkung, lompat, atau elak ke tepi</b>. Kena kek, penuh krim di muka. Ada 3 nyawa." data-en="Jubi the clown is throwing cakes! Follow the call: <b>duck, jump, or dodge to the side</b>. Get hit and it’s cream all over your face. You have 3 lives.">小丑 Jubi 丢蛋糕过来了！看口令，<b>蹲下、跳起来，或者闪到一边</b>。被打中就满脸奶油，一共 3 条命。</p>
+    <p data-ms="Berdiri 2 hingga 3 langkah dari kamera supaya nampak kepala sampai paha. Kosongkan ruang sekeliling, dan pastikan lantai tidak licin." data-en="Stand 2 to 3 steps back so the camera sees you from head to thighs. Clear the space around you and make sure the floor isn’t slippery.">离镜头 2 到 3 步，让镜头看到你的头到大腿。旁边清空，地上不要滑。</p>
     <div id="opts"></div>
     <p id="err" role="alert" hidden></p>
-    <small>画面只留在你的机器里，不会上传。第一次要下载约 12 MB。</small>
+    <small data-ms="Video kekal dalam peranti anda dan tidak dimuat naik. Kali pertama perlu muat turun kira-kira 12 MB." data-en="Video stays on your device and is never uploaded. The first time downloads about 12 MB.">画面只留在你的机器里，不会上传。第一次要下载约 12 MB。</small>
   </section>
 </main>
+<script src="../kit/lang.js"></script>
 <script src="../kit/zone.js"></script>
-<script src="../kit/kit.js"></script>
+<script src="../kit/kit.js?v=2"></script>
 <script>
 {
 // ================= 想改，就改这里 =================
@@ -33,28 +34,28 @@ const HARD=30;               // 闪过几个以后就是最快
 const DUCK=.34;              // 要蹲多低，越小越容易
 const JUMP=.13;              // 要跳多高，越小越容易
 const SIDE=.45;              // 要闪多远，越小越容易
-const OUCH=['我的脸！','好甜啊！','奶油大餐！','来不及了！'];
+const OUCH=TR(['我的脸！','好甜啊！','奶油大餐！','来不及了！'],['Muka saya!','Manisnya!','Kenduri krim!','Tak sempat!'],['My face!','So sweet!','Cream feast!','Too slow!']);
 // ==================================================
-const CUE={duck:'蹲下！',jump:'跳！',left:'闪左边！',right:'闪右边！'};
+const CUE={duck:TR('蹲下！','Cangkung!','Duck!'),jump:TR('跳！','Lompat!','Jump!'),left:TR('闪左边！','Elak kiri!','Go left!'),right:TR('闪右边！','Elak kanan!','Go right!')};
 const jubi=K.img('../jubi.png'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,PI=Math.PI;
 let mode='',t=0,score=0,life=0,best=0,B=null,at=0,Z=null,still=0,ox=0,A=null,rest=0,cream=[],fx=[],calmJump=false,lastK='',throwT=0;
 try{best=+localStorage.getItem('duoshan-best')||0}catch(e){}
 
-K.run({name:'全身闪躲',file:'duoshan',track:'body',opts:[[1,'开始！'],[2,'不用跳的玩法']],
+K.run({name:TR('全身闪躲','Elak Kek!','Dodge the Cakes'),file:'duoshan',track:'body',opts:[[1,TR('开始！','Mula!','Go!')],[2,TR('不用跳的玩法','Tanpa lompat','No jumping')]],
   start(k){calmJump=k===2;mode='seek';t=still=score=0;life=LIVES;B=Z=A=null;cream=[];fx=[]},off(){mode=''},
   found(L,now){const f=L[0];if(!f||Math.min(f.see(11),f.see(12),f.see(23),f.see(24))<.5)return;const m=(a,b)=>{const p=f.q(a),q=f.q(b);return[(p[0]+q[0])/2,(p[1]+q[1])/2]},s=m(11,12),h=m(23,24);
     B={s,h,n:f.q(0),L:Math.hypot(s[0]-h[0],s[1]-h[1]),e:Math.max(20,Math.hypot(f.q(11)[0]-f.q(12)[0],f.q(11)[1]-f.q(12)[1])*.36,Math.hypot(f.q(7)[0]-f.q(8)[0],f.q(7)[1]-f.q(8)[1])*.75)};at=now},
   tick(dt,now){
     const W=K.W,H=K.H,S=Math.min(W,H),here=B&&now-at<700;t+=dt;throwT-=dt;
     if(mode==='seek'){
-      let m='';if(!here)m='让镜头看到你的头到大腿';else if(B.L>H*.34)m='退后一点';else if(B.L<H*.09)m='靠近一点';else if(B.s[1]<H*.2)m='镜头抬高一点，或退后一点';else if(Math.abs(B.h[0]-W/2)>W*.22)m='站到中间来';
-      if(m){still=0;Z=null}else{m='站好不要动……';
+      let m='';if(!here)m=TR('让镜头看到你的头到大腿','Tunjuk kepala sampai paha','Show your head to thighs');else if(B.L>H*.34)m=TR('退后一点','Undur sikit','Step back a little');else if(B.L<H*.09)m=TR('靠近一点','Rapat sikit','Come closer');else if(B.s[1]<H*.2)m=TR('镜头抬高一点，或退后一点','Tinggikan kamera, atau undur sikit','Raise the camera, or step back');else if(Math.abs(B.h[0]-W/2)>W*.22)m=TR('站到中间来','Berdiri di tengah','Stand in the middle');
+      if(m){still=0;Z=null}else{m=TR('站好不要动……','Berdiri diam…','Hold still…');
         if(!Z||Math.abs(B.s[1]-Z.s)>Z.L*.12||Math.abs(B.h[0]-Z.x)>Z.L*.15){Z={s:B.s[1],h:B.h[1],x:B.h[0],L:B.L};still=0}
         still+=dt;const k=Math.min(1,dt*4);Z.s+=(B.s[1]-Z.s)*k;Z.h+=(B.h[1]-Z.h)*k;Z.x+=(B.h[0]-Z.x)*k;Z.L+=(B.L-Z.L)*k;
-        if(still>1.6){mode='play';rest=1.1;ox=Z.x;m='';K.speak('来了！');fx.push({s:'来了！',x:W/2,y:H*.35,a:1.1,c:'#ffd23f'})}}
+        if(still>1.6){mode='play';rest=1.1;ox=Z.x;m='';K.speak(TR('来了！','Kek datang!','Here they come!'));fx.push({s:TR('来了！','Kek datang!','Here they come!'),x:W/2,y:H*.35,a:1.1,c:'#ffd23f'})}}
       K.say(m);
     }else if(mode==='play'){
-      K.say(here?'':'站回镜头前面');
+      K.say(here?'':TR('站回镜头前面','Kembali ke depan kamera','Get back in front of the camera'));
       if(here){
         const d=(B.s[1]-Z.s)/Z.L,j=(Z.h-B.h[1])/Z.L,js=(Z.s-B.s[1])/Z.L;
         if(A){A.p+=dt/A.T;
@@ -66,13 +67,13 @@ K.run({name:'全身闪躲',file:'duoshan',track:'body',opts:[[1,'开始！'],[2,
           if(Math.abs(d)<.12){const k=dt*.8;Z.s+=(B.s[1]-Z.s)*k;Z.h+=(B.h[1]-Z.h)*k;Z.L+=(B.L-Z.L)*k}
           if((rest-=dt)<0&&d<.18)next(W)}
       }
-    }else if(mode==='over'&&t>1.6){const top=score>best;if(top){best=score;try{localStorage.setItem('duoshan-best',score)}catch(e){}}K.finish(`闪过 ${score} 个蛋糕！${top&&score?'新纪录！':''}`,score>4);return}
+    }else if(mode==='over'&&t>1.6){const top=score>best;if(top){best=score;try{localStorage.setItem('duoshan-best',score)}catch(e){}}K.finish(TR(`闪过 ${score} 个蛋糕！`,`${score} kek dielak!`,`Cakes dodged: ${score}!`)+(top&&score?TR('新纪录！',' Rekod baharu!',' New record!'):''),score>4);return}
     if(A)danger(W,H);
     friend(W,H,S,now);if(A)cakes(W,H,S);
     if(B)for(const c of cream){c.a-=dt;splat(B.n[0],B.n[1],B.e*2.1,c)}cream=cream.filter(c=>c.a>0);
-    if(A){const z=S*(.13+.012*Math.sin(now/60)*(calm?0:1)),y=W>H?S*.1:S*.3,w=CUE[A.k].length*S*.065;K.fit(CUE[A.k],W/2,y,z,W*.6,'#ffd23f','#2b1238');for(const e of[-1,1])arrow(A.k,W/2+e*(Math.min(w,W*.3)+S*.07),y,S*.05)}
+    if(A){const z=S*(.13+.012*Math.sin(now/60)*(calm?0:1)),y=W>H?S*.1:S*.3,w=CUE[A.k].length*S*TR(.065,.038,.038);K.fit(CUE[A.k],W/2,y,z,W*.6,'#ffd23f','#2b1238');for(const e of[-1,1])arrow(A.k,W/2+e*(Math.min(w,W*.3)+S*.07),y,S*.05)}
     for(const q of fx){if(!q.on){q.on=1;continue}q.a-=dt;q.y-=40*dt;K.g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,q.x,q.y,S*.12,W*.9,q.c,'#2b1238');K.g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
-    if(mode!=='seek'){const z=Math.min(56,W*.12);K.text(`${score}`,16,z*.8,z,'#ffd23f','#2b1238','left');for(let i=0;i<LIVES;i++){g.globalAlpha=i<life?1:.3;pie(W-z*.55-i*z*.85,z*.75,z*.36,0);g.globalAlpha=1}if(best)K.text('最好 '+best,16,z*1.65,z*.42,'#fff','#2b1238','left')}
+    if(mode!=='seek'){const z=Math.min(56,W*.12);K.text(`${score}`,16,z*.8,z,'#ffd23f','#2b1238','left');for(let i=0;i<LIVES;i++){g.globalAlpha=i<life?1:.3;pie(W-z*.55-i*z*.85,z*.75,z*.36,0);g.globalAlpha=1}if(best)K.text(TR('最好 ','Terbaik ','Best ')+best,16,z*1.65,z*.42,'#fff','#2b1238','left')}
   }});
 const g=K.g;
 function next(W){
@@ -81,7 +82,7 @@ function next(W){
   A={k,p:0,T:SLOW+(FAST-SLOW)*p,x0:B.h[0],ok:false};throwT=.35;K.speak(CUE[k],1.4,1.35);K.tone(300,700,200,'sine',.2);
 }
 function judge(W,H,S){
-  if(A.ok){score++;K.tone(600,1200,140,'triangle',.25);fx.push({s:score%10?'闪过！':`闪过 ${score} 个！`,x:W/2,y:H*.8,a:.8,c:'#fff'});if(score%10===0)K.speak('太快了吧！')}
+  if(A.ok){score++;K.tone(600,1200,140,'triangle',.25);fx.push({s:score%10?TR('闪过！','Terelak!','Dodged!'):TR(`闪过 ${score} 个！`,`${score} dielak!`,`${score} dodged!`),x:W/2,y:H*.8,a:.8,c:'#fff'});if(score%10===0)K.speak(TR('太快了吧！','Pantasnya!','So fast!'))}
   else{life--;cream.push({a:mode==='play'&&life?2:9,s:Math.random()*9});K.noise(260,.6,0,900);K.tone(300,70,260,'sine',.3);const o=OUCH[Math.random()*4|0];fx.push({s:o,x:W/2,y:H*.8,a:1.2,c:'#ff9ec7'});K.snap(B.n[0],B.n[1]+B.e*.6,B.e*8,o,'#0b7f70');K.speak(o,1.6,1.2)}
   rest=.75-.35*Math.min(1,score/HARD);A=null;
   if(life<=0){mode='over';t=0;K.say('')}

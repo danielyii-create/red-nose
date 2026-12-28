@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<title>猜词举额头</title>
+<title data-ms="Teka di Dahi" data-en="Forehead Guess">猜词举额头</title>
 <meta name="claude:search" content="一台手机全家玩的猜词派对游戏：手机贴在额头，家人比手画脚，手机往下点是猜对，往上翻是跳过。有华语和马来语词库、红蓝两队计分，也可以加自己的词。黄色海报风格，有个红鼻子人物。Heads Up / charades style party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
@@ -45,9 +45,9 @@ textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:
 </style>
 <main id="home">
   <section class="hero">
-    <h1>猜词举额头</h1>
-    <p class="lead">手机贴额头，家人比手画脚，你来猜。</p>
-    <svg viewBox="0 0 400 300" role="img" aria-label="一个红鼻子的人把手机贴在额头上，手机显示榴莲">
+    <h1 data-ms="Teka di Dahi" data-en="Forehead Guess">猜词举额头</h1>
+    <p class="lead" data-ms="Letak telefon di dahi, keluarga buat gaya, anda teka." data-en="Phone on your forehead, family acts it out, you guess.">手机贴额头，家人比手画脚，你来猜。</p>
+    <svg viewBox="0 0 400 300" role="img" aria-label="一个红鼻子的人把手机贴在额头上，手机显示榴莲" data-ms-label="Orang berhidung merah meletakkan telefon di dahi, tertulis Durian" data-en-label="A person with a red nose holding a phone to their forehead showing Durian">
       <circle cx="200" cy="170" r="138" fill="#ffdf73"/>
       <path d="M70 300c6-50 50-72 130-72s124 22 130 72z" fill="#1552b5"/>
       <path d="M200 228c80 0 124 22 130 72H236z" fill="#0f3f8f"/>
@@ -60,23 +60,23 @@ textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:
       <path d="M156 192q44 40 88 0z" fill="#7d1220"/><path d="M164 196h72l-6 8h-60z" fill="#fff"/>
       <circle cx="200" cy="172" r="21" fill="#e3242b"/><path d="M214 156a21 21 0 0 1-26 33 24 24 0 0 0 26-33z" fill="#b3131b"/><ellipse cx="192" cy="164" rx="6" ry="4.500" fill="#ff9d9d"/>
       <rect x="98" y="38" width="204" height="98" rx="15" fill="#1b0b24"/><rect x="106" y="46" width="188" height="82" rx="8" fill="#fff"/>
-      <text x="200" y="107" text-anchor="middle" font-size="58" font-weight="900" fill="#2b1238" font-family="Noto Sans SC,PingFang SC,sans-serif">榴莲</text>
+      <text x="200" y="107" text-anchor="middle" font-size="58" font-weight="900" fill="#2b1238" font-family="Noto Sans SC,PingFang SC,sans-serif" data-ms="&lt;tspan font-size='46' dy='-4'&gt;Durian&lt;/tspan&gt;" data-en="&lt;tspan font-size='46' dy='-4'&gt;Durian&lt;/tspan&gt;">榴莲</text>
       <path d="M62 300c-14-70-6-130 28-186 6-10 26-8 26 6 0 10-6 18-8 30-6 40 0 84 8 150z" fill="#efab78"/>
       <path d="M338 300c14-70 6-130-28-186-6-10-26-8-26 6 0 10 6 18 8 30 6 40 0 84-8 150z" fill="#dd9563"/>
       <path d="M58 300c-6-30-8-54-6-76l62 0c-2 24 0 48 4 76z" fill="#1552b5"/><path d="M342 300c6-30 8-54 6-76h-62c2 24 0 48-4 76z" fill="#0f3f8f"/>
     </svg>
-    <p><b>往下点头</b>是猜对，<b>往上抬头</b>是跳过。做完动作，把头摆正，才会出下一题。手机要拿稳。</p>
+    <p data-ms="&lt;b&gt;Tunduk&lt;/b&gt; maksudnya betul, &lt;b&gt;dongak&lt;/b&gt; maksudnya langkau. Lepas itu tegakkan kepala, baru soalan seterusnya keluar. Pegang telefon kemas-kemas." data-en="&lt;b&gt;Nod down&lt;/b&gt; for correct, &lt;b&gt;tilt up&lt;/b&gt; to skip. Then hold your head straight for the next word. Keep a firm grip on the phone."><b>往下点头</b>是猜对，<b>往上抬头</b>是跳过。做完动作，把头摆正，才会出下一题。手机要拿稳。</p>
   </section>
   <section>
-    <fieldset><legend>轮到哪一队</legend>
-      <div class="score"><button id="t0">红队<b></b></button><button id="t1">蓝队<b></b></button></div>
-      <button class="link" id="reset">分数归零</button>
+    <fieldset><legend data-ms="Giliran pasukan" data-en="Whose turn">轮到哪一队</legend>
+      <div class="score"><button id="t0"><span data-ms="Pasukan Merah" data-en="Red Team">红队</span><b></b></button><button id="t1"><span data-ms="Pasukan Biru" data-en="Blue Team">蓝队</span><b></b></button></div>
+      <button class="link" id="reset" data-ms="Kosongkan mata" data-en="Reset scores">分数归零</button>
     </fieldset>
-    <fieldset><legend>题目（可以选几个）</legend><div class="chips" id="cats"></div></fieldset>
-    <fieldset id="ownBox" hidden><legend><label for="own">自己的词，一行一个</label></legend><textarea id="own" placeholder="例如：阿嬷煮饭"></textarea></fieldset>
-    <fieldset><legend>语言</legend><div class="chips" id="langs"></div></fieldset>
-    <fieldset><legend>时间</legend><div class="chips" id="times"></div></fieldset>
-    <button class="go" id="start">开始</button>
+    <fieldset><legend data-ms="Topik (boleh pilih beberapa)" data-en="Topics (pick as many as you like)">题目（可以选几个）</legend><div class="chips" id="cats"></div></fieldset>
+    <fieldset id="ownBox" hidden><legend><label for="own" data-ms="Perkataan sendiri, satu setiap baris" data-en="Your own words, one per line">自己的词，一行一个</label></legend><textarea id="own" placeholder=""></textarea></fieldset>
+    <fieldset><legend data-ms="Bahasa perkataan" data-en="Word language">语言</legend><div class="chips" id="langs"></div></fieldset>
+    <fieldset><legend data-ms="Masa" data-en="Time">时间</legend><div class="chips" id="times"></div></fieldset>
+    <button class="go" id="start" data-ms="Mula" data-en="Start">开始</button>
     <p id="msg" role="status"></p>
   </section>
 </main>
@@ -99,8 +99,8 @@ textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:
 <div id="play" hidden>
   <div id="stage">
     <div id="clock"></div><div id="word" aria-live="polite"></div>
-    <button class="tap" id="tapNo">点上面：跳过</button><button class="tap" id="tapOk">点下面：猜对</button>
-    <button id="quit">结束这回合</button>
+    <button class="tap" id="tapNo" data-ms="Tekan atas: langkau" data-en="Tap top: skip">点上面：跳过</button><button class="tap" id="tapOk" data-ms="Tekan bawah: betul" data-en="Tap bottom: correct">点下面：猜对</button>
+    <button id="quit" data-ms="Tamatkan pusingan" data-en="End this round">结束这回合</button>
   </div>
 </div>
 
@@ -114,41 +114,45 @@ textarea{width:100%;min-height:84px;border:2.5px solid var(--ink);border-radius:
 </style>
 <main id="end" hidden>
   <h2 id="sum"></h2><p id="sub"></p><ul id="list"></ul>
-  <button class="go" id="again"></button><button class="link" id="home2">回到主页</button>
+  <button class="go" id="again"></button><button class="link" id="home2" data-ms="Kembali" data-en="Back">回到主页</button>
 </main>
 
+<script src="../kit/lang.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
-// 词库：每一行是「华语|马来语」，用逗号隔开。要加词，照样子加就可以。
+// 词库：每一个词是「华语|马来语|英语」，用逗号隔开。要加词，照样子加就可以。
 const BANK={
- '本地美食':'哥罗面|Mi kolok,砂拉越叻沙|Laksa Sarawak,榴莲|Durian,椰浆饭|Nasi lemak,沙爹|Satay,印度煎饼|Roti canai,拉茶|Teh tarik,千层糕|Kek lapis,竹筒鸡|Manok pansoh,西米虫|Ulat mulong,山竹|Manggis,红毛丹|Rambutan,煎蕊|Cendol,红豆冰|Ais kacang,炒粿条|Kuey teow goreng,鸡饭|Nasi ayam,肉骨茶|Bak kut teh,炸香蕉|Pisang goreng,黄梨|Nanas,椰子水|Air kelapa,粽子|Bakcang,云吞面|Mi wantan,咖喱鸡|Kari ayam,咖椰面包|Roti kaya,菠萝蜜|Nangka',
- '动物':'犀鸟|Burung kenyalang,人猿|Orang utan,长鼻猴|Monyet belanda,鳄鱼|Buaya,马来熊|Beruang matahari,壁虎|Cicak,水牛|Kerbau,大象|Gajah,长颈鹿|Zirafah,企鹅|Penguin,袋鼠|Kanggaru,螃蟹|Ketam,青蛙|Katak,蛇|Ular,公鸡|Ayam jantan,鸭子|Itik,猫头鹰|Burung hantu,乌龟|Kura-kura,鲨鱼|Ikan yu,蝴蝶|Rama-rama,蚊子|Nyamuk,兔子|Arnab,老虎|Harimau,章鱼|Sotong kurita,蜗牛|Siput',
- '搞笑动作':'刷牙|Gosok gigi,踩到香蕉皮|Terpijak kulit pisang,打喷嚏|Bersin,钓鱼|Memancing,骑摩托|Tunggang motosikal,睡觉打呼|Tidur berdengkur,换尿布|Tukar lampin,吃到辣椒|Termakan cili,打蚊子|Tepuk nyamuk,肚子痛找厕所|Sakit perut cari tandas,自拍|Swafoto,穿高跟鞋|Pakai kasut tumit tinggi,跳绳|Lompat tali,洗头|Cuci rambut,炒菜|Memasak,抱小孩|Dukung bayi,游泳|Berenang,拔河|Tarik tali,开车遇到塞车|Sangkut dalam jem,偷吃被抓到|Curi makan kena tangkap,唱卡拉OK|Karaoke,看恐怖片|Tonton filem seram,举重|Angkat berat,找不到眼镜|Cari cermin mata,追巴士|Kejar bas',
- '职业':'医生|Doktor,老师|Guru,警察|Polis,消防员|Bomba,厨师|Tukang masak,小丑|Badut,理发师|Tukang gunting rambut,农夫|Petani,渔夫|Nelayan,司机|Pemandu,飞机师|Juruterbang,摄影师|Jurugambar,魔术师|Ahli silap mata,歌手|Penyanyi,牙医|Doktor gigi,护士|Jururawat,裁缝|Tukang jahit,邮差|Posmen,建筑工人|Buruh binaan,主持人|Pengacara majlis,足球员|Pemain bola sepak,太空人|Angkasawan,保安|Pengawal keselamatan,画家|Pelukis,清洁工|Tukang cuci',
- '砂拉越':'长屋|Rumah panjang,沙贝琴|Sape,猫城古晋|Kuching bandar kucing,尼亚石洞|Gua Niah,姆鲁山洞|Gua Mulu,舢板|Sampan,达雅节|Hari Gawai,吹筒|Sumpit,伊班战舞|Tarian ngajat,大王花|Bunga rafflesia,拉让江|Sungai Rejang,胡椒|Lada hitam,巴刹|Pasar,雨林音乐节|Festival muzik hutan hujan,米里老油井|Telaga minyak Miri,海马灯塔|Rumah api kuda laut,珠串|Manik,藤篮|Bakul rotan,快艇|Bot ekspres,停电|Bekalan elektrik terputus,下大雨|Hujan lebat,泥泞路|Jalan berlumpur',
- '过节':'圣诞老人|Santa Claus,圣诞树|Pokok Krismas,驯鹿|Rusa kutub,拆礼物|Buka hadiah,雪人|Orang salji,舞狮|Tarian singa,红包|Angpau,放烟花|Main bunga api,捞生|Yee sang,打麻将|Main mahjong,青包|Duit raya,马来粽|Ketupat,点油灯|Pasang pelita,生日蛋糕|Kek hari jadi,吹蜡烛|Tiup lilin,穿新衣|Pakai baju baru,大扫除|Kemas rumah,团圆饭|Makan besar keluarga,月饼|Kuih bulan,提灯笼|Bawa tanglung,拜年|Ziarah Tahun Baharu Cina,倒数跨年|Kira detik tahun baharu,拍全家福|Gambar keluarga',
- '家里的东西':'电饭锅|Periuk nasi,风扇|Kipas,冰箱|Peti sejuk,洗衣机|Mesin basuh,扫把|Penyapu,拖鞋|Selipar,雨伞|Payung,马桶|Mangkuk tandas,遥控器|Alat kawalan jauh,枕头|Bantal,牙刷|Berus gigi,镜子|Cermin,吹风机|Pengering rambut,剪刀|Gunting,闹钟|Jam loceng,蚊香|Ubat nyamuk,锅铲|Sudip,水桶|Baldi,梯子|Tangga,衣架|Penyangkut baju,筷子|Penyepit,汤匙|Sudu,沙发|Sofa,冷气机|Penghawa dingin,钥匙|Kunci'
+ '本地美食':'哥罗面|Mi kolok|Kolo mee,砂拉越叻沙|Laksa Sarawak|Sarawak laksa,榴莲|Durian|Durian,椰浆饭|Nasi lemak|Nasi lemak,沙爹|Satay|Satay,印度煎饼|Roti canai|Roti canai,拉茶|Teh tarik|Teh tarik,千层糕|Kek lapis|Layer cake,竹筒鸡|Manok pansoh|Bamboo chicken,西米虫|Ulat mulong|Sago worm,山竹|Manggis|Mangosteen,红毛丹|Rambutan|Rambutan,煎蕊|Cendol|Cendol,红豆冰|Ais kacang|Ais kacang,炒粿条|Kuey teow goreng|Char kway teow,鸡饭|Nasi ayam|Chicken rice,肉骨茶|Bak kut teh|Bak kut teh,炸香蕉|Pisang goreng|Banana fritters,黄梨|Nanas|Pineapple,椰子水|Air kelapa|Coconut water,粽子|Bakcang|Rice dumpling,云吞面|Mi wantan|Wonton noodles,咖喱鸡|Kari ayam|Curry chicken,咖椰面包|Roti kaya|Kaya toast,菠萝蜜|Nangka|Jackfruit',
+ '动物':'犀鸟|Burung kenyalang|Hornbill,人猿|Orang utan|Orangutan,长鼻猴|Monyet belanda|Proboscis monkey,鳄鱼|Buaya|Crocodile,马来熊|Beruang matahari|Sun bear,壁虎|Cicak|Gecko,水牛|Kerbau|Buffalo,大象|Gajah|Elephant,长颈鹿|Zirafah|Giraffe,企鹅|Penguin|Penguin,袋鼠|Kanggaru|Kangaroo,螃蟹|Ketam|Crab,青蛙|Katak|Frog,蛇|Ular|Snake,公鸡|Ayam jantan|Rooster,鸭子|Itik|Duck,猫头鹰|Burung hantu|Owl,乌龟|Kura-kura|Turtle,鲨鱼|Ikan yu|Shark,蝴蝶|Rama-rama|Butterfly,蚊子|Nyamuk|Mosquito,兔子|Arnab|Rabbit,老虎|Harimau|Tiger,章鱼|Sotong kurita|Octopus,蜗牛|Siput|Snail',
+ '搞笑动作':'刷牙|Gosok gigi|Brushing teeth,踩到香蕉皮|Terpijak kulit pisang|Slipping on a banana peel,打喷嚏|Bersin|Sneezing,钓鱼|Memancing|Fishing,骑摩托|Tunggang motosikal|Riding a motorbike,睡觉打呼|Tidur berdengkur|Snoring,换尿布|Tukar lampin|Changing a nappy,吃到辣椒|Termakan cili|Biting a chilli,打蚊子|Tepuk nyamuk|Swatting a mosquito,肚子痛找厕所|Sakit perut cari tandas|Tummy ache looking for a toilet,自拍|Swafoto|Taking a selfie,穿高跟鞋|Pakai kasut tumit tinggi|Walking in high heels,跳绳|Lompat tali|Skipping rope,洗头|Cuci rambut|Washing hair,炒菜|Memasak|Stir-frying,抱小孩|Dukung bayi|Carrying a baby,游泳|Berenang|Swimming,拔河|Tarik tali|Tug of war,开车遇到塞车|Sangkut dalam jem|Stuck in a traffic jam,偷吃被抓到|Curi makan kena tangkap|Caught sneaking food,唱卡拉OK|Karaoke|Singing karaoke,看恐怖片|Tonton filem seram|Watching a horror movie,举重|Angkat berat|Weightlifting,找不到眼镜|Cari cermin mata|Looking for your glasses,追巴士|Kejar bas|Chasing the bus',
+ '职业':'医生|Doktor|Doctor,老师|Guru|Teacher,警察|Polis|Police officer,消防员|Bomba|Firefighter,厨师|Tukang masak|Chef,小丑|Badut|Clown,理发师|Tukang gunting rambut|Hairdresser,农夫|Petani|Farmer,渔夫|Nelayan|Fisherman,司机|Pemandu|Driver,飞机师|Juruterbang|Pilot,摄影师|Jurugambar|Photographer,魔术师|Ahli silap mata|Magician,歌手|Penyanyi|Singer,牙医|Doktor gigi|Dentist,护士|Jururawat|Nurse,裁缝|Tukang jahit|Tailor,邮差|Posmen|Postman,建筑工人|Buruh binaan|Construction worker,主持人|Pengacara majlis|Emcee,足球员|Pemain bola sepak|Footballer,太空人|Angkasawan|Astronaut,保安|Pengawal keselamatan|Security guard,画家|Pelukis|Painter,清洁工|Tukang cuci|Cleaner',
+ '砂拉越':'长屋|Rumah panjang|Longhouse,沙贝琴|Sape|Sape,猫城古晋|Kuching bandar kucing|Kuching the cat city,尼亚石洞|Gua Niah|Niah Caves,姆鲁山洞|Gua Mulu|Mulu Caves,舢板|Sampan|Sampan,达雅节|Hari Gawai|Gawai Festival,吹筒|Sumpit|Blowpipe,伊班战舞|Tarian ngajat|Ngajat dance,大王花|Bunga rafflesia|Rafflesia,拉让江|Sungai Rejang|Rajang River,胡椒|Lada hitam|Pepper,巴刹|Pasar|Wet market,雨林音乐节|Festival muzik hutan hujan|Rainforest music festival,米里老油井|Telaga minyak Miri|Miri’s old oil well,海马灯塔|Rumah api kuda laut|Seahorse lighthouse,珠串|Manik|Beads,藤篮|Bakul rotan|Rattan basket,快艇|Bot ekspres|Express boat,停电|Bekalan elektrik terputus|Blackout,下大雨|Hujan lebat|Heavy rain,泥泞路|Jalan berlumpur|Muddy road',
+ '过节':'圣诞老人|Santa Claus|Santa Claus,圣诞树|Pokok Krismas|Christmas tree,驯鹿|Rusa kutub|Reindeer,拆礼物|Buka hadiah|Opening presents,雪人|Orang salji|Snowman,舞狮|Tarian singa|Lion dance,红包|Angpau|Red packet,放烟花|Main bunga api|Fireworks,捞生|Yee sang|Yee sang,打麻将|Main mahjong|Playing mahjong,青包|Duit raya|Duit raya,马来粽|Ketupat|Ketupat,点油灯|Pasang pelita|Lighting oil lamps,生日蛋糕|Kek hari jadi|Birthday cake,吹蜡烛|Tiup lilin|Blowing out candles,穿新衣|Pakai baju baru|Wearing new clothes,大扫除|Kemas rumah|Spring cleaning,团圆饭|Makan besar keluarga|Reunion dinner,月饼|Kuih bulan|Mooncake,提灯笼|Bawa tanglung|Carrying lanterns,拜年|Ziarah Tahun Baharu Cina|Chinese New Year visiting,倒数跨年|Kira detik tahun baharu|New Year countdown,拍全家福|Gambar keluarga|Family photo',
+ '家里的东西':'电饭锅|Periuk nasi|Rice cooker,风扇|Kipas|Fan,冰箱|Peti sejuk|Fridge,洗衣机|Mesin basuh|Washing machine,扫把|Penyapu|Broom,拖鞋|Selipar|Slippers,雨伞|Payung|Umbrella,马桶|Mangkuk tandas|Toilet bowl,遥控器|Alat kawalan jauh|Remote control,枕头|Bantal|Pillow,牙刷|Berus gigi|Toothbrush,镜子|Cermin|Mirror,吹风机|Pengering rambut|Hair dryer,剪刀|Gunting|Scissors,闹钟|Jam loceng|Alarm clock,蚊香|Ubat nyamuk|Mosquito coil,锅铲|Sudip|Spatula,水桶|Baldi|Bucket,梯子|Tangga|Ladder,衣架|Penyangkut baju|Clothes hanger,筷子|Penyepit|Chopsticks,汤匙|Sudu|Spoon,沙发|Sofa|Sofa,冷气机|Penghawa dingin|Air conditioner,钥匙|Kunci|Keys'
 };
+// 题目的名字，三种语言
+const CAT={'本地美食':['Makanan tempatan','Local food'],'动物':['Haiwan','Animals'],'搞笑动作':['Aksi lucu','Funny actions'],'职业':['Pekerjaan','Jobs'],'砂拉越':['Sarawak','Sarawak'],'过节':['Perayaan','Festivals'],'家里的东西':['Barang di rumah','Around the house'],'自己的词':['Perkataan sendiri','My own words']};
 const OWN='自己的词',KEY='etou-v1';
 let S={cats:['本地美食','动物','搞笑动作'],lang:'both',time:60,own:'',score:[0,0],team:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if((S.ui||'zh')!==UILANG){S.ui=UILANG;S.lang=TR('both','ms','en')} // 换了网页语言，词的语言也跟着换；下面还是可以自己选
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TEAM=['红队','蓝队'];
+const TEAM=TR(['红队','蓝队'],['Pasukan Merah','Pasukan Biru'],['Red Team','Blue Team']);
 
 function chips(id,opts,on,pick){
   $(id).innerHTML=opts.map(([v,l])=>`<button aria-pressed="${on(v)}">${l}</button>`).join('');
   [...$(id).children].forEach((b,i)=>b.onclick=()=>{pick(opts[i][0]);save();home();$(id).children[i].focus()});
 }
 function home(){
-  chips('cats',[...Object.keys(BANK),OWN].map(c=>[c,c]),c=>S.cats.includes(c),c=>S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c]);
-  chips('langs',[['both','华语 + 马来语'],['zh','华语'],['ms','Bahasa Melayu']],v=>S.lang===v,v=>S.lang=v);
-  chips('times',[[60,'60 秒'],[90,'90 秒'],[120,'120 秒']],v=>S.time===v,v=>S.time=v);
+  chips('cats',[...Object.keys(BANK),OWN].map(c=>[c,TR(c,...CAT[c])]),c=>S.cats.includes(c),c=>S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):[...S.cats,c]);
+  chips('langs',[['both',TR('华语 + 马来语','Cina + Melayu','Chinese + Malay')],['zh',TR('华语','Bahasa Cina','Chinese')],['ms','Bahasa Melayu'],['en','English'],['all',TR('三语','Tiga bahasa','All three')]],v=>S.lang===v,v=>S.lang=v);
+  chips('times',[60,90,120].map(n=>[n,n+TR(' 秒',' saat',' s')]),v=>S.time===v,v=>S.time=v);
   $('ownBox').hidden=!S.cats.includes(OWN);
   [0,1].forEach(i=>{$('t'+i).setAttribute('aria-pressed',S.team===i);$('t'+i).lastElementChild.textContent=S.score[i]});
 }
-$('own').value=S.own;$('own').oninput=e=>{S.own=e.target.value;save()};
+$('own').placeholder=TR('例如：阿嬷煮饭','Contoh: Nenek memasak','e.g. Grandma cooking');$('own').value=S.own;$('own').oninput=e=>{S.own=e.target.value;save()};
 [0,1].forEach(i=>$('t'+i).onclick=()=>{S.team=i;save();home()});
 $('reset').onclick=()=>{S.score=[0,0];save();home()};
 const show=id=>{for(const x of['home','play','end'])$(x).hidden=x!==id;scrollTo(0,0)};
@@ -191,12 +195,12 @@ addEventListener('resize',()=>{turn();fit()});
 let phase='idle',deck=[],cur,log=[],endAt=0,timer=0,armed=true,busy=false,steady=0,lock=null,run=0;
 function pool(){
   const w=[];
-  for(const c of S.cats)if(BANK[c])for(const p of BANK[c].split(',')){const[z,m]=p.split('|');w.push({z,m})}
+  for(const c of S.cats)if(BANK[c])for(const p of BANK[c].split(',')){const[z,m,e]=p.split('|');w.push({z,m,e})}
   if(S.cats.includes(OWN))for(const l of S.own.split('\n'))if(l.trim())w.push({z:l.trim(),m:''});
   for(let i=w.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[w[i],w[j]]=[w[j],w[i]]}
   return w;
 }
-const label=w=>S.lang==='ms'?[w.m||w.z,'']:S.lang==='zh'?[w.z,'']:[w.z,w.m];
+const label=w=>S.lang==='ms'?[w.m||w.z,'']:S.lang==='en'?[w.e||w.z,'']:S.lang==='zh'?[w.z,'']:S.lang==='all'?[w.z,[w.m,w.e].filter(Boolean).join(' · ')]:[w.z,w.m];
 let shown=['',''];
 function put(a,b=''){shown=[a,b];$('word').innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');fit()}
 function fit(){
@@ -205,7 +209,7 @@ function fit(){
   while(s>22&&(w.scrollWidth>w.clientWidth+1||w.scrollHeight>w.clientHeight+1)){s*=.93;w.style.fontSize=s+'px'}
 }
 async function start(){
-  if(!pool().length){$('msg').textContent=S.cats.includes(OWN)?'先写几个自己的词，或者多选一个题目。':'先选一个题目。';return}
+  if(!pool().length){$('msg').textContent=S.cats.includes(OWN)?TR('先写几个自己的词，或者多选一个题目。','Tulis beberapa perkataan sendiri, atau pilih satu topik lagi.','Write a few of your own words, or pick another topic.'):TR('先选一个题目。','Pilih satu topik dahulu.','Pick a topic first.');return}
   $('msg').textContent='';
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   $('start').disabled=$('again').disabled=true;
@@ -216,7 +220,7 @@ async function start(){
   log=[];run++;show('play');$('play').className=up?'':'taps';$('clock').textContent='';$('clock').className='';
   $('tapNo').hidden=$('tapOk').hidden=true;
   steady=0;turn();
-  if(up){phase='wait';put('贴上额头','屏幕朝外，头摆正就开始')}else count();
+  if(up){phase='wait';put(TR('贴上额头','Letak di dahi','Put it on your forehead'),TR('屏幕朝外，头摆正就开始','Skrin menghala keluar, tegakkan kepala untuk mula','Screen facing out, head straight to start'))}else count();
 }
 function count(){
   phase='count';const me=run;let n=3;
@@ -242,7 +246,7 @@ function next(){
 function mark(ok){
   if(phase!=='go'||busy)return;
   busy=true;armed=false;log.push({t:label(cur).filter(Boolean).join(' · '),ok});cur=null;
-  $('play').className=(ok?'ok':'no')+(up?'':' taps');put(ok?'猜对！':'跳过');
+  $('play').className=(ok?'ok':'no')+(up?'':' taps');put(ok?TR('猜对！','Betul!','Correct!'):TR('跳过','Langkau','Skip'));
   if(ok){beep(660,.1);beep(990,.2,'square',.1)}else beep(220,.2,'sawtooth');
   try{navigator.vibrate?.(ok?80:[40,40,40])}catch(e){}
   const me=run;
@@ -268,11 +272,11 @@ function finish(){
 }
 function result(){
   const n=log.filter(x=>x.ok).length;
-  $('sum').textContent=`${TEAM[S.team]}猜对 ${n} 个`;
-  $('sub').textContent=log.length?`总分：红队 ${S.score[0]}，蓝队 ${S.score[1]}。记错了？点那一行就能改。`:`总分：红队 ${S.score[0]}，蓝队 ${S.score[1]}。`;
-  $('list').innerHTML=log.map(x=>`<li><button class="${x.ok?'y':''}">${esc(x.t)}<span>${x.ok?'猜对':'没猜到'}</span></button></li>`).join('');
+  $('sum').textContent=TR(`${TEAM[S.team]}猜对 ${n} 个`,`${TEAM[S.team]}: ${n} betul`,`${TEAM[S.team]}: ${n} correct`);
+  $('sub').textContent=TR(`总分：红队 ${S.score[0]}，蓝队 ${S.score[1]}。`,`Jumlah: Merah ${S.score[0]}, Biru ${S.score[1]}. `,`Total: Red ${S.score[0]}, Blue ${S.score[1]}. `)+(log.length?TR('记错了？点那一行就能改。','Tersilap? Tekan baris itu untuk tukar.','Got one wrong? Tap that line to change it.'):'');
+  $('list').innerHTML=log.map(x=>`<li><button class="${x.ok?'y':''}">${esc(x.t)}<span>${x.ok?TR('猜对','Betul','Got it'):TR('没猜到','Tak dapat','Missed')}</span></button></li>`).join('');
   [...$('list').children].forEach((li,i)=>li.firstChild.onclick=()=>{log[i].ok=!log[i].ok;S.score[S.team]+=log[i].ok?1:-1;save();result()});
-  $('again').textContent=`换${TEAM[1-S.team]}玩`;
+  $('again').textContent=TR(`换${TEAM[1-S.team]}玩`,`Giliran ${TEAM[1-S.team]}`,`${TEAM[1-S.team]}’s turn`);
 }
 $('start').onclick=start;
 $('again').onclick=()=>{S.team=1-S.team;save();start()};

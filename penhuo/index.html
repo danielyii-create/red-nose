@@ -2,9 +2,9 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<title>喷火小丑 Jubi</title>
+<title data-ms="Jubi Hembus Api" data-en="Fire-Breathing Jubi">喷火小丑 Jubi</title>
 <meta name="claude:search" content="喷火小丑 Jubi：用镜头和麦克风玩的 60 秒小游戏。张大嘴加大喊就会喷火，把飞过来的棉花糖、玉米和沙爹烤熟，看到冰淇淋要忍住。小丑 Jubi 在旁边一起喷火，最后送你搞笑照片。Fire breathing face camera and voice party game.">
-<meta name="description" content="张大嘴加大喊就会喷火！跟小丑 Jubi 一起烤棉花糖。">
+<meta name="description" content="张大嘴加大喊就会喷火！跟小丑 Jubi 一起烤棉花糖。" data-ms="Buka mulut besar dan jerit untuk hembus api! Bakar marshmallow dengan badut Jubi." data-en="Open wide and shout to breathe fire! Roast marshmallows with Jubi the clown.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
 <link rel="stylesheet" href="../kit/kit.css">
@@ -12,18 +12,19 @@
 </head>
 <body>
 <main id="home">
-  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 对着棉花糖、玉米和沙爹喷火"></canvas></div>
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 对着棉花糖、玉米和沙爹喷火" data-ms-label="Badut Jubi menghembus api ke arah marshmallow, jagung dan sate" data-en-label="Jubi the clown breathing fire at marshmallows, corn and satay"></canvas></div>
   <section>
-    <h1>喷火小丑 Jubi</h1>
-    <p><b>张大嘴，再大喊</b>，火就喷出来！越大声，火喷得越远。只张嘴或只出声都没有火。</p>
-    <p>把棉花糖、玉米和沙爹烤熟。看到<b>冰淇淋要忍住</b>，烧到就扣 2 分！</p>
+    <h1 data-ms="Jubi Hembus Api" data-en="Fire-Breathing Jubi">喷火小丑 Jubi</h1>
+    <p data-ms="<b>Buka mulut besar dan jerit</b>, api pun keluar! Lagi kuat, lagi jauh. Buka mulut sahaja atau jerit sahaja, tiada api." data-en="<b>Open your mouth wide and shout</b> to breathe fire! The louder you are, the further it goes. You need both the open mouth and the shout."><b>张大嘴，再大喊</b>，火就喷出来！越大声，火喷得越远。只张嘴或只出声都没有火。</p>
+    <p data-ms="Bakar marshmallow, jagung dan sate. Nampak <b>aiskrim, tahan dulu</b>. Terbakar, tolak 2 mata!" data-en="Roast the marshmallows, corn and satay. When you see <b>ice cream, hold it in</b>. Burning it costs 2 points!">把棉花糖、玉米和沙爹烤熟。看到<b>冰淇淋要忍住</b>，烧到就扣 2 分！</p>
     <div id="opts"></div>
     <p id="err" role="alert" hidden></p>
-    <small>要用镜头和麦克风，两个都按「允许」。画面和声音只留在你的机器里，不会上传。第一次要下载约 10 MB。</small>
+    <small data-ms="Perlu kamera dan mikrofon, tekan “Allow” untuk kedua-duanya. Video dan suara kekal dalam peranti anda. Kali pertama perlu muat turun kira-kira 10 MB." data-en="Needs the camera and microphone, so press “Allow” for both. Video and sound stay on your device. The first time downloads about 10 MB.">要用镜头和麦克风，两个都按「允许」。画面和声音只留在你的机器里，不会上传。第一次要下载约 10 MB。</small>
   </section>
 </main>
+<script src="../kit/lang.js"></script>
 <script src="../kit/zone.js"></script>
-<script src="../kit/kit.js"></script>
+<script src="../kit/kit.js?v=2"></script>
 <script>
 {
 // ================= 想改，就改这里 =================
@@ -32,14 +33,14 @@ const SLOW=3.6,FAST=2;       // 东西飞到嘴边要几秒：开始时、结束
 const ICE=.3;                // 冰淇淋出现的机会
 const OPEN=.22;              // 嘴巴张多大才算开，越小越容易
 const LOUD=12;               // 要比现场吵闹声大多少分贝，越小越容易
-const KIND={marsh:['烤好了！',1,.45],satay:['好香！',1,.55],corn:['变爆米花！',2,.8]}; // 说的话、分数、要烤几秒
+const KIND={marsh:[TR('烤好了！','Dah masak!','Roasted!'),1,.45],satay:[TR('好香！','Wanginya!','Smells good!'),1,.55],corn:[TR('变爆米花！','Jadi popcorn!','Popcorn!'),2,.8]}; // 说的话、分数、要烤几秒
 // ==================================================
 const jubi=K.img('../jubi.png'),PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let mode='',t=0,left=0,score=0,combo=0,best=0,items=[],bits=[],fx=[],F=null,at=0,mouth=[0,0],an=null,buf=null,src=null;
 let base=-55,sum=0,cnt=0,db=-90,v=0,ease=0,fire=0,hold=0,ang=-.6,next=0,lastIce=0,hint='',hintT=0,snapT=0,iced=0,emit=0;
 try{best=+localStorage.getItem('penhuo-best')||0}catch(e){}
 
-K.run({name:'喷火小丑 Jubi',file:'penhuo',track:'face',mic:true,opts:[[1,'开始喷火！']],
+K.run({name:TR('喷火小丑 Jubi','Jubi Hembus Api','Fire-Breathing Jubi'),file:'penhuo',track:'face',mic:true,opts:[[1,TR('开始喷火！','Mula hembus api!','Breathe fire!')]],
   listen(s,ac){src?.disconnect();an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);src=ac.createMediaStreamSource(s);src.connect(an)},
   start(){K.limit(1);mode='seek';t=sum=cnt=score=combo=ease=fire=hold=iced=0;items=[];bits=[];fx=[];F=null},
   off(){mode='';src?.disconnect();src=an=null},
@@ -53,21 +54,21 @@ K.run({name:'喷火小丑 Jubi',file:'penhuo',track:'face',mic:true,opts:[[1,'�
     if(mode!=='seek'&&open&&loud)hold=.16;else hold-=dt;
     const on=here&&hold>0&&mode!=='over';fire=on?Math.max(.3,v):0;
     if(mode==='seek'){
-      if(!here){K.say('把脸对着镜头');t=sum=cnt=0}
-      else{K.say('先安静一下……');if(t>.4){sum+=db*dt;cnt+=dt}if(t>2){base=Math.max(-75,Math.min(-24,sum/cnt));mode='try';t=ease=0;K.speak('张大嘴，大声喊！')}}
+      if(!here){K.say(TR('把脸对着镜头','Halakan muka ke kamera','Face the camera'));t=sum=cnt=0}
+      else{K.say(TR('先安静一下……','Senyap sekejap…','Quiet for a moment…'));if(t>.4){sum+=db*dt;cnt+=dt}if(t>2){base=Math.max(-75,Math.min(-24,sum/cnt));mode='try';t=ease=0;K.speak(TR('张大嘴，大声喊！','Buka mulut dan jerit!','Open wide and shout!'))}}
     }else if(mode==='try'){
       ease=K.cl(t-6,0,7);   // 喊不出火的人，慢慢变容易
-      K.say(!here?'把脸对着镜头':fire?'就是这样！':open?'再大声一点！':loud?'嘴巴张大一点！':'张大嘴，大声喊「啊——」');
-      if(mode==='try'&&fire&&(iced+=dt)>.6){mode='play';left=SECONDS;next=.9;iced=0;K.say('');fx.push({s:'开始烤！',x:W/2,y:H*.3,a:1.4,c:'#ffd23f'});K.tone(523,1047,300)}
+      K.say(!here?TR('把脸对着镜头','Halakan muka ke kamera','Face the camera'):fire?TR('就是这样！','Macam itulah!','That’s it!'):open?TR('再大声一点！','Kuat lagi!','Louder!'):loud?TR('嘴巴张大一点！','Buka mulut besar lagi!','Open wider!'):TR('张大嘴，大声喊「啊——」','Buka mulut dan jerit “Aaaa”','Open wide and shout “Aaah”'));
+      if(mode==='try'&&fire&&(iced+=dt)>.6){mode='play';left=SECONDS;next=.9;iced=0;K.say('');fx.push({s:TR('开始烤！','Mula bakar!','Start roasting!'),x:W/2,y:H*.3,a:1.4,c:'#ffd23f'});K.tone(523,1047,300)}
     }else if(mode==='play'){
       if(here){left-=dt;next-=dt}
       const p=1-left/SECONDS;
       if(next<0&&left>1.5){next=(SLOW+(FAST-SLOW)*p)*.5;spawn(p,W,H,S)}
-      let tip=!here?'脸跑掉了，回到镜头前面':'';
-      if(here&&!fire){if(open&&items.some(o=>!o.ice)){hint='再大声一点！';hintT+=dt}else if(loud&&!open){hint='嘴巴张大一点！';hintT+=dt}else hintT=0;if(hintT>.9)tip=hint}else hintT=0;
+      let tip=!here?TR('脸跑掉了，回到镜头前面','Muka hilang, kembali ke depan kamera','Face lost, come back to the camera'):'';
+      if(here&&!fire){if(open&&items.some(o=>!o.ice)){hint=TR('再大声一点！','Kuat lagi!','Louder!');hintT+=dt}else if(loud&&!open){hint=TR('嘴巴张大一点！','Buka mulut besar lagi!','Open wider!');hintT+=dt}else hintT=0;if(hintT>.9)tip=hint}else hintT=0;
       K.say(tip);
-      if(left<=0){mode='over';t=0;K.say('时间到！');K.tone(880,440,500)}
-    }else if(mode==='over'&&t>1.3){const top=score>best;if(top){best=score;try{localStorage.setItem('penhuo-best',score)}catch(e){}}K.finish(`${score} 分！${top&&score?'新纪录！':score<5?'火太小啦！':'喷火高手！'}`,score>4);return}
+      if(left<=0){mode='over';t=0;K.say(TR('时间到！','Masa tamat!','Time’s up!'));K.tone(880,440,500)}
+    }else if(mode==='over'&&t>1.3){const top=score>best;if(top){best=score;try{localStorage.setItem('penhuo-best',score)}catch(e){}}K.finish(TR(`${score} 分！`,`${score} mata! `,`Score ${score}! `)+(top&&score?TR('新纪录！','Rekod baharu!','New record!'):score<5?TR('火太小啦！','Api kecil sangat!','Tiny flames!'):TR('喷火高手！','Raja api!','Fire master!')),score>4);return}
 
     const reach=S*(.42+.55*fire),R=S*.085;let aim=null,near=1e9;
     for(const o of items){if(here||o.done)o.p+=dt/o.T;const q=Math.min(1,o.p);o.x=o.sx+(mouth[0]-o.sx)*q;o.y=o.sy+(mouth[1]-o.sy)*q;const d=Math.hypot(o.x-mouth[0],o.y-mouth[1]);if(!o.done&&d<near&&d<reach+R){near=d;aim=o}}
@@ -76,10 +77,10 @@ K.run({name:'喷火小丑 Jubi',file:'penhuo',track:'face',mic:true,opts:[[1,'�
       if(aim&&mode==='play'){aim.heat+=dt*(.6+.7*fire)/aim.need;aim.hot=.12;if(aim.heat>=1)done(aim,S)}
       emit+=dt*(calm?90:210);const m=emit|0;emit-=m;for(let i=0;i<m;i++)puff(mouth[0],mouth[1],ang,reach,S,here?F.h*.07:9,dt);
       const J=spot(W,H);for(let i=0;i<m;i+=2)puff(J.mx,J.my,ang,reach*.42,S*.5,5,dt);
-      if((snapT-=dt)<0&&t>1&&fire>.55&&bits.length>30){snapT=9;K.snap(mouth[0],mouth[1],F.h*2.6,['火力全开！','小心我的火！','喷火龙来了！'][Math.random()*3|0],'#e0450c')}
+      if((snapT-=dt)<0&&t>1&&fire>.55&&bits.length>30){snapT=9;K.snap(mouth[0],mouth[1],F.h*2.6,TR(['火力全开！','小心我的火！','喷火龙来了！'],['Api penuh kuasa!','Awas api saya!','Naga api datang!'],['Full power!','Mind my fire!','Here comes the dragon!'])[Math.random()*3|0],'#e0450c')}
     }
     // 没被烤到，飞到嘴边：冰淇淋吃掉加分，其他的就错过
-    for(const o of items)if(!o.done&&o.p>=1){o.done=true;if(o.ice){score++;K.tone(700,1100,140,'sine',.2);fx.push({s:'冰淇淋好吃！+1',x:o.x,y:o.y-S*.1,a:1,c:'#7fd8ff'})}else{combo=0;fx.push({s:'没烤到！',x:o.x,y:o.y-S*.1,a:.8,c:'#fff'})}}
+    for(const o of items)if(!o.done&&o.p>=1){o.done=true;if(o.ice){score++;K.tone(700,1100,140,'sine',.2);fx.push({s:TR('冰淇淋好吃！+1','Sedapnya aiskrim! +1','Yummy ice cream! +1'),x:o.x,y:o.y-S*.1,a:1,c:'#7fd8ff'})}else{combo=0;fx.push({s:TR('没烤到！','Tak sempat bakar!','Missed!'),x:o.x,y:o.y-S*.1,a:.8,c:'#fff'})}}
     items=items.filter(o=>!o.done);
     for(const o of items){o.hot-=dt;const j=o.hot>0&&!calm?Math.sin(now/18)*R*.06:0;draw(K.g,o.k,o.x+j,o.y,R*(o.hot>0?1.12:1),Math.sin(now/420+o.sx)*.18,Math.min(1,o.heat))}
     friend(W,H,now);flames(dt);
@@ -97,10 +98,10 @@ function spawn(p,W,H,S){
 }
 function done(o,S){
   o.done=true;
-  if(o.ice){score=Math.max(0,score-2);combo=0;K.tone(420,120,450,'square',.12);fx.push({s:'冰淇淋融化了！-2',x:o.x,y:o.y,a:1.3,c:'#7fd8ff'});K.snap(mouth[0],mouth[1],F.h*2.8,'我的冰淇淋！','#1552b5');return}
-  const[s,n]=KIND[o.k];score+=n;combo++;K.tone(500+combo*40,1000+combo*40,150,'triangle',.25);fx.push({s:`${s}+${n}`,x:o.x,y:o.y,a:1,c:'#ffd23f'});
+  if(o.ice){score=Math.max(0,score-2);combo=0;K.tone(420,120,450,'square',.12);fx.push({s:TR('冰淇淋融化了！-2','Aiskrim cair! -2','Ice cream melted! -2'),x:o.x,y:o.y,a:1.3,c:'#7fd8ff'});K.snap(mouth[0],mouth[1],F.h*2.8,TR('我的冰淇淋！','Aiskrim saya!','My ice cream!'),'#1552b5');return}
+  const[s,n]=KIND[o.k];score+=n;combo++;K.tone(500+combo*40,1000+combo*40,150,'triangle',.25);fx.push({s:`${s}${TR('',' ',' ')}+${n}`,x:o.x,y:o.y,a:1,c:'#ffd23f'});
   if(o.k==='corn')for(let i=0;i<16;i++){const a=Math.random()*PI*2,z=S*(.25+Math.random()*.5);bits.push({pop:1,x:o.x,y:o.y,vx:Math.cos(a)*z,vy:Math.sin(a)*z-S*.3,a:1,L:.9,r:S*(.014+Math.random()*.012)})}
-  if(combo%5===0){fx.push({s:`连烤 ${combo} 个！`,x:K.W/2,y:K.H*.32,a:1.5,c:'#fff'});K.snap(mouth[0],mouth[1],F.h*2.8,`连烤 ${combo} 个！`,'#e0450c')}
+  if(combo%5===0){fx.push({s:TR(`连烤 ${combo} 个！`,`${combo} berturut!`,`${combo} in a row!`),x:K.W/2,y:K.H*.32,a:1.5,c:'#fff'});K.snap(mouth[0],mouth[1],F.h*2.8,TR(`连烤 ${combo} 个！`,`${combo} berturut!`,`${combo} in a row!`),'#e0450c')}
 }
 
 // ---------- 火 ----------
@@ -119,10 +120,10 @@ function spot(W,H){const h=Math.min(H*.36,W*.42,340),x=8,y=H-h-64,k=h/800;return
 function friend(W,H,now){if(!jubi.complete)return;const J=spot(W,H),z=calm?0:fire;g.save();g.translate(J.x+J.w*.4,J.y+J.h);g.rotate(z*Math.sin(now/40)*.035);g.scale(1,1+z*.03);g.drawImage(jubi,-J.w*.4,-J.h,J.w,J.h);g.restore()}
 
 function hud(W,S){
-  const z=Math.min(54,W*.11);K.text(`${score} 分`,14,z*.8,z,'#ffd23f','#2b1238','left');
+  const z=Math.min(54,W*.11);K.text(score+TR(' 分','',''),14,z*.8,z,'#ffd23f','#2b1238','left');
   if(mode==='play')K.text(Math.ceil(left),W/2,z*.8,z*1.15,left<10?'#ff7a3a':'#fff','#2b1238');
-  if(best)K.text('最好 '+best,W-14,z*.7,z*.46,'#fff','#2b1238','right');
-  if(mode==='play'||mode==='try'){const w=Math.min(220,W*.4),x=W/2-w/2,y=mode==='play'?z*1.62:z*.7;g.fillStyle='#2b1238';g.beginPath();g.roundRect(x-4,y-4,w+8,20,10);g.fill();g.fillStyle='#ff5a1f';if(v>.03){g.beginPath();g.roundRect(x,y,Math.max(12,w*v),12,6);g.fill()}K.text('大声',x-12,y+7,18,'#fff','#2b1238','right')}
+  if(best)K.text(TR('最好 ','Terbaik ','Best ')+best,W-14,z*.7,z*.46,'#fff','#2b1238','right');
+  if(mode==='play'||mode==='try'){const w=Math.min(220,W*.4),x=W/2-w/2,y=mode==='play'?z*1.62:z*.7;g.fillStyle='#2b1238';g.beginPath();g.roundRect(x-4,y-4,w+8,20,10);g.fill();g.fillStyle='#ff5a1f';if(v>.03){g.beginPath();g.roundRect(x,y,Math.max(12,w*v),12,6);g.fill()}K.text(TR('大声','Kuat','Loud'),x-12,y+7,18,'#fff','#2b1238','right')}
 }
 
 // ---------- 画食物。h 是烤了多少，0 到 1 ----------
