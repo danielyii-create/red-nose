@@ -77,7 +77,7 @@ function pop(p){const r=size(p,p.bub.s),[x,y]=spot(p,r);p.bub=null;p.rest=.9;p.f
   fx.push({s:'啪！爆了',x:p.f.x,y:p.f.y-p.f.h*.62,a:1.2,z:Math.min(K.W,K.H)*.13,c:'#d81f33'});p.shoot=++p.pops<3}
 // 飞走的泡泡里，装着你的脸
 function face(p){const c=document.createElement('canvas'),D=cv.width/K.W,s=p.f.h*1.35;c.width=c.height=220;c.getContext('2d').drawImage(cv,(p.f.x-s/2)*D,(p.f.y-s/2)*D,s*D,s*D,0,0,220,220);return c}
-function held(p,now){const b=p.bub,r=size(p,b.s),[x,y]=spot(p,r),hot=K.cl((b.s-b.lim+.2)/.2,0),j=hot*r*.05,X=x+Math.sin(now/22)*j,Y=y+Math.cos(now/19)*j;
+function held(p,now){const b=p.bub,r=size(p,b.s),[x,y]=spot(p,r),hot=K.cl((b.s-b.lim+.34)/.34,0),j=hot*r*.05,X=x+Math.sin(now/22)*j,Y=y+Math.cos(now/19)*j;
   if(b.s>.12)K.zoom(()=>g.arc(X,Y,r,0,7),...p.f.mouth,X,Y,1.15+b.s*.9);bubble(X,Y,r,hot,null,1+Math.sin(now/90)*.03)}
 function bubble(x,y,r,hot,c,w=1){g.save();g.translate(x,y);g.scale(w,2-w);
   if(c){g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();g.globalAlpha=.78;g.drawImage(c,-r,-r,r*2,r*2);g.restore()}
