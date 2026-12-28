@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>吹泡泡</title>
+<meta name="description" content="对着手机镜头嘟嘴吹泡泡，越大越多分，太大会爆。1 到 2 个人玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#b7a0f0;--go:#c2185b;--go2:#7a0d38}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><svg viewBox="0 0 400 330" role="img" aria-label="小丑嘟着嘴，吹出一个大泡泡"><defs><radialGradient id="b"><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset=".85" stop-color="#8fe9ff" stop-opacity=".5"/><stop offset="1" stop-color="#ff8fd0" stop-opacity=".9"/></radialGradient></defs><g fill="#ffd23f"><circle cx="46" cy="130" r="36"/><circle cx="38" cy="180" r="38"/><circle cx="214" cy="118" r="30"/></g><path d="M52 176C44 82 92 58 132 58s88 26 84 104c-2 66-34 104-84 104s-74-34-80-90z" fill="#ffe2b8"/><path d="M92 62l44-54 34 58q-40-16-78-4z" fill="#d81f33"/><circle cx="136" cy="10" r="12" fill="#fff"/><path d="M92 136q14-18 30 0M156 134q14-18 30 0" fill="none" stroke="#2b1238" stroke-width="8" stroke-linecap="round"/><circle cx="84" cy="184" r="24" fill="#ff9a8a"/><circle cx="184" cy="180" r="20" fill="#ff9a8a"/><circle cx="146" cy="166" r="22" fill="#e3242b"/><circle cx="139" cy="158" r="7" fill="#ff9a9a"/><ellipse cx="152" cy="214" rx="17" ry="20" fill="#d81f33"/><ellipse cx="154" cy="214" rx="7" ry="9" fill="#7d1220"/><circle cx="270" cy="206" r="98" fill="url(#b)" stroke="#fff" stroke-width="4"/><path d="M204 176q14-44 56-52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="318" cy="258" r="9" fill="#fff"/><g fill="url(#b)" stroke="#fff" stroke-width="3"><circle cx="352" cy="62" r="28"/><circle cx="284" cy="42" r="16"/><circle cx="380" cy="112" r="12"/></g></svg></div>
+  <section>
+    <h1>吹泡泡</h1>
+    <p>嘟起嘴巴吹，泡泡就变大。嘴巴放松，泡泡就飞走！</p>
+    <p>越大越多分。泡泡变红、开始发抖，就要快快放，不然会爆，喷你一脸泡沫。不用真的出力吹，嘟嘴就可以。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的手机里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/zone.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const SECONDS=60;      // 一局几秒
+const GROW=.42;        // 泡泡变大多快
+const POUT=.86;        // 嘴巴缩到平常的多少算嘟嘴，越大越容易
+const SAFE=.6;         // 泡泡至少多大才可能爆（1 是最大）
+// ==================================================
+let n=1,P=[],fly=[],fx=[],drops=[],mode='',t=0,left=0,wait=0,best=0;try{best=+localStorage.getItem('paopao-best')||0}catch(e){}
+K.run({name:'吹泡泡',file:'paopao',track:'face',opts:[[1,'一个人吹'],[2,'两个人比赛']],
+  start(k){n=k;K.limit(k);P=Array.from({length:n},(_,i)=>({i,f:null,at:0,s:0,b:0,m:1,sum:[],on:false,off:0,bub:null,rest:0,foam:0,top:0,pops:0}));fly=[];fx=[];drops=[];mode='seek';t=wait=0;left=SECONDS},
+  off(){mode=''},
+  found(L,now){
+    if(mode==='seek'&&L.length>=n)P.forEach((p,i)=>{p.f=L[i];p.at=now});else K.match(P,L,now);
+    for(const p of P)if(p.at===now){if(mode==='calm')p.sum.push(p.f.f.mw);if(p.b){p.m=p.f.f.mw/p.b;p.on=p.m<(p.on?POUT+.05:POUT)}}
+  },
+  tick(dt,now){
+    t+=dt;const W=K.W,H=K.H,here=p=>p.f&&now-p.at<600,all=P.every(here);
+    for(const p of P)if(here(p))K.nose(...p.f.n,p.f.h*.08);
+    if(mode==='seek'){K.say(all?'准备……':n>1?'两张脸都要入镜，左右各一个':'把脸对着镜头');wait=all?wait+dt:0;if(wait>1){mode='calm';t=0;for(const p of P){p.sum=[];p.b=0}K.speak('嘴巴先放松')}}
+    else if(mode==='calm'){K.say('嘴巴放松，不要笑');if(t>1.8){if(P.some(p=>p.sum.length<3)){mode='seek';wait=0;return}
+      for(const p of P){const a=p.sum.sort((x,y)=>x-y);p.b=a[a.length>>1]}mode='play';t=0;K.say('');K.speak('嘟起嘴巴，吹！')}}
+    else if(mode==='play'){const w=Math.ceil(left);left-=dt;if(Math.ceil(left)<w&&left>0&&left<5)K.tone(880,880,90,'square',.1);
+      for(const p of P)blow(p,here(p),dt,now);
+      if(left<=0){for(const p of P)if(p.bub&&p.f)release(p);mode='over';t=0;K.say('时间到！');for(const p of P)if(p.f&&!K.shots.length)K.snap(p.f.x,p.f.y,p.f.h*2,'泡泡高手！',K.COL[p.i])}}
+    for(const p of P)if(p.foam>0&&here(p)){p.foam-=dt;foam(p)}
+    for(const p of P)if(p.bub&&here(p))held(p,now);
+    for(const b of fly){b.t+=dt;b.y-=H*(.1+b.t*.05)*dt;b.x+=Math.sin(b.t*2+b.q)*W*.05*dt;b.r+=(b.to-b.r)*2*dt;const w=1+Math.sin(b.t*6)*.05*Math.exp(-b.t);bubble(b.x,b.y,b.r,0,b.c,w)}
+    fly=fly.filter(b=>b.y>-b.r*1.2);
+    g.fillStyle='#fff';for(const d of drops){d.t-=dt;d.vy+=H*1.2*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;g.globalAlpha=K.cl(d.t*2,0);g.beginPath();g.arc(d.x,d.y,d.r,0,7);g.fill()}g.globalAlpha=1;drops=drops.filter(d=>d.t>0);
+    for(const q of fx){q.a-=dt;q.y-=50*dt;g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,K.cl(q.x,W*.2,W*.8),q.y,q.z,W*.7,q.c);g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
+    if(mode==='play'||mode==='over'){K.text(Math.max(0,Math.ceil(left)),W/2,40,46,'#2b1238');if(n>1){K.text(P[0].s,18,44,52,K.COL[0],'#fff','left');K.text(P[1].s,W-18,44,52,K.COL[1],'#fff','right')}else{K.text(P[0].s,18,44,56,'#c2185b','#fff','left');if(best)K.text('最好 '+best,W-14,34,22,'#fff','#2b1238','right')}}
+    if(mode==='play'&&t<3)K.fit('嘟起嘴巴，吹！',W/2,H*.84,Math.min(W,H)*.12,W*.9,'#c2185b');
+    if(mode==='over'&&t>1.8){const[a,b]=P;if(n>1)K.finish(a.s===b.s?`平手！都是 ${a.s} 分`:`${K.CN[a.s>b.s?0:1]}赢了！${Math.max(a.s,b.s)} 比 ${Math.min(a.s,b.s)}`);
+      else{const top=a.s>best;if(top){best=a.s;try{localStorage.setItem('paopao-best',best)}catch(e){}}K.finish(`吹了 ${a.s} 分！${top?'新纪录！':''}`,a.s>9)}}
+  }});
+const g=K.g,cv=document.getElementById('cv');
+const size=(p,s)=>Math.min(p.f.h*(.1+.62*s),K.W*(n>1?.24:.44)*(.16+.84*s)),spot=(p,r)=>[p.f.mouth[0],p.f.mouth[1]+r*.62];
+function blow(p,ok,dt,now){
+  p.rest-=dt;p.off=ok&&p.on?0:p.off+dt;let b=p.bub;
+  if(ok&&p.on&&p.rest<=0){if(!b)b=p.bub={s:0,lim:SAFE+.12+Math.random()*(.88-SAFE),n:0};
+    b.s+=GROW*dt*(1-.35*b.s);if(b.s*12>b.n){b.n++;K.tone(260+b.s*620,320+b.s*680,110,'sine',.16)}
+    if(b.s>=b.lim)pop(p)}
+  else if(b&&p.off>.16){if(!p.f||now-p.at>1500){p.bub=null;return}if(b.s>.15)release(p);else p.bub=null;p.rest=.2}
+}
+function release(p){const s=p.bub.s,r=size(p,s),[x,y]=spot(p,r),pt=Math.max(1,Math.round(s*10)),big=s>.72;
+  p.s+=pt;K.tone(500,1400,220,'sine',.25);if(big){K.speak('哇，好大！');K.tone(1000,1600,200,'triangle',.18,.12)}
+  if(s>p.top&&s>.4){p.top=s;K.snap(p.f.x,p.f.y+p.f.h*.2,p.f.h*2.3,`${big?'超级大泡泡':'泡泡'} +${pt}`,K.COL[p.i])}
+  fly.push({x,y,r,to:r*.72,t:0,q:Math.random()*6,c:face(p)});fx.push({s:(big?'超级大！+':'+')+pt,x:p.f.x,y:p.f.y-p.f.h*.62,a:1.1,z:Math.min(K.W,K.H)*(.09+s*.05),c:'#c2185b'});p.bub=null}
+function pop(p){const r=size(p,p.bub.s),[x,y]=spot(p,r);p.bub=null;p.rest=.9;p.foam=1.8;p.on=false;K.noise(160,.7,0,5000);K.tone(900,90,220,'square',.2);K.speak('爆了！');
+  for(let i=0;i<26;i++){const a=i*.2417;drops.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*r*3,vy:Math.sin(a)*r*3-60,r:3+Math.random()*7,t:.9})}
+  fx.push({s:'啪！爆了',x:p.f.x,y:p.f.y-p.f.h*.62,a:1.2,z:Math.min(K.W,K.H)*.13,c:'#d81f33'});p.shoot=++p.pops<3}
+// 飞走的泡泡里，装着你的脸
+function face(p){const c=document.createElement('canvas'),D=cv.width/K.W,s=p.f.h*1.35;c.width=c.height=220;c.getContext('2d').drawImage(cv,(p.f.x-s/2)*D,(p.f.y-s/2)*D,s*D,s*D,0,0,220,220);return c}
+function held(p,now){const b=p.bub,r=size(p,b.s),[x,y]=spot(p,r),hot=K.cl((b.s-b.lim+.2)/.2,0),j=hot*r*.05,X=x+Math.sin(now/22)*j,Y=y+Math.cos(now/19)*j;
+  if(b.s>.12)K.zoom(()=>g.arc(X,Y,r,0,7),...p.f.mouth,X,Y,1.15+b.s*.9);bubble(X,Y,r,hot,null,1+Math.sin(now/90)*.03)}
+function bubble(x,y,r,hot,c,w=1){g.save();g.translate(x,y);g.scale(w,2-w);
+  if(c){g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();g.globalAlpha=.78;g.drawImage(c,-r,-r,r*2,r*2);g.restore()}
+  const q=g.createRadialGradient(0,0,r*.5,0,0,r);q.addColorStop(0,'#ffffff00');q.addColorStop(.72,hot?`rgba(255,70,70,${.15+hot*.3})`:'#8fe9ff44');q.addColorStop(.9,hot>.3?'#ff5a5acc':'#b9a0ff99');q.addColorStop(1,hot>.3?'#ff2d2d':'#ff9ad8dd');
+  g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#ffffffdd';g.lineWidth=Math.max(2,r*.025);g.stroke();
+  g.lineCap='round';g.strokeStyle='#ffffffe6';g.lineWidth=r*.09;g.beginPath();g.arc(0,0,r*.78,3.5,4.4);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(r*.5,r*.55,r*.06,0,7);g.fill();g.restore()}
+function foam(p){const f=p.f,k=K.cl(p.foam*1.5,0);g.save();g.globalAlpha=k;for(let i=0;i<34;i++){const a=i*2.4,d=Math.sqrt(i/34)*f.h*.36,x=f.mouth[0]+Math.cos(a)*d,y=f.mouth[1]+Math.sin(a)*d*.75+(1.8-p.foam)*f.h*.05,r=f.h*(.05+(i*7%5)*.012);g.fillStyle=i%3?'#ffffff':'#e4f4ff';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#bcdcf0';g.lineWidth=1.5;g.stroke()}g.restore();
+  if(p.shoot&&p.foam<1.65){p.shoot=false;K.snap(f.x,f.y,f.h*2,'爆了！满脸泡沫',K.COL[p.i])}}
+self.__s=()=>({mode,left:left|0,P:P.map(p=>({s:p.s,m:+p.m.toFixed(2),on:p.on,b:p.bub&&+p.bub.s.toFixed(2),lim:p.bub?.lim})),fly:fly.length});
+}
+</script>
+</body>
+</html>
