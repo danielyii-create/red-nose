@@ -41,7 +41,6 @@ K.run({name:'吹泡泡',file:'paopao',track:'face',opts:[[1,'一个人吹'],[2,'
   },
   tick(dt,now){
     t+=dt;const W=K.W,H=K.H,here=p=>p.f&&now-p.at<600,all=P.every(here);
-    for(const p of P)if(here(p))K.nose(...p.f.n,p.f.h*.08);
     if(mode==='seek'){K.say(all?'准备……':n>1?'两张脸都要入镜，左右各一个':'把脸对着镜头');wait=all?wait+dt:0;if(wait>1){mode='calm';t=0;for(const p of P){p.sum=[];p.b=0}K.speak('嘴巴先放松')}}
     else if(mode==='calm'){K.say('嘴巴放松，不要笑');if(t>1.8){if(P.some(p=>p.sum.length<3)){mode='seek';wait=0;return}
       for(const p of P){const a=p.sum.sort((x,y)=>x-y);p.b=a[a.length>>1]}mode='play';t=0;K.say('');K.speak('嘟起嘴巴，吹！')}}
