@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声控布偶 Jubi</title>
+<meta name="description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。">
+<meta property="og:title" content="声控布偶 Jubi">
+<meta property="og:description" content="你说话，布偶 Jubi 就跟着张嘴。也可以用手指控制。">
+<meta property="og:image" content="https://danielyii-create.github.io/red-nose/jubi.png">
+<meta name="claude:search" content="A voice-controlled felt puppet on a small theatre stage. Speak into the microphone and the puppet's mouth opens and closes in time. Pick Jubi the clown, a clown, monster or rabbit, change expression, wave, and go full stage for projecting. Like a digital ventriloquist dummy. Chinese interface.">
+<style>
+:root{color-scheme:dark;--red:#a3182b;--deep:#4d0713;--gold:#f6c445;--cream:#fff3dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,select,.file{font:inherit;color:var(--cream);background:#731022;border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover,.file:hover{background:#8d1a2e}
+button[aria-pressed=true]{background:var(--gold);color:#3a0510;font-weight:700}
+:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<style>
+#app{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;height:62vh;height:62dvh;min-height:340px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(ellipse 60% 70% at 50% 45%,#ffdf9a55,transparent 70%),repeating-linear-gradient(90deg,#7d0f20 0,#b82036 34px,#8f1527 58px,#6b0b1a 80px)}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage.green{background:#00b140}#stage.green .prop{display:none}
+#msg{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);background:#2b030bdd;padding:8px 16px;border-radius:20px;text-align:center;pointer-events:none}
+#msg:empty{display:none}
+#exit{position:absolute;right:12px;top:12px;opacity:.35;display:none}#exit:hover,#exit:focus{opacity:1}
+.full #app{grid-template-rows:1fr}.full #panel{display:none}.full #stage{height:100vh;height:100dvh}.full #exit{display:block}
+.full #msg{top:auto;bottom:10px}#qt{display:none;position:absolute;right:12px;top:64px;opacity:.35}.full #qt{display:block}#qt:hover,#qt:focus{opacity:1}
+#quick{display:none;position:absolute;left:12px;top:12px;width:min(26vw,300px);flex-wrap:wrap;gap:8px}.full #quick:not([hidden]){display:flex}#quick button{opacity:.88;box-shadow:0 2px 8px #0006}
+@media(orientation:portrait){#quick{width:auto;right:120px}}
+#wake{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(420px,80%);text-align:center;pointer-events:none;background:#2b030be6;border-radius:16px;padding:6px 16px 12px}#wake[hidden]{display:none}#wake b{font-size:20px;color:var(--gold)}#wake div{height:16px;border-radius:8px;background:#5a0a18;overflow:hidden}#wake i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+</style>
+<div id="app">
+<div id="stage" aria-label="布偶舞台，按住可以手动张嘴">
+<svg viewBox="130 -70 540 840" preserveAspectRatio="xMidYMax meet" role="img" aria-label="会跟着声音张嘴的布偶">
+<defs>
+<pattern id="fuzz" width="46" height="46" patternUnits="userSpaceOnUse"><g id="fz" stroke-linecap="round" stroke-width="1.6"></g></pattern>
+<radialGradient id="shade" cx=".42" cy=".3" r=".75"><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#200010" stop-opacity=".34"/></radialGradient>
+<clipPath id="mclip"><path id="mclipP"/></clipPath>
+</defs>
+<g id="pup"></g><g id="hearts" pointer-events="none"></g><g id="fx" pointer-events="none"></g>
+<g class="prop"><path d="M-900 700H1700V900H-900Z" fill="#5a0a18"/><path d="M-900 690H1700V716H-900Z" fill="#f6c445"/><g id="fringe" fill="#d99f22"></g></g>
+</svg>
+<div id="msg" role="status">按「开麦克风」，然后说话</div>
+<div id="quick" hidden></div><button id="qt" aria-expanded="true">收起表情</button><button id="exit">离开舞台</button>
+<div id="wake" hidden><b>大声叫醒他！</b><div><i></i></div></div>
+</div>
+<style>
+#panel{background:var(--deep);padding:14px 16px 20px}
+#in{max-width:1000px;margin:auto;display:grid;gap:12px}
+h1{font-size:26px;line-height:1.1;margin:0 auto 0 0;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{flex:0 0 3em;font-size:14px}
+#mic{background:var(--gold);color:#3a0510;font-weight:800;padding-inline:22px}
+#mic.on{background:#fff}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{display:inline-flex;align-items:center;position:relative}
+#meter{position:relative;flex:1 1 200px;height:18px;border-radius:9px;background:#2b030b;overflow:hidden}
+#bar{position:absolute;inset:0;background:#6fd08c;transform-origin:left;transform:scaleX(0)}
+#gate{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--gold)}
+#dev{max-width:100%;flex:0 1 260px}
+p{margin:0;font-size:14px;max-width:70ch}
+</style>
+<div id="panel"><div id="in">
+<div class="row"><h1>声控布偶</h1><button id="mic">开麦克风</button><label class="file">放录音<input id="file" type="file" accept="audio/*"></label><button id="finger">手指控嘴</button><button id="demo" aria-pressed="false">试动嘴巴</button><button id="full">全屏上台</button></div>
+<div class="row"><span>布偶</span><div class="row" id="chars"></div></div>
+<div class="row"><span>表情</span><div class="row" id="moods"></div><button id="wave">挥手</button></div>
+<div class="row"><span>舞台</span><button id="bg" aria-pressed="false">绿幕背景</button><select id="dev" aria-label="选择麦克风" hidden></select></div>
+<div class="row"><span>音量</span><div id="meter"><div id="bar"></div><div id="gate"></div></div></div>
+<div class="row"><label for="sens">起动门槛</label><input id="sens" type="range" min="2" max="60" value="14"></div>
+<p>现场吵、嘴巴自己乱动：把门槛往右拉。说话小声、嘴巴不动：往左拉。绿线超过白线，嘴巴才会开。</p>
+<p>手指控嘴：在布偶上点一下，嘴巴张一下；按住往下拉，张更大；左右滑，头跟着转。放手就闭嘴。手指按着的时候，不听麦克风。</p>
+<p>打呼：Jubi 睡着了，叫大家对麦克风大喊，叫醒条满了泡泡就破。没开麦克风就连点他几下。打喷嚏：吸气约一秒半，再「啾」，跟着配音就好。</p>
+<p>亲嘴：选「亲嘴」，布偶会嘟嘴眨眼。每说一声或点一下，就飞出一颗爱心。</p>
+<p>上台快捷键：1–9 换表情（照上面那排的顺序），← → 看左右，W 挥手，空格按住张嘴，Esc 离开舞台。声音只在这台机器上用来动嘴巴，不会录音，也不会放大播出。</p>
+</div></div>
+</div>
+<audio id="au"></audio>
+<script>{
+const $=i=>document.getElementById(i),C={
+ jubi:{n:'Jubi',skin:'#fbd3ae',hair:'#2c2228',body:'#fdc726',body2:'#e02a2f',nose:'#e3262e',lip:'#3a1a20'},
+ clown:{n:'小丑',skin:'#f8d3ad',hair:'#f47b20',body:'#2a8fd0',body2:'#ffd23f',nose:'#e3262e',lip:'#d9333f'},
+ monster:{n:'小怪兽',skin:'#8a5bd1',hair:'#b98cf0',body:'#7647bd',body2:'#ff9d3c',nose:'#ff9d3c',lip:'#5c3399'},
+ rabbit:{n:'兔子',skin:'#f4efe9',hair:'#f4efe9',body:'#ef6f9b',body2:'#fff',nose:'#ef6f9b',lip:'#cdbfb6'}},
+ M={happy:'开心',wow:'惊讶',angry:'生气',sleepy:'想睡',kiss:'亲嘴',tongue:'吐舌头',cry:'大哭',snore:'打呼',sneeze:'打喷嚏'};
+let ch='jubi',mood='happy',sens=14;
+try{const s=JSON.parse(localStorage.puppet2||'{}');if(C[s.ch])ch=s.ch;if(s.sens>=2)sens=+s.sens}catch{}
+const save=()=>{try{localStorage.puppet2=JSON.stringify({ch,sens})}catch{}};
+let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+$('fz').innerHTML=Array.from({length:70},()=>{const x=rnd()*46,y=rnd()*46;return`<path d="M${x} ${y}l${rnd()*6-3} ${rnd()*6-3}" stroke="${rnd()>.5?'#fff':'#000'}" stroke-opacity=".13"/>`}).join('');
+$('fringe').innerHTML=Array.from({length:87},(_,i)=>`<path d="M${-900+i*30} 716h30l-15 30z"/>`).join('');
+const felt=(d,f,id='')=>`<path ${id&&`id="${id}"`} d="${d}" fill="${f}"/><path ${id&&`id="${id}f"`} d="${d}" fill="url(#fuzz)"/><path ${id&&`id="${id}s"`} d="${d}" fill="url(#shade)"/>`;
+const ball=(x,y,q)=>`M${x-q} ${y}a${q} ${q} 0 1 0 ${2*q} 0a${q} ${q} 0 1 0 ${-2*q} 0Z`;
+function yarn(cx,cy,n,c){let s='';for(let i=0;i<n;i++){const a=rnd()*6.28,q=Math.sqrt(rnd())*62;s+=felt(ball(cx+Math.cos(a)*q*.75,cy+Math.sin(a)*q,23),c)}return s}
+const heart=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 12C-26 -6 -12 -22 0 -9C12 -22 26 -6 0 12Z" fill="#e02a2f"/>`,
+ spade=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -16C26 2 12 16 2 7L7 17H-7L-2 7C-12 16 -26 2 0 -16Z" fill="#1c1418"/>`;
+const bal=(x,y,a,b,t)=>`<g transform="translate(${x} ${y}) rotate(${t})"><ellipse rx="${a}" ry="${b}" fill="#43a4f2" stroke="#1f6db5" stroke-width="4"/><ellipse rx="${a}" ry="${b}" fill="url(#shade)"/><ellipse cx="${-a*.2}" cy="${-b*.45}" rx="${a*.4}" ry="${b*.16}" fill="#fff" opacity=".75"/></g>`;
+const dog=()=>`<g transform="translate(322 352) scale(.62)">${bal(530,125,17,36,-12)+bal(568,128,17,36,14)+bal(506,162,41,22,-6)+bal(550,194,18,32,-10)+bal(673,178,16,42,28)+bal(565,268,16,34,8)+bal(541,268,17,36,18)+bal(646,270,16,34,-14)+bal(670,268,17,36,-20)+bal(608,230,55,24,0)}</g>`;
+const arm=(s,c)=>{const J=ch=='jubi',X=J&&s>0?265:205,d=`M${400+s*105} 640Q${400+s*(X-20)} 690 ${400+s*X} 590`;
+ return`<g id="arm${s<0?'L':'R'}"><path d="${d}" fill="none" stroke="${c.body}" stroke-width="58" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#fuzz)" stroke-width="58" stroke-linecap="round"/>${J&&s>0?dog():''}${felt(ball(400+s*(X+2),560,J?31:37),c.skin)}${felt(ball(400+s*(X-33),566,17),c.skin)}${J?`<g transform="translate(${400+s*(X+1)} 596) rotate(${s*6})">${felt('M-40 -14Q0 -22 40 -14V16Q0 24 -40 16Z','#c21f27')}${[-26,-9,9,26].map(x=>`<circle cx="${x}" r="5" fill="#ffe08a"/>`).join('')}</g>`:''}</g>`};
+const chest=()=>`${felt('M325 540H475L488 860H312Z','#fff')}<path d="M325 600H475V622H325ZM322 645H478V667H322ZM318 690H482V712H318Z" fill="#e02a2f"/>
+ ${felt('M382 585H418L440 760H360Z','#fff')}${spade(396,622,.95)+heart(409,655,.95)+spade(394,684,.9)}
+ ${[-1,1].map(q=>`<g transform="translate(400 0) scale(${q} 1)">${felt('M62 540H92L108 860H78Z','#c21f27')}${[575,597,619,641,663,685].map(y=>`<circle cx="${79+(y-575)*.045}" cy="${y}" r="5" fill="#ffe08a"/>`).join('')}${felt('M8 578L70 560L84 606L48 630Z','#e02a2f')}<circle cx="122" cy="662" r="10" fill="#ffe08a" stroke="#8a5a00" stroke-width="3"/></g>`).join('')}`;
+function build(){
+ const c=C[ch];r=11;let back='',front='',after='';const J=ch=='jubi';
+ document.querySelector('#stage svg').setAttribute('viewBox',J?'18 -70 764 840':'130 -70 540 840');
+ if(J){back=felt('M206 350C186 210 270 150 400 150C530 150 614 210 594 350Z','#8b7468')+[-1,1].map(q=>felt(ball(400+q*194,322,34),c.skin)+`<circle cx="${400+q*198}" cy="322" r="15" fill="#d98f6a" opacity=".5"/>`).join('');
+  front=`<g fill="#ff7f93" opacity=".8"><circle cx="268" cy="392" r="33"/><circle cx="532" cy="392" r="33"/></g>
+  <g transform="translate(61 14) scale(1.19)">${felt('M147 185L122 140L147 143L127 93L170 105L165 52L210 72L217 30L255 58L282 20L312 58L347 30L357 72L405 57L400 105L442 95L422 143L447 140L430 188L410 160L385 182L357 155L330 182L300 150L270 180L240 158L212 182L185 160Z','#2c2228')}<path d="M194 111L213 132M246 97L260 122M306 98L314 126M359 104L353 129" stroke="#6d5f68" stroke-width="9" stroke-linecap="round"/></g>`;
+  after=`<g fill="none" stroke="#e0242b"><path d="M278 288L212 300M522 288L588 300" stroke-width="13"/><g stroke-width="17"><circle cx="340" cy="290" r="59"/><circle cx="460" cy="290" r="59"/></g><g stroke="#fff" stroke-opacity=".35" stroke-width="4"><path d="M290 262A59 59 0 0 1 330 232M410 262A59 59 0 0 1 450 232"/></g></g>`}
+ if(ch=='clown'){back=yarn(215,320,20,c.hair)+yarn(585,320,20,c.hair);
+  front=felt('M335 188L425 40L482 186Q405 215 335 188Z','#2a8fd0')+felt(ball(426,42,24),c.body2)+felt(ball(398,135,11),c.body2)+felt(ball(432,160,11),c.body2)
+  +`<g fill="#ee6f6f" opacity=".55"><circle cx="278" cy="385" r="28"/><circle cx="522" cy="385" r="28"/></g>`}
+ if(ch=='monster'){back=felt('M285 230Q225 170 240 95Q310 130 350 195Z',c.body2)+felt('M515 230Q575 170 560 95Q490 130 450 195Z',c.body2);
+  front=yarn(400,178,16,c.hair)+[[270,320],[532,300],[290,250],[515,390]].map(p=>felt(ball(...p,13),c.hair)).join('')}
+ if(ch=='rabbit'){back=['M300 230C215 60 255 -10 295 5C345 25 365 130 365 200Z','M500 230C585 60 545 -10 505 5C455 25 435 130 435 200Z'].map(d=>felt(d,c.skin)).join('')
+  +'<path d="M314 195C262 80 272 35 292 38C322 45 340 130 344 190Z M486 195C538 80 528 35 508 38C478 45 460 130 456 190Z" fill="#f6a9c0"/>'}
+ const eye=x=>`<g><circle cx="${x}" cy="290" r="50" fill="#fff"/><circle cx="${x}" cy="290" r="50" fill="url(#shade)" opacity=".5"/><g class="pu"><circle cx="${x}" cy="292" r="24" fill="#17121a"/><circle cx="${x-8}" cy="283" r="8" fill="#fff"/></g><clipPath id="e${x}"><circle cx="${x}" cy="290" r="52"/></clipPath><g clip-path="url(#e${x})"><rect class="lid" x="${x-54}" y="128" width="108" height="110" fill="${c.skin}" stroke="#2008" stroke-width="4"/></g></g>`;
+ $('pup').innerHTML=`<g id="bob">
+ ${felt('M285 560Q400 510 515 560Q575 680 570 860H230Q225 680 285 560Z',c.body)}
+ ${J?chest():[640,720].map(y=>felt(ball(400,y,17),c.body2)).join('')}
+ ${arm(-1,c)}${arm(1,c)}
+ ${J?'':[0,1,2,3,4,5,6].map(i=>felt(ball(280+i*40,575+Math.sin(i/6*3.14)*22,33),i%2?c.body2:(ch=='rabbit'?'#ffd1e0':'#fff'))).join('')}
+ <g id="head"><g id="hb">${back}</g>${felt('','' +c.skin,'skin')}
+ <g id="up">${front}${eye(340)}${eye(460)}<path id="wk" d="M420 300Q460 262 500 300M500 300l15 -9M491 288l12 -14M420 300l-9 -7" fill="none" stroke="#2a1520" stroke-width="9" stroke-linecap="round"/><path id="zz" d="M304 292Q340 326 376 292M424 292Q460 326 496 292" fill="none" stroke="#2a1520" stroke-width="9" stroke-linecap="round"/>${after}
+ <path class="brow" id="bL" fill="none" stroke="${ch=='rabbit'?'#a58f84':c.hair}" stroke-width="15" stroke-linecap="round"/><path class="brow" id="bR" fill="none" stroke="${ch=='rabbit'?'#a58f84':c.hair}" stroke-width="15" stroke-linecap="round"/></g>
+${J?'<path id="paint" fill="#fff" stroke="#e0242b" stroke-width="7" stroke-linejoin="round"/>':''}
+ <path id="mouth" fill="#4a0716" stroke="${c.lip}" stroke-width="13" stroke-linejoin="round"/>
+ <g id="inm" clip-path="url(#mclip)"><g id="tongue">${felt('M320 0Q320 -58 400 -48Q480 -58 480 0V120H320Z','#f0637b')}<path d="M400 -34V60" stroke="#c43f58" stroke-width="5"/></g><g id="teeth" fill="#fffdf4">${ch=='monster'?'<path d="M318 0l17 42 17-42zM448 0l17 42 17-42z"/>':ch=='rabbit'?'<rect x="366" y="-8" width="33" height="54" rx="8"/><rect x="402" y="-8" width="33" height="54" rx="8"/>':J?'<path d="M230 -60H570V8Q400 34 230 8Z"/>':''}</g></g>
+ <g id="long">${felt('M-38 0C-44 60 -50 136 0 138C50 136 44 60 38 0Z','#f0637b')}<path d="M0 6V96" stroke="#c43f58" stroke-width="6" stroke-linecap="round"/></g>
+ <g id="lips"><path d="M-56 0C-44 -24 -26 -42 -12 -36Q0 -30 0 -26Q0 -30 12 -36C26 -42 44 -24 56 0C40 34 20 42 0 42C-20 42 -40 34 -56 0Z" fill="#e8305a" stroke="#a3143a" stroke-width="4" stroke-linejoin="round"/><path d="M-56 0C-44 -24 -26 -42 -12 -36Q0 -30 0 -26Q0 -30 12 -36C26 -42 44 -24 56 0C40 34 20 42 0 42C-20 42 -40 34 -56 0Z" fill="url(#fuzz)"/><path d="M-22 25Q0 34 22 25" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/><path d="M-44 -2Q-20 -8 0 -1Q20 -8 44 -2" fill="none" stroke="#a3143a" stroke-width="4" stroke-linecap="round"/><ellipse id="hole" fill="#4a0716"/></g>
+ ${J?'<path d="M208 345Q196 440 226 474" fill="none" stroke="#1c1418" stroke-width="8" stroke-linecap="round"/>'+felt(ball(230,480,21),'#1c1418'):''}
+ <g id="nose">${felt(ch=='rabbit'?'M374 356Q400 342 426 356Q420 388 400 392Q380 388 374 356Z':ball(400,372,ch=='clown'||J?40:27),c.nose)}<ellipse cx="389" cy="${ch=='rabbit'?360:358}" rx="9" ry="6" fill="#fff" opacity=".6"/></g>
+ <g id="bub"><circle r="1" fill="#bfe9ff" fill-opacity=".6"/><circle r="1" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/><ellipse cx="-.35" cy="-.4" rx=".25" ry=".15" fill="#fff"/></g>
+ </g></g>`;
+ document.querySelectorAll('#chars button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==ch))}
+const say=t=>$('msg').textContent=t;let HS=[],puffT=0;const puff=()=>{const t=performance.now()/1000;if(t<puffT||HS.length>14)return;puffT=t+.22;HS.push({t,dx:(Math.random()-.35)*240,q:Math.random()*6})};
+let prev='happy',sT=0,wk=0,wokeT=0,blew=false;
+function setMood(m){if(m=='sneeze'){if(mood!='sneeze'&&mood!='snore')prev=mood;sT=performance.now()/1000;blew=false}mood=m;wk=0;wokeT=0;$('wake').hidden=m!='snore';if(m=='snore')say('');if(m=='kiss')puff();document.querySelectorAll('#moods button,#quick [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==m))}
+const btns=(id,o,f)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<button data-k="${k}">${v.n||v}</button>`).join('');$(id).onclick=e=>{const k=e.target.dataset.k;if(k)f(k)}};
+btns('chars',C,k=>{ch=k;build();save()});btns('moods',M,setMood);$('quick').innerHTML=Object.entries(M).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('')+'<button data-w>挥手</button>';$('quick').hidden=false;build();setMood('happy');
+
+// ---- 声音 ----
+let ac,an,buf,fq,stream,srcMic,srcFile,mode='',peak=.08,hold=0,relT=0,demo=false;
+
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.3;buf=new Float32Array(1024);fq=new Uint8Array(512)}ac.resume()}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;srcMic?.disconnect();srcMic=null;$('au').pause();srcFile?.disconnect();mode='';$('mic').textContent='开麦克风';$('mic').classList.remove('on')}
+function setDemo(v){demo=v;$('demo').setAttribute('aria-pressed',v)}
+async function openMic(id){
+ stop();setDemo(false);audio();
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,...(id?{deviceId:{exact:id}}:{})}});
+  audio();stream=s;srcMic=ac.createMediaStreamSource(s);srcMic.connect(an);mode='mic';peak=.08;
+  $('mic').textContent='关麦克风';$('mic').classList.add('on');say('麦克风开着，说话吧');setTimeout(()=>mode=='mic'&&say(''),2500);
+  const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind=='audioinput');
+  $('dev').replaceChildren(...d.map((x,i)=>new Option(x.label||'麦克风 '+(i+1),x.deviceId)));$('dev').hidden=d.length<2;
+  $('dev').value=s.getAudioTracks()[0].getSettings().deviceId||d[0]?.deviceId;
+ }catch(e){say(e.name=='NotFoundError'?'找不到麦克风，请先接上':'麦克风没有打开：请按「允许」再试一次。还是不行，就换 Chrome 或 Safari 打开。没有麦克风，也可以用「手指控嘴」')}}
+$('mic').onclick=()=>mode=='mic'?(stop(),say('麦克风已关')):openMic();
+$('dev').onchange=e=>openMic(e.target.value);
+let url;$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;stop();setDemo(false);audio();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);
+ const a=$('au');a.src=url;srcFile??=ac.createMediaElementSource(a);srcFile.connect(an);srcFile.connect(ac.destination);mode='file';peak=.08;
+ try{await a.play();say('正在播放录音')}catch{say('这个录音播不出来，换 MP3 或 WAV 试试')}e.target.value=''};
+$('au').onended=()=>{stop();say('录音播完了')};
+$('demo').onclick=()=>{setDemo(!demo);say(demo?'这是无声示范，不是你的声音':'')};
+$('sens').value=sens;$('sens').oninput=e=>{sens=+e.target.value;save()};
+$('bg').onclick=e=>e.target.setAttribute('aria-pressed',$('stage').classList.toggle('green'));
+
+// ---- 操作 ----
+let waveT=0,look=null,lookT=0;const now=()=>performance.now()/1000,wave=()=>waveT=now()+1.8;$('wave').onclick=wave;
+let wl;const awake=()=>navigator.wakeLock?.request('screen').then(x=>wl=x).catch(()=>{});
+const full=v=>{document.body.classList.toggle('full',v);if(v)awake();else{wl?.release();wl=null}if(v){document.documentElement.requestFullscreen?.().catch(()=>{});$('exit').focus({preventScroll:true});scrollTo(0,0)}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+$('full').onclick=()=>{full(true);if(mode!='mic')say('')};$('exit').onclick=()=>full(false);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){ac?.resume();if(document.body.classList.contains('full'))awake()}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('full')});
+let pid=null,px=0,py=0,downT=0;const letGo=()=>{pid=null;relT=Math.max(performance.now()/1000,downT+.1);look=null;lookT=relT+1};
+$('stage').onpointerdown=e=>{if(e.target.closest('button'))return;if(mood=='snore')wk+=.26;pid=e.pointerId;px=e.clientX;py=e.clientY;downT=now();relT=0;hold=.6;setDemo(false);try{$('stage').setPointerCapture(pid)}catch{}};
+$('stage').onpointermove=e=>{if(e.pointerId!=pid)return;const h=$('stage').clientHeight;hold=Math.max(.06,Math.min(1,.6+(e.clientY-py)/(h*.22)));const d=(e.clientX-px)/90;look=Math.abs(d)>.15?Math.max(-1,Math.min(1,d)):null};
+for(const x of['pointerup','pointercancel'])addEventListener(x,e=>e.pointerId==pid&&letGo());addEventListener('blur',letGo);
+const qk=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?setMood(b.dataset.k):wave()};
+$('quick').onpointerdown=qk;$('quick').onclick=e=>{if(!e.detail)qk(e)};
+$('qt').onclick=()=>{const h=$('quick').hidden=!$('quick').hidden;$('qt').textContent=h?'表情按钮':'收起表情';$('qt').setAttribute('aria-expanded',!h)};
+$('stage').oncontextmenu=e=>e.preventDefault();
+$('finger').onclick=()=>{stop();setDemo(false);full(true);say('点布偶，嘴巴就动；往下拉，张更大');setTimeout(()=>say(''),4000)};
+addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName)&&e.key!='Escape')return;
+ const k=e.key.toLowerCase();if(k==' '){if(e.target.tagName=='BUTTON'&&!document.body.classList.contains('full'))return;e.preventDefault();hold=1;relT=0}
+ else if('123456789'.includes(k))setMood(Object.keys(M)[k-1]);else if(k=='arrowleft')look=-1;else if(k=='arrowright')look=1;else if(k=='w')wave();else if(k=='escape')full(false)});
+addEventListener('keyup',e=>{if(e.key==' '){if(document.body.classList.contains('full'))e.preventDefault();relT=now()}if(/Arrow(L|R)/.test(e.key)){look=null;lookT=now()+1}});
+
+// ---- 每一格画面 ----
+let FX=[],cryT=0,zT=0,tn=0,cl=0,bu=0;const drop=(x,y,vx,vy,g,life,z)=>{if(FX.length<90)FX.push({x,y,vx,vy,g,life,z,t:0})};
+let k=0,was=0,o=0,w=0,en=0,lx=0,ly=0,tx=0,lid=0,blink=2,brow=[0,0],last=now();
+const lerp=(a,b,t)=>a+(b-a)*t,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){
+ const t=now(),dt=Math.min(.05,t-last);last=t;let target=0,wide=0,rms=0;
+ if(mode&&an){an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;rms=Math.sqrt(s/buf.length);
+  const g=sens/1000;peak=Math.max(rms,peak-(peak-Math.max(g*3,.03))*dt*.35);
+  if(rms>g){target=Math.min(1,Math.pow((rms-g)/(peak*.8-g+.001),.75));
+   an.getByteFrequencyData(fq);const hz=ac.sampleRate/1024;let lo=0,hi=0;for(let i=1;i<fq.length&&i*hz<3500;i++)if(i*hz<900)lo+=fq[i];else if(i*hz>1500)hi+=fq[i];
+   wide=Math.max(-1,Math.min(1,(hi/(lo+1)-.9)*1.1))}}
+ if(demo){const p=(t*5.2)%1,q=Math.sin(t*1.7)>-.55;target=q?Math.sin(p*3.14)*(.55+.45*Math.sin(t*3.1)):0;wide=Math.sin(t*4)}
+ if(relT&&t>=relT){hold=0;relT=0}
+ if(hold)target=hold;
+ const T=t-sT;
+ if(mood=='snore'){target=0;const g=sens/1000,q=rms/g;wk=q>2?wk+dt*Math.min(2.2,(q-1)/3)/2.2:Math.max(0,wk-dt*.1);$('wake').querySelector('i').style.transform=`scaleX(${Math.min(1,wk)})`;
+  if(wk>=1){for(let i=0;i<16;i++)drop(455,430,Math.cos(i*.39)*260,Math.sin(i*.39)*260,200,.7);setMood('wow');wokeT=t+1.4}}
+ if(wokeT&&t>wokeT)setMood('happy');
+ if(mood=='sneeze'){target=T<.45?.3:T<.7?.15:T<1.15?.5:T<1.4?.35:T<1.65?.7:T<2.05?1:.12;
+  if(T>1.65&&!blew){blew=true;for(let i=0;i<30;i++)drop(400,490,(Math.random()-.5)*1100,-420+Math.random()*560,700,1)}
+  if(T>3.7)setMood(prev)}
+ o=lerp(o,target,1-Math.exp(-dt*(target>o?38:20)));w=lerp(w,o>.12?wide:0,1-Math.exp(-dt*12));en=lerp(en,o,1-Math.exp(-dt*4));
+ const m=mood,rest=m=='happy'?48:m=='wow'?14:m=='angry'?-42:m=='cry'?-62:m=='tongue'?36:4;k=lerp(k,m=='kiss'?1:0,1-Math.exp(-dt*14));
+ const oo=Math.max(o,m=='wow'?.12:m=='tongue'?.3:m=='cry'?.32+Math.sin(t*13)*.05:m=='snore'?.09+Math.sin(t*1.9)*.06:0)*(1-k*.72);
+ if(m=='kiss'&&target>.3&&was<=.3)puff();was=target;
+ const L=lerp(248-w*16+oo*8,338,k),R=lerp(552+w*16-oo*8,462,k),y=430,uc=y+rest*(1-oo*.6)-oo*75-(m=='cry'?34*(1-o):0),lc=y+rest*(1-oo)+oo*(235-w*35)-(m=='cry'?78*(1-o):0),by=572+oo*125;
+ const mp=`M${L} ${y}Q400 ${uc} ${R} ${y}Q400 ${lc} ${L} ${y}Z`;
+ $('mouth').setAttribute('d',mp);$('mclipP').setAttribute('d',mp);
+ $('paint')?.setAttribute('d',`M${L-14} ${y-10}Q400 ${uc+20} ${R+14} ${y-10}Q${R+6} ${(y+lc)/2+30} 400 ${(y+lc)/2+42}Q${L-6} ${(y+lc)/2+30} ${L-14} ${y-10}Z`);
+ const sk=`M218 400C205 245 295 165 400 165C505 165 595 245 582 400C590 ${by-60} 500 ${by} 400 ${by}C300 ${by} 210 ${by-60} 218 400Z`;
+ for(const i of['skin','skinf','skins'])$(i).setAttribute('d',sk);
+ $('tongue').setAttribute('transform',`translate(0 ${(y+lc)/2+18-oo*6})`);$('teeth').setAttribute('transform',`translate(0 ${(y+uc)/2})`);$('teeth').style.opacity=oo>.1||(ch!='clown'&&ch!='jubi')?1:0;
+ $('wk').style.opacity=k>.6?1:0;if($('paint'))$('paint').style.opacity=k>.3?0:1;$('mouth').style.opacity=$('inm').style.opacity=k>.5?0:1;$('lips').style.opacity=k>.5?1:0;
+ {const z=.55+k*.5+o*.22;$('lips').setAttribute('transform',`translate(400 ${452-o*8}) scale(${z*(1-o*.12)} ${z})`);$('hole').setAttribute('rx',o*19);$('hole').setAttribute('ry',o*17)}
+ HS=HS.filter(h=>t-h.t<2.2);$('hearts').innerHTML=HS.map(h=>{const a=(t-h.t)/2.2,g=1-(1-a)**2;return`<g opacity="${Math.min(1,(1-a)*2.5)}"><path transform="translate(${400+h.dx*g+Math.sin(a*7+h.q)*16*a} ${440-g*470}) scale(${.9+g*3})" d="M0 12C-26 -6 -12 -22 0 -9C12 -22 26 -6 0 12Z" fill="#ff6fa5" stroke="#fff" stroke-width="2.2"/></g>`}).join('');
+ // 新表情：舌头、鼻涕泡、眼泪、喷嚏
+ const e1=1-Math.exp(-dt*13),blast=m=='sneeze'&&T>1.65&&T<2.1;
+ tn=lerp(tn,m=='tongue'?1:0,e1);cl=lerp(cl,m=='snore'||blast?1:0,1-Math.exp(-dt*24));bu=lerp(bu,m=='snore'?1:0,m=='snore'?1-Math.exp(-dt*3):1);
+ $('long').style.opacity=tn>.05?1:0;$('long').setAttribute('transform',`translate(400 ${(y+uc)/4+(y+lc)/4+6}) rotate(${Math.sin(t*6.5)*20*tn}) scale(1 ${tn*(1+o*.35)})`);
+ {const q=bu*(20+(.5-.5*Math.sin(t*1.9))*50);$('bub').style.opacity=bu>.05?1:0;$('bub').setAttribute('transform',`translate(${412+q*.8} ${392+q*.62}) scale(${Math.max(q,.01)})`)}
+ $('zz').style.opacity=cl>.6?1:0;
+ if(m=='cry'&&t>cryT){cryT=t+.05;for(const q of[-1,1])drop(400+q*66,322,q*(110+Math.random()*190),-230-Math.random()*170-en*140,850,1.5)}
+ if(m=='snore'&&t>zT){zT=t+1.15;drop(500,300,45,-95,0,2.6,1)}
+ FX=FX.filter(d=>(d.t+=dt)<d.life);
+ $('fx').innerHTML=FX.map(d=>{d.vy+=d.g*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;const f=Math.min(1,(d.life-d.t)*3);return d.z?`<text x="${d.x+Math.sin(d.t*3)*14}" y="${d.y}" font-size="${40+d.t*34}" font-weight="900" fill="#fff" stroke="#3b6fb5" stroke-width="3" opacity="${f}">Z</text>`:`<path transform="translate(${d.x} ${d.y}) rotate(${Math.atan2(d.vy,d.vx)*57.3-90})" d="M0 -20C9 -5 12 1 12 6A12 12 0 0 1 -12 6C-12 1 -9 -5 0 -20Z" fill="#7fd0ff" stroke="#fff" stroke-width="2.5" opacity="${f}"/>`}).join('');
+ let hy=0,hz=1,hr=0,nf='';
+ if(m=='snore'){hy=16+Math.sin(t*1.9)*7;hr=7}
+ if(m=='cry')hr=Math.sin(t*15)*1.6;
+ if(m=='sneeze'){if(T<1.65){hy=-10-T*16;hr=-T*3.5;hz=1-T*.03}else if(T<2.1){const q=1-(T-1.65)/.45;hy=34*q;hz=1+.16*q;hr=5*q}
+  const q=(T-1.7)/1.45;if(q>0&&q<1){const a=Math.sin(q*Math.PI);nf=` translate(${Math.sin(q*6.28)*170} ${-a*330}) translate(400 372) rotate(${q*720}) scale(${1+a*2.1}) translate(-400 -372)`}else if(q>=1){const z=1+Math.sin((q-1)*26)*.35*Math.exp(-(q-1)*9);nf=` translate(400 372) scale(${2-z} ${z}) translate(-400 -372)`}}
+ // 头和身体
+ const sway=calm?0:1,tilt=sway*(Math.sin(t*1.1)*1.8+Math.sin(t*3.3)*en*4)+lx*3;
+ $('head').setAttribute('transform',`translate(${lx*10} ${-o*13+hy}) rotate(${tilt+hr} 400 580) translate(400 500) scale(${hz}) translate(-400 -500)`);
+ $('up').setAttribute('transform',`translate(0 ${-o*9})`);$('nose').setAttribute('transform',`translate(0 ${-o*20})${nf}`);$('hb').setAttribute('transform',`translate(0 ${-o*9})`);
+ $('bob').setAttribute('transform',`translate(${sway*(Math.sin(t*.8)*7+(m=='cry'?Math.sin(t*24)*3:0))} ${sway*(Math.sin(t*2)*3-Math.abs(Math.sin(t*4.2))*en*16)})`);
+ const wv=t<waveT?-38+Math.sin(t*13)*17:0;
+ const J=ch=='jubi';$('armR').setAttribute('transform',`rotate(${!J&&wv||sway*(en*(J?5:-22)+Math.sin(t*3.7)*en*(J?6:14))} 505 640)`);
+ $('armL').setAttribute('transform',`rotate(${J&&wv&&wv+22||sway*(en*(J?-4:20)+Math.sin(t*3.1+1)*en*(J?9:14))} 295 640)`);
+ // 眼睛
+ if(look!=null)tx=look;else if(t>lookT){tx=Math.random()<.55?0:Math.random()*1.4-.7;ly=Math.random()*.6-.3;lookT=t+1+Math.random()*2.5}
+ lx=lerp(lx,tx,1-Math.exp(-dt*9));
+ document.querySelectorAll('.pu').forEach((p,i)=>p.setAttribute('transform',`translate(${lerp(lx*22,i?-20:20,tn)} ${lerp(ly*14,6,tn)})`));
+ if(t>blink+.16)blink=t+1.5+Math.random()*3.5;
+ const base={happy:12,wow:0,angry:28,sleepy:58,kiss:12,tongue:4,cry:34,snore:60,sneeze:46}[m];lid=lerp(lid,t>blink?106:base,1-Math.exp(-dt*32));
+ document.querySelectorAll('.lid').forEach((p,i)=>p.setAttribute('transform',`translate(0 ${lerp(lid,116,i?Math.max(k,cl):cl)})`));
+ const bt={happy:[222,-4],wow:[200,-6],angry:[232,26],sleepy:[232,-14],kiss:[212,-10],tongue:[208,-6],cry:[216,-30],snore:[232,-8],sneeze:[214,-22]}[m];brow=brow.map((v,i)=>lerp(v,bt[i],1-Math.exp(-dt*10)));
+ if(ch=='jubi')for(const i of['bL','bR'])$(i).style.opacity=m=='angry'||m=='cry'?1:0;
+ const b0=brow[0]-en*9,b1=brow[1];$('bL').setAttribute('d',`M296 ${b0-b1/2}Q338 ${b0-14} 380 ${b0+b1}`);$('bR').setAttribute('d',`M504 ${b0-b1/2}Q462 ${b0-14} 420 ${b0+b1}`);
+ const sc=v=>Math.min(1,Math.sqrt(v/.3));$('bar').style.transform=`scaleX(${sc(rms)})`;$('gate').style.left=sc(sens/1000)*100+'%';
+ requestAnimationFrame(frame)}
+frame();
+}</script>
+</body></html>
