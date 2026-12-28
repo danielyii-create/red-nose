@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>喷火小丑 Jubi</title>
+<meta name="claude:search" content="喷火小丑 Jubi：用镜头和麦克风玩的 60 秒小游戏。张大嘴加大喊就会喷火，把飞过来的棉花糖、玉米和沙爹烤熟，看到冰淇淋要忍住。小丑 Jubi 在旁边一起喷火，最后送你搞笑照片。Fire breathing face camera and voice party game.">
+<meta name="description" content="张大嘴加大喊就会喷火！跟小丑 Jubi 一起烤棉花糖。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#5b1a6e;--go:#ff5a1f;--go2:#a83208;--text:#fff}.go{color:#2b1238}#save{color:#fff}#say{top:auto;bottom:74px;translate:none}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 对着棉花糖、玉米和沙爹喷火"></canvas></div>
+  <section>
+    <h1>喷火小丑 Jubi</h1>
+    <p><b>张大嘴，再大喊</b>，火就喷出来！越大声，火喷得越远。只张嘴或只出声都没有火。</p>
+    <p>把棉花糖、玉米和沙爹烤熟。看到<b>冰淇淋要忍住</b>，烧到就扣 2 分！</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>要用镜头和麦克风，两个都按「允许」。画面和声音只留在你的机器里，不会上传。第一次要下载约 10 MB。</small>
+  </section>
+</main>
+<script src="../kit/zone.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const SECONDS=60;            // 一局几秒
+const SLOW=3.6,FAST=2;       // 东西飞到嘴边要几秒：开始时、结束时
+const ICE=.3;                // 冰淇淋出现的机会
+const OPEN=.22;              // 嘴巴张多大才算开，越小越容易
+const LOUD=12;               // 要比现场吵闹声大多少分贝，越小越容易
+const KIND={marsh:['烤好了！',1,.45],satay:['好香！',1,.55],corn:['变爆米花！',2,.8]}; // 说的话、分数、要烤几秒
+// ==================================================
+const jubi=K.img('../jubi.png'),PI=Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let mode='',t=0,left=0,score=0,combo=0,best=0,items=[],bits=[],fx=[],F=null,at=0,mouth=[0,0],an=null,buf=null,src=null;
+let base=-55,sum=0,cnt=0,db=-90,v=0,ease=0,fire=0,hold=0,ang=-.6,next=0,lastIce=0,hint='',hintT=0,snapT=0,iced=0,emit=0;
+try{best=+localStorage.getItem('penhuo-best')||0}catch(e){}
+
+K.run({name:'喷火小丑 Jubi',file:'penhuo',track:'face',mic:true,opts:[[1,'开始喷火！']],
+  listen(s,ac){src?.disconnect();an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);src=ac.createMediaStreamSource(s);src.connect(an)},
+  start(){K.limit(1);mode='seek';t=sum=cnt=score=combo=ease=fire=hold=iced=0;items=[];bits=[];fx=[];F=null},
+  off(){mode='';src?.disconnect();src=an=null},
+  found(L,now){const f=L[0];if(f){F=f;at=now;f.open=dist(f.q(13),f.q(14))/dist(f.q(78),f.q(308))}},
+  tick(dt,now){
+    const W=K.W,H=K.H,S=Math.min(W,H),here=F&&now-at<600;t+=dt;
+    if(here)mouth=F.mouth;
+    hear();
+    const open=here&&F.open>OPEN,thr=Math.max(-52,base+LOUD-ease),loud=db>thr;
+    v+=(K.cl((db-thr)/20,0)-v)*Math.min(1,dt*12);
+    if(mode!=='seek'&&open&&loud)hold=.16;else hold-=dt;
+    const on=here&&hold>0&&mode!=='over';fire=on?Math.max(.3,v):0;
+    if(mode==='seek'){
+      if(!here){K.say('把脸对着镜头');t=sum=cnt=0}
+      else{K.say('先安静一下……');if(t>.4){sum+=db*dt;cnt+=dt}if(t>2){base=Math.max(-75,Math.min(-24,sum/cnt));mode='try';t=ease=0;K.speak('张大嘴，大声喊！')}}
+    }else if(mode==='try'){
+      ease=K.cl(t-6,0,7);   // 喊不出火的人，慢慢变容易
+      K.say(!here?'把脸对着镜头':fire?'就是这样！':open?'再大声一点！':loud?'嘴巴张大一点！':'张大嘴，大声喊「啊——」');
+      if(mode==='try'&&fire&&(iced+=dt)>.6){mode='play';left=SECONDS;next=.9;iced=0;K.say('');fx.push({s:'开始烤！',x:W/2,y:H*.3,a:1.4,c:'#ffd23f'});K.tone(523,1047,300)}
+    }else if(mode==='play'){
+      if(here){left-=dt;next-=dt}
+      const p=1-left/SECONDS;
+      if(next<0&&left>1.5){next=(SLOW+(FAST-SLOW)*p)*.5;spawn(p,W,H,S)}
+      let tip=!here?'脸跑掉了，回到镜头前面':'';
+      if(here&&!fire){if(open&&items.some(o=>!o.ice)){hint='再大声一点！';hintT+=dt}else if(loud&&!open){hint='嘴巴张大一点！';hintT+=dt}else hintT=0;if(hintT>.9)tip=hint}else hintT=0;
+      K.say(tip);
+      if(left<=0){mode='over';t=0;K.say('时间到！');K.tone(880,440,500)}
+    }else if(mode==='over'&&t>1.3){const top=score>best;if(top){best=score;try{localStorage.setItem('penhuo-best',score)}catch(e){}}K.finish(`${score} 分！${top&&score?'新纪录！':score<5?'火太小啦！':'喷火高手！'}`,score>4);return}
+
+    const reach=S*(.42+.55*fire),R=S*.085;let aim=null,near=1e9;
+    for(const o of items){if(here||o.done)o.p+=dt/o.T;const q=Math.min(1,o.p);o.x=o.sx+(mouth[0]-o.sx)*q;o.y=o.sy+(mouth[1]-o.sy)*q;const d=Math.hypot(o.x-mouth[0],o.y-mouth[1]);if(!o.done&&d<near&&d<reach+R){near=d;aim=o}}
+    if(fire){
+      const to=aim?Math.atan2(aim.y-mouth[1],aim.x-mouth[0]):-.6;ang+=Math.atan2(Math.sin(to-ang),Math.cos(to-ang))*Math.min(1,dt*16);
+      if(aim&&mode==='play'){aim.heat+=dt*(.6+.7*fire)/aim.need;aim.hot=.12;if(aim.heat>=1)done(aim,S)}
+      emit+=dt*(calm?90:210);const m=emit|0;emit-=m;for(let i=0;i<m;i++)puff(mouth[0],mouth[1],ang,reach,S,here?F.h*.07:9,dt);
+      const J=spot(W,H);for(let i=0;i<m;i+=2)puff(J.mx,J.my,ang,reach*.42,S*.5,5,dt);
+      if((snapT-=dt)<0&&t>1&&fire>.55&&bits.length>30){snapT=9;K.snap(mouth[0],mouth[1],F.h*2.6,['火力全开！','小心我的火！','喷火龙来了！'][Math.random()*3|0],'#e0450c')}
+    }
+    // 没被烤到，飞到嘴边：冰淇淋吃掉加分，其他的就错过
+    for(const o of items)if(!o.done&&o.p>=1){o.done=true;if(o.ice){score++;K.tone(700,1100,140,'sine',.2);fx.push({s:'冰淇淋好吃！+1',x:o.x,y:o.y-S*.1,a:1,c:'#7fd8ff'})}else{combo=0;fx.push({s:'没烤到！',x:o.x,y:o.y-S*.1,a:.8,c:'#fff'})}}
+    items=items.filter(o=>!o.done);
+    for(const o of items){o.hot-=dt;const j=o.hot>0&&!calm?Math.sin(now/18)*R*.06:0;draw(K.g,o.k,o.x+j,o.y,R*(o.hot>0?1.12:1),Math.sin(now/420+o.sx)*.18,Math.min(1,o.heat))}
+    friend(W,H,now);flames(dt);
+    for(const q of fx){if(!q.on){q.on=1;if(here)q.y=Math.min(q.y,F.y-F.h*.55);continue} // 第一格不画字，照片才不会被字挡住
+      q.a-=dt;q.y-=45*dt;K.g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,K.cl(q.x,W*.22,W*.78),Math.max(120,q.y),S*.085,W*.9,q.c,'#2b1238');K.g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
+    hud(W,S);
+  }});
+const g=K.g,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function hear(){if(!an)return;an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;db=Math.max(-90,10*Math.log10(s/buf.length+1e-9))}
+function spawn(p,W,H,S){
+  const ks=['marsh','satay','corn'],ice=++lastIce>1&&Math.random()<ICE||lastIce>5;if(ice)lastIce=0;
+  const k=ice?'ice':ks[Math.random()*3|0],a=-PI*(Math.random()*1.1-.05),c=Math.cos(a),s=Math.sin(a),r=S*.1; // 从左、右、上面飞来
+  const d=Math.min(c>0?(W+r-mouth[0])/c:c<0?(-r-mouth[0])/c:1e9,s<0?(-r-mouth[1])/s:s>0?(H+r-mouth[1])/s:1e9);
+  items.push({k,ice,p:0,T:SLOW+(FAST-SLOW)*p,sx:mouth[0]+c*d,sy:mouth[1]+s*d,x:-999,y:-999,heat:0,hot:0,need:ice?.4:KIND[k][2]});
+}
+function done(o,S){
+  o.done=true;
+  if(o.ice){score=Math.max(0,score-2);combo=0;K.tone(420,120,450,'square',.12);fx.push({s:'冰淇淋融化了！-2',x:o.x,y:o.y,a:1.3,c:'#7fd8ff'});K.snap(mouth[0],mouth[1],F.h*2.8,'我的冰淇淋！','#1552b5');return}
+  const[s,n]=KIND[o.k];score+=n;combo++;K.tone(500+combo*40,1000+combo*40,150,'triangle',.25);fx.push({s:`${s}+${n}`,x:o.x,y:o.y,a:1,c:'#ffd23f'});
+  if(o.k==='corn')for(let i=0;i<16;i++){const a=Math.random()*PI*2,z=S*(.25+Math.random()*.5);bits.push({pop:1,x:o.x,y:o.y,vx:Math.cos(a)*z,vy:Math.sin(a)*z-S*.3,a:1,L:.9,r:S*(.014+Math.random()*.012)})}
+  if(combo%5===0){fx.push({s:`连烤 ${combo} 个！`,x:K.W/2,y:K.H*.32,a:1.5,c:'#fff'});K.snap(mouth[0],mouth[1],F.h*2.8,`连烤 ${combo} 个！`,'#e0450c')}
+}
+
+// ---------- 火 ----------
+const blob=['255,250,205','255,205,50','255,120,20','215,40,15'].map(c=>{const e=document.createElement('canvas');e.width=e.height=64;const x=e.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${c},1)`);q.addColorStop(.45,`rgba(${c},.8)`);q.addColorStop(1,`rgba(${c},0)`);x.fillStyle=q;x.fillRect(0,0,64,64);return e});
+function puff(x,y,a,reach,S,r,dt){const w=a+(Math.random()-.5)*.36,L=.34+Math.random()*.16,z=reach/.42*(.8+Math.random()*.35);const q=Math.random()*Math.min(dt,.1),vx=Math.cos(w)*z,vy=Math.sin(w)*z;bits.push({x:x+vx*q,y:y+vy*q,vx,vy,a:L-q,L,r,R:S*(.07+Math.random()*.06)})}
+function flames(dt){
+  bits=bits.filter(b=>(b.a-=dt)>0);
+  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.pop)b.vy+=K.H*1.3*dt}
+  for(const b of bits)if(!b.pop)puffs(g,b,1-b.a/b.L);
+  for(const b of bits)if(b.pop){g.fillStyle='#fff6d8';g.strokeStyle='#b98a2c';g.lineWidth=1.5;g.beginPath();for(let i=0;i<4;i++){const a=i*PI/2;g.moveTo(b.x+Math.cos(a)*b.r+b.r*.7,b.y+Math.sin(a)*b.r);g.arc(b.x+Math.cos(a)*b.r,b.y+Math.sin(a)*b.r,b.r*.7,0,7)}g.stroke();g.fill()}
+}
+function puffs(c,b,p){const r=b.r+(b.R-b.r)*Math.sqrt(p),i=p<.22?0:p<.5?1:p<.8?2:3;c.globalAlpha=p>.7?(1-p)/.3:1;c.drawImage(blob[i],b.x-r,b.y-r,r*2,r*2);c.globalAlpha=1}
+
+// ---------- Jubi。图里嘴巴在 (285,357)，图大小 716x800 ----------
+function spot(W,H){const h=Math.min(H*.36,W*.42,340),x=8,y=H-h-64,k=h/800;return{x,y,h,w:h*.895,mx:x+285*k,my:y+357*k}}
+function friend(W,H,now){if(!jubi.complete)return;const J=spot(W,H),z=calm?0:fire;g.save();g.translate(J.x+J.w*.4,J.y+J.h);g.rotate(z*Math.sin(now/40)*.035);g.scale(1,1+z*.03);g.drawImage(jubi,-J.w*.4,-J.h,J.w,J.h);g.restore()}
+
+function hud(W,S){
+  const z=Math.min(54,W*.11);K.text(`${score} 分`,14,z*.8,z,'#ffd23f','#2b1238','left');
+  if(mode==='play')K.text(Math.ceil(left),W/2,z*.8,z*1.15,left<10?'#ff7a3a':'#fff','#2b1238');
+  if(best)K.text('最好 '+best,W-14,z*.7,z*.46,'#fff','#2b1238','right');
+  if(mode==='play'||mode==='try'){const w=Math.min(220,W*.4),x=W/2-w/2,y=mode==='play'?z*1.62:z*.7;g.fillStyle='#2b1238';g.beginPath();g.roundRect(x-4,y-4,w+8,20,10);g.fill();g.fillStyle='#ff5a1f';if(v>.03){g.beginPath();g.roundRect(x,y,Math.max(12,w*v),12,6);g.fill()}K.text('大声',x-12,y+7,18,'#fff','#2b1238','right')}
+}
+
+// ---------- 画食物。h 是烤了多少，0 到 1 ----------
+function draw(c,k,x,y,r,a=0,h=0){
+  c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);c.lineCap=c.lineJoin='round';
+  const mix=(A,B)=>`rgb(${A.map((n,i)=>n+(B[i]-n)*h|0)})`,ink='#2b1238';
+  const p=(d,f,w=.12)=>{const q=new Path2D(d);if(w){c.lineWidth=w*2;c.strokeStyle=ink;c.stroke(q)}if(f){c.fillStyle=f;c.fill(q)}},l=(d,s,w)=>{c.strokeStyle=s;c.lineWidth=w;c.stroke(new Path2D(d))};
+  const stick=()=>{l('M0 .3V1.75',ink,.34);l('M0 .3V1.75','#d9a45f',.15)};
+  if(k==='marsh'){stick();p('M-.72-.6Q-.72-.9 0-.9T.72-.6V.5Q.72.8 0 .8T-.72.5z',mix([255,255,255],[214,142,62]));p('M-.6-.6a.6.18 0 1 0 1.2 0a.6.18 0 1 0-1.2 0z',mix([255,238,244],[240,180,100]),0);l('M-.25 0v.12M.25 0v.12M-.15.32Q0 .45.15.32',ink,.1)}
+  if(k==='satay'){stick();for(const Y of[.62,0,-.62]){p(`M-.62 ${Y}q0-.36.3-.34h.62q.34 0 .34.32t-.32.34h-.6q-.34 0-.34-.32z`,mix([255,150,140],[140,66,22]));l(`M-.3 ${Y-.12}h.35`,mix([255,205,198],[225,140,60]),.1)}l('M0-1V-1.25','#d9a45f',.14)}
+  if(k==='corn'){p('M0-1.2C.55-1.1.66-.3.55.7Q0 1.05-.55.7C-.66-.3-.55-1.1 0-1.2z',mix([255,214,50],[225,140,20]));c.fillStyle=mix([255,240,150],[255,190,70]);for(let Y=-4;Y<3;Y++)for(let X=-1;X<2;X++){c.beginPath();c.arc(X*.3,Y*.24+.05,.09,0,7);c.fill()}p('M0 1.3Q-1-.1-.85-.35-.3.2 0 1.3zM0 1.3Q1-.1.85-.35.3.2 0 1.3z','#4fa83a')}
+  if(k==='ice'){p('M-.55.1H.55L0 1.5z','#e2a14e');l('M-.3.35.2 1M.3.35-.2 1','#a86a22',.07);c.save();c.translate(0,.15);c.scale(1+h*.35,1-h*.6);p('M-.8.05Q-.85-.4-.5-.5-.55-1.2 0-1.25.55-1.2.5-.5.85-.4.8.05.5.3.27.1 0 .35-.27.1-.5.3-.8.05z','#8fe0ff');p('M-.5-.5Q-.55-1.2 0-1.25.55-1.2.5-.5.25-.3 0-.48-.25-.3-.5-.5z','#ff9ec7',0);l('M-.22-.15v.02M.22-.15v.02',ink,.16);c.restore();if(h>.2)l('M-.5.3v.5M.45.3v.7','#8fe0ff',.14);p('M-.17-1.2a.17.17 0 1 0 .34 0a.17.17 0 1 0-.34 0z','#d81f33',.08)}
+  c.restore();
+}
+
+// ---------- 首页的画 ----------
+{const c=document.getElementById('hero').getContext('2d'),d=()=>{c.clearRect(0,0,900,740);
+  const q=c.createRadialGradient(450,370,60,450,370,370);q.addColorStop(0,'#a03fb5');q.addColorStop(1,'#a03fb500');c.fillStyle=q;c.fillRect(0,0,900,740);
+  c.drawImage(jubi,0,45,609,680);let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,x0=243,y0=350,L=[];
+  for(let i=0;i<340;i++){const p=R(),w=(R()-.5)*.5-.12,D=540*p;L.push([p,x0+Math.cos(w)*D,y0+Math.sin(w)*D])}
+  L.sort((a,b)=>b[0]-a[0]).forEach(([p,x,y])=>puffs(c,{x,y,r:22,R:95},p*.93));
+  draw(c,'marsh',700,115,68,.3,.6);draw(c,'corn',810,310,66,-.35,.4);draw(c,'satay',690,560,64,.4,.7);draw(c,'ice',835,580,56,.15)};
+ jubi.complete&&jubi.naturalWidth?d():jubi.onload=d}
+self.__s=()=>({mode,score,left:left|0,fire,db:db|0,base:base|0,v,open:F?.open,items:items.length});
+}
+</script>
+</body>
+</html>

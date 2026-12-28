@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>全身闪躲</title>
+<meta name="claude:search" content="全身闪躲：用镜头玩的全身运动小游戏。小丑 Jubi 丢蛋糕过来，看口令蹲下、跳起来或闪到一边，被打中就满脸奶油。三条命，越来越快，也有不用跳的玩法。Full body dodge game with webcam pose tracking, pie in the face.">
+<meta name="description" content="小丑 Jubi 丢蛋糕过来，快蹲、快跳、快闪！用镜头玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<link rel="stylesheet" href="../kit/kit.css">
+<style>:root{--bg:#12a594;--go:#ffd23f;--go2:#b98a00;--text:#08302b}.go{color:#2b1238}#save{color:#fff}#say{top:auto;bottom:74px;translate:none}#end,#home{color:#062a26}</style>
+</head>
+<body>
+<main id="home">
+  <div id="art"><canvas id="hero" width="900" height="740" role="img" aria-label="小丑 Jubi 丢出三个奶油蛋糕"></canvas></div>
+  <section>
+    <h1>全身闪躲</h1>
+    <p>小丑 Jubi 丢蛋糕过来了！看口令，<b>蹲下、跳起来，或者闪到一边</b>。被打中就满脸奶油，一共 3 条命。</p>
+    <p>离镜头 2 到 3 步，让镜头看到你的头到大腿。旁边清空，地上不要滑。</p>
+    <div id="opts"></div>
+    <p id="err" role="alert" hidden></p>
+    <small>画面只留在你的机器里，不会上传。第一次要下载约 12 MB。</small>
+  </section>
+</main>
+<script src="../kit/zone.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+{
+// ================= 想改，就改这里 =================
+const LIVES=3;               // 几条命
+const SLOW=2.5,FAST=1.25;    // 蛋糕飞过来要几秒：开始时、最快时
+const HARD=30;               // 闪过几个以后就是最快
+const DUCK=.34;              // 要蹲多低，越小越容易
+const JUMP=.13;              // 要跳多高，越小越容易
+const SIDE=.45;              // 要闪多远，越小越容易
+const OUCH=['我的脸！','好甜啊！','奶油大餐！','来不及了！'];
+// ==================================================
+const CUE={duck:'蹲下！',jump:'跳！',left:'闪左边！',right:'闪右边！'};
+const jubi=K.img('../jubi.png'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,PI=Math.PI;
+let mode='',t=0,score=0,life=0,best=0,B=null,at=0,Z=null,still=0,ox=0,A=null,rest=0,cream=[],fx=[],calmJump=false,lastK='',throwT=0;
+try{best=+localStorage.getItem('duoshan-best')||0}catch(e){}
+
+K.run({name:'全身闪躲',file:'duoshan',track:'body',opts:[[1,'开始！'],[2,'不用跳的玩法']],
+  start(k){calmJump=k===2;mode='seek';t=still=score=0;life=LIVES;B=Z=A=null;cream=[];fx=[]},off(){mode=''},
+  found(L,now){const f=L[0];if(!f||Math.min(f.see(11),f.see(12),f.see(23),f.see(24))<.5)return;const m=(a,b)=>{const p=f.q(a),q=f.q(b);return[(p[0]+q[0])/2,(p[1]+q[1])/2]},s=m(11,12),h=m(23,24);
+    B={s,h,n:f.q(0),L:Math.hypot(s[0]-h[0],s[1]-h[1]),e:Math.max(20,Math.hypot(f.q(11)[0]-f.q(12)[0],f.q(11)[1]-f.q(12)[1])*.36,Math.hypot(f.q(7)[0]-f.q(8)[0],f.q(7)[1]-f.q(8)[1])*.75)};at=now},
+  tick(dt,now){
+    const W=K.W,H=K.H,S=Math.min(W,H),here=B&&now-at<700;t+=dt;throwT-=dt;
+    if(mode==='seek'){
+      let m='';if(!here)m='让镜头看到你的头到大腿';else if(B.L>H*.34)m='退后一点';else if(B.L<H*.09)m='靠近一点';else if(B.s[1]<H*.2)m='镜头抬高一点，或退后一点';else if(Math.abs(B.h[0]-W/2)>W*.22)m='站到中间来';
+      if(m){still=0;Z=null}else{m='站好不要动……';
+        if(!Z||Math.abs(B.s[1]-Z.s)>Z.L*.12||Math.abs(B.h[0]-Z.x)>Z.L*.15){Z={s:B.s[1],h:B.h[1],x:B.h[0],L:B.L};still=0}
+        still+=dt;const k=Math.min(1,dt*4);Z.s+=(B.s[1]-Z.s)*k;Z.h+=(B.h[1]-Z.h)*k;Z.x+=(B.h[0]-Z.x)*k;Z.L+=(B.L-Z.L)*k;
+        if(still>1.6){mode='play';rest=1.1;ox=Z.x;m='';K.speak('来了！');fx.push({s:'来了！',x:W/2,y:H*.35,a:1.1,c:'#ffd23f'})}}
+      K.say(m);
+    }else if(mode==='play'){
+      K.say(here?'':'站回镜头前面');
+      if(here){
+        const d=(B.s[1]-Z.s)/Z.L,j=(Z.h-B.h[1])/Z.L,js=(Z.s-B.s[1])/Z.L;
+        if(A){A.p+=dt/A.T;
+          const ok=A.k==='duck'?d>DUCK:A.k==='jump'?j>JUMP&&js>JUMP*.8:A.k==='left'?(A.x0-B.h[0])/Z.L>SIDE:(B.h[0]-A.x0)/Z.L>SIDE,left=(A.p-1)*A.T;
+          if(left>-.15&&ok)A.ok=true;           // 蛋糕到的那一下前后都算，跳起来的时间很短
+          if(left>.28||(left>0&&A.ok))judge(W,H,S)
+        }else{
+          // 站好的时候，慢慢跟着人调整，走前走后也不怕
+          if(Math.abs(d)<.12){const k=dt*.8;Z.s+=(B.s[1]-Z.s)*k;Z.h+=(B.h[1]-Z.h)*k;Z.L+=(B.L-Z.L)*k}
+          if((rest-=dt)<0&&d<.18)next(W)}
+      }
+    }else if(mode==='over'&&t>1.6){const top=score>best;if(top){best=score;try{localStorage.setItem('duoshan-best',score)}catch(e){}}K.finish(`闪过 ${score} 个蛋糕！${top&&score?'新纪录！':''}`,score>4);return}
+    if(A)danger(W,H);
+    friend(W,H,S,now);if(A)cakes(W,H,S);
+    if(B)for(const c of cream){c.a-=dt;splat(B.n[0],B.n[1],B.e*2.1,c)}cream=cream.filter(c=>c.a>0);
+    if(A){const z=S*(.13+.012*Math.sin(now/60)*(calm?0:1)),y=W>H?S*.1:S*.3,w=CUE[A.k].length*S*.065;K.fit(CUE[A.k],W/2,y,z,W*.6,'#ffd23f','#2b1238');for(const e of[-1,1])arrow(A.k,W/2+e*(Math.min(w,W*.3)+S*.07),y,S*.05)}
+    for(const q of fx){if(!q.on){q.on=1;continue}q.a-=dt;q.y-=40*dt;K.g.globalAlpha=K.cl(q.a*2,0);K.fit(q.s,q.x,q.y,S*.12,W*.9,q.c,'#2b1238');K.g.globalAlpha=1}fx=fx.filter(q=>q.a>0);
+    if(mode!=='seek'){const z=Math.min(56,W*.12);K.text(`${score}`,16,z*.8,z,'#ffd23f','#2b1238','left');for(let i=0;i<LIVES;i++){g.globalAlpha=i<life?1:.3;pie(W-z*.55-i*z*.85,z*.75,z*.36,0);g.globalAlpha=1}if(best)K.text('最好 '+best,16,z*1.65,z*.42,'#fff','#2b1238','left')}
+  }});
+const g=K.g;
+function next(W){
+  const o=(B.h[0]-ox)/Z.L,sides=o>.3?['left']:o<-.3?['right']:['left','right'],L=['duck',calmJump?'duck':'jump',sides[Math.random()*sides.length|0],sides[Math.random()*sides.length|0]].filter(k=>k!==lastK);
+  const k=L[Math.random()*L.length|0]||'duck',p=Math.min(1,score/HARD);lastK=k;
+  A={k,p:0,T:SLOW+(FAST-SLOW)*p,x0:B.h[0],ok:false};throwT=.35;K.speak(CUE[k],1.4,1.35);K.tone(300,700,200,'sine',.2);
+}
+function judge(W,H,S){
+  if(A.ok){score++;K.tone(600,1200,140,'triangle',.25);fx.push({s:score%10?'闪过！':`闪过 ${score} 个！`,x:W/2,y:H*.8,a:.8,c:'#fff'});if(score%10===0)K.speak('太快了吧！')}
+  else{life--;cream.push({a:mode==='play'&&life?2:9,s:Math.random()*9});K.noise(260,.6,0,900);K.tone(300,70,260,'sine',.3);const o=OUCH[Math.random()*4|0];fx.push({s:o,x:W/2,y:H*.8,a:1.2,c:'#ff9ec7'});K.snap(B.n[0],B.n[1]+B.e*.6,B.e*8,o,'#0b7f70');K.speak(o,1.6,1.2)}
+  rest=.75-.35*Math.min(1,score/HARD);A=null;
+  if(life<=0){mode='over';t=0;K.say('')}
+}
+// 蛋糕会打到的地方，先变红
+function zoneOf(W,H){const y=Math.min(Z.s,H),foot=Math.min(H*.95,Z.h+Z.L*1.5);return A.k==='duck'?[0,Math.max(0,y-Z.L*1.1),W,Z.L*1.15]:A.k==='jump'?[0,foot-Z.L*.35,W,H]:A.k==='left'?[A.x0-Z.L*.35,0,W,H]:[0,0,A.x0+Z.L*.35,H]}
+function danger(W,H){const[x,y,w,h]=zoneOf(W,H);g.fillStyle=`rgba(216,31,51,${.12+.22*Math.min(1,A.p)})`;g.fillRect(x,y,w,h)}
+function targets(W,H){const y=Z.s-Z.L*.45,foot=Math.min(H*.93,Z.h+Z.L*1.6),d=Z.L*1.15,m=Z.s+Z.L*.3;
+  return A.k==='duck'?[-1,0,1].map(i=>[A.x0+i*d,y]):A.k==='jump'?[-1,0,1].map(i=>[A.x0+i*d,foot]):[0,1,2].map(i=>[A.x0+(A.k==='left'?1:-1)*(i%2?d*.95:0),m+(i===1?0:i?Z.L*.75:-Z.L*.75)])}
+const home=(W,H)=>{const h=Math.min(H*.27,W*.38,280),x=W-h*.95-4,y=Math.min(H*.16,90);return{x,y,h}};
+function friend(W,H,S,now){if(!jubi.complete)return;const J=home(W,H),k=throwT>0&&!calm?Math.sin(throwT/.35*PI):0;g.save();g.translate(J.x+J.h*.36,J.y+J.h);g.rotate(-k*.22);g.scale(1,1+k*.06);g.drawImage(jubi,-J.h*.36,-J.h,J.h*.895,J.h);g.restore()}
+function cakes(W,H,S){const J=home(W,H),p=Math.min(1.12,A.p),e=p*p*.6+p*.4;targets(W,H).forEach(([x,y],i)=>{const X=J.x+J.h*.75,Y=J.y+J.h*.4;pie(X+(x-X)*e,Y+(y-Y)*e-Math.sin(Math.min(1,p)*PI)*S*.1,Math.max(8,Z.L*.5*(.22+.78*e)),p*7+i)})}
+function arrow(k,x,y,r){g.save();g.translate(x,y);g.rotate({duck:0,jump:PI,left:PI/2,right:-PI/2}[k]);const p=new Path2D(`M${-r*.35} ${-r}h${r*.7}v${r}h${r*.5}L0 ${r}L${-r*.85} 0h${r*.5}z`);g.lineJoin='round';g.lineWidth=r*.3;g.strokeStyle='#2b1238';g.stroke(p);g.fillStyle='#ffd23f';g.fill(p);g.restore()}
+
+// ---------- 画奶油蛋糕 ----------
+function pie(x,y,r,a=0,c=K.g){c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);const o=(f,X,Y,R)=>{c.fillStyle=f;c.beginPath();c.arc(X,Y,R,0,7);c.fill()};
+  o('#2b1238',0,0,1.1);o('#d98f3f',0,0,1);for(let i=0;i<14;i++)o(i%2?'#efb566':'#c9782c',Math.cos(i*PI/7)*.88,Math.sin(i*PI/7)*.88,.14);
+  for(let i=0;i<8;i++)o('#ffe3ee',Math.cos(i*PI/4)*.5,Math.sin(i*PI/4)*.5,.3);o('#fff',0,0,.58);c.strokeStyle='#ffc4d9';c.lineWidth=.09;c.lineCap='round';c.beginPath();for(let i=0;i<30;i++){const q=i*.42,R=.08+i*.014;c.lineTo(Math.cos(q)*R,Math.sin(q)*R)}c.stroke();o('#2b1238',0,0,.27);o('#d81f33',0,0,.2);o('#ff9aa5',-.07,-.07,.06);c.restore()}
+function splat(x,y,r,q){g.save();g.globalAlpha=Math.min(1,q.a*2);g.translate(x,y);const o=(f,X,Y,R)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,R,0,7);g.fill()};
+  for(const[f,k]of[['#ff9ec7',1.07],['#fff',1]]){for(let i=0;i<13;i++){const a=i*PI*2/13+q.s,z=.72+.28*Math.sin(i*5.3+q.s);o(f,Math.cos(a)*r*z*.8,Math.sin(a)*r*z*.8,r*.27*k)}o(f,0,0,r*.74*k)}
+  for(let i=0;i<4;i++)o('#fff',(i-1.5)*r*.4,r*(.85+.3*Math.sin(i*4+q.s)+(q.a<3?(2-Math.min(2,q.a))*.25:.3)),r*.14);
+  for(const e of[-1,1]){o('#2b1238',e*r*.27,-r*.12,r*.13);o('#fff',e*r*.27+r*.04,-r*.16,r*.045)}o('#d81f33',r*.1,-r*.72,r*.15);g.restore()}
+
+// ---------- 首页的画 ----------
+{const c=document.getElementById('hero').getContext('2d'),d=()=>{c.clearRect(0,0,900,740);c.strokeStyle='#0c8375';c.lineWidth=16;c.lineCap='round';for(const[x,y,l]of[[585,120,95],[520,330,150],[555,590,110]])for(const i of[-1,0,1]){c.beginPath();c.moveTo(x-l*.3,y+i*44);c.lineTo(x-l*.3+l*(i?.7:1),y+i*44);c.stroke()}
+  c.drawImage(jubi,10,60,591,660);pie(740,125,95,.4,c);pie(765,365,125,1.6,c);pie(745,615,100,2.6,c)};
+ jubi.complete&&jubi.naturalWidth?d():jubi.onload=d}
+self.__s=()=>({mode,score,life,A:A&&{k:A.k,p:A.p,ok:A.ok},here:!!B,say:document.getElementById('say').innerText});
+}
+</script>
+</body>
+</html>

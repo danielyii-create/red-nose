@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>百人尖叫大比拼</title>
+<meta name="claude:search" content="百人尖叫大比拼：用麦克风玩的现场团队游戏。红队和蓝队轮流大喊五秒，两支巨型温度计比谁大声，三回合定胜负，小丑 Jubi 当裁判。红蓝对半的大屏幕画面，适合活动和派对。Scream contest, loudness meter, crowd party game.">
+<meta name="description" content="两队轮流大喊，看哪一队最大声！用麦克风玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1238;--red:#d81f33;--blue:#1552b5;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:var(--sun);font:500 17px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,.big,.score{font-family:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}[hidden]{display:none!important}
+button,input{font:inherit;color:inherit;min-height:46px}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#arena{height:100dvh;min-height:540px;display:grid;grid-template:minmax(0,1fr)/1fr minmax(320px,1.15fr) 1fr;grid-template-areas:"a m b"}
+.team{position:relative;overflow:hidden;display:grid;grid-template-rows:auto minmax(150px,1fr) auto;justify-items:center;gap:1.6vh;padding:3vh 14px 2.5vh;color:#fff;transition:filter .3s}
+#a{grid-area:a;background:var(--red)}#b{grid-area:b;background:var(--blue)}
+.team::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#ffffff2e 0 10deg,#0000 10deg 20deg);opacity:calc(.25 + var(--v,0)*.75)}
+.team>*{position:relative}
+.team.off{filter:brightness(.5)}
+.team h2{margin:0;font-size:clamp(20px,3vw,46px);font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.tube{width:clamp(56px,8vw,120px);height:100%;border:6px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+.fill{position:absolute;inset:0;background:linear-gradient(0deg,#ffb400,#ffd23f 55%,#ff5a1f);clip-path:inset(calc(100% - var(--v,0)*100%) 0 0 0)}
+.peak{position:absolute;left:0;right:0;height:6px;background:var(--ink);bottom:calc(var(--p,0)*97%)}
+.score{font-size:clamp(44px,8vw,120px);min-height:1.08em;text-align:center}
+.wins{display:flex;justify-content:center;gap:8px;height:26px}.wins i{width:26px;height:26px;border-radius:50%;border:4px solid #fff}.wins i.on{background:var(--sun)}
+#mid{grid-area:m;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;padding:3vh 18px 14px;text-align:center;justify-items:center}
+h1{font-size:clamp(38px,3.9vw,84px)}
+.big{font-size:clamp(34px,5vw,80px)}
+#sub{font-size:clamp(16px,1.5vw,24px)}
+#top{display:grid;gap:8px;position:relative;z-index:1}
+#jubi{height:100%;min-height:0;max-height:56vh;max-width:100%;object-fit:contain;transform-origin:50% 100%}
+#jubi.win{animation:hop .5s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-6%) rotate(4deg)}}
+#go{border:0;border-radius:18px;background:var(--ink);color:#fff;font-size:clamp(21px,2vw,32px);font-weight:900;padding:14px 30px;box-shadow:0 6px 0 #0006}
+#go:active{transform:translateY(4px);box-shadow:none}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+#names label{font-size:15px;font-weight:900;text-align:start}
+#names input{width:100%;font-size:18px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:0 12px}
+#act{display:grid;gap:12px;justify-items:center;width:100%}
+#err{background:#fff;border-radius:14px;padding:10px 14px;text-align:start}
+#tools{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;font-size:15px}
+#tools button{border:0;background:none;text-decoration:underline;padding:0 6px}
+#live::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);margin-inline-end:6px}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:760px){
+ #arena{grid-template:auto minmax(0,1fr)/1fr 1fr;grid-template-areas:"m m" "a b";height:auto;min-height:100dvh}
+ #mid{padding:16px 16px 12px;grid-template-rows:auto auto auto auto}
+ #jubi{height:23vh}.team{padding:14px 8px}
+ .home .team{display:none}.home #jubi{height:36vh}.home{grid-template:1fr/1fr 1fr!important;grid-template-areas:"m m"!important}
+}
+</style>
+<main id="arena" class="home">
+  <section class="team" id="a" style="--v:.62;--p:.7"><h2></h2><div class="tube"><div class="fill"></div><div class="peak"></div></div><div><div class="score"></div><div class="wins"></div></div></section>
+  <section id="mid">
+    <div id="top" aria-live="polite"><h1 id="say">百人尖叫大比拼</h1><p id="sub">两队轮流大喊 5 秒，三回合，看哪一队最大声！</p></div>
+    <img id="jubi" src="../jubi.png" alt="小丑 Jubi 拿着气球狗">
+    <div id="act">
+      <div id="names"><label for="na">左边队名<input id="na" maxlength="10" value="红队"></label><label for="nb">右边队名<input id="nb" maxlength="10" value="蓝队"></label></div>
+      <p id="err" role="alert" hidden></p>
+      <button id="go">开始比赛</button>
+    </div>
+    <div id="tools"><span id="live" hidden>麦克风开着</span><span id="note">声音只用来量大小，不录音、不上传</span><button id="full">全屏</button><button id="again" hidden>重新开始</button></div>
+  </section>
+  <section class="team" id="b" style="--v:.86;--p:.92"><h2></h2><div class="tube"><div class="fill"></div><div class="peak"></div></div><div><div class="score"></div><div class="wins"></div></div></section>
+</main>
+<canvas id="conf"></canvas>
+<script>
+{
+// ================= 想改，就改这里 =================
+const ROUNDS=3;      // 几回合
+const SHOUT=5;       // 每队喊几秒
+const QUIET=3;       // 开始前安静几秒，用来量现场吵闹声
+const LOUDEST=-6;    // 满分的音量（分贝）。大家太容易 100 分就调高到 -3；太难就调低到 -12
+// ==================================================
+const $=i=>document.getElementById(i),T=[$('a'),$('b')],q=(t,s)=>T[t].querySelector(s);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ac,an,buf,stream,mode='home',t=0,last=0,base=-60,sum=0,n=0,clip=0,lvl=0,peak=0,beep=0;
+let round=0,turn=0,score=[0,0],wins=[0,0],total=[0,0],bits=[];
+const names=[$('na'),$('nb')],team=i=>names[i].value.trim()||['红队','蓝队'][i];
+try{names.forEach((e,i)=>{const s=localStorage.getItem('scream-name'+i);if(s)e.value=s})}catch{}
+const label=()=>T.forEach((_,i)=>q(i,'h2').textContent=team(i));
+names.forEach((e,i)=>e.oninput=()=>{label();try{localStorage.setItem('scream-name'+i,e.value)}catch{}});label();
+
+const say=(big,sub='')=>{$('say').textContent=big;$('sub').textContent=sub};
+const btn=s=>{$('go').hidden=!s;if(s){$('go').textContent=s;$('go').focus({preventScroll:true})}};
+const warn=s=>{$('err').hidden=!s;$('err').textContent=s||''};
+const bar=(i,v,p)=>{T[i].style.setProperty('--v',v);T[i].style.setProperty('--p',p)};
+const light=i=>T.forEach((e,k)=>e.classList.toggle('off',i>=0&&k!==i));
+const dots=()=>T.forEach((_,i)=>q(i,'.wins').innerHTML=Array.from({length:ROUNDS},(_,k)=>`<i class="${k<wins[i]?'on':''}"></i>`).join(''));
+function tone(f,ms,at=0,v=.2){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+ms/1000);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+ms/1000)}
+const tune=a=>a.forEach((f,i)=>tone(f,260,i*.14));
+
+function reset(){round=turn=0;wins=[0,0];total=[0,0];score=[0,0];bits=[];$('jubi').className='';T.forEach((_,i)=>{bar(i,0,0);q(i,'.score').textContent=''});dots()}
+async function begin(){
+  warn('');
+  const A=window.AudioContext||window.webkitAudioContext;ac=ac||new A();ac.resume();
+  if(!navigator.mediaDevices?.getUserMedia)return warn('这个浏览器不能用麦克风。请用电脑的 Chrome 打开。');
+  $('go').disabled=true;
+  try{
+    // 关掉自动调音量，不然小声会被放大，比赛就不公平
+    stream=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:false,noiseSuppression:false,echoCancellation:false}});
+  }catch(e){
+    return warn(e.name==='NotFoundError'?'找不到麦克风。请插上麦克风，再按一次开始。':'还没有麦克风的权限。如果你刚按了「允许」，再按一次开始就可以；没有出现询问的话，请用电脑的 Chrome 打开。');
+  }finally{$('go').disabled=false}
+  await ac.resume();
+  an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(2048);ac.createMediaStreamSource(stream).connect(an);
+  stream.getTracks()[0].onended=()=>{if(mode!=='home'){home();warn('麦克风断了。检查接线后，再按一次开始。')}};
+  $('arena').className='';$('names').hidden=$('note').hidden=true;$('live').hidden=$('again').hidden=false;
+  reset();quiet();
+}
+function quiet(){mode='quiet';t=sum=n=0;light(-1);btn('');say('嘘……请安静','正在量现场的声音')}
+function ready(){mode='ready';bar(turn,0,0);light(turn);q(turn,'.score').textContent='';say(`${team(turn)}，准备！`,`第 ${round+1} 回合，共 ${ROUNDS} 回合`);btn(`${team(turn)}开始`)}
+function home(){mode='home';stream?.getTracks().forEach(k=>{k.onended=null;k.stop()});stream=an=null;reset();$('arena').className='home';light(-1);bar(0,.62,.7);bar(1,.86,.92);dots();
+  $('names').hidden=$('note').hidden=false;$('live').hidden=$('again').hidden=true;say('百人尖叫大比拼',`两队轮流大喊 ${SHOUT} 秒，${ROUNDS} 回合，看哪一队最大声！`);warn('');btn('开始比赛')}
+const first=()=>round%2;   // 每回合换另一队先喊
+function endShout(){
+  const s=score[turn]=n?Math.round(sum/n*1000)/10:0;total[turn]+=s;bar(turn,s/100,peak);q(turn,'.score').textContent=s.toFixed(1);
+  warn(clip/n>.2?'声音太大，麦克风爆了。把麦克风拿远一点，分数会更准。':'');
+  tune([523,659]);
+  if(turn===first()){mode='between';t=0;say(`${s.toFixed(1)} 分！`,`轮到${team(1-turn)}`);return}
+  light(-1);const d=score[0]-score[1],w=d>0?0:1;
+  if(d){wins[w]++;dots();light(w)}
+  mode='result';round++;
+  say(d?`${team(w)}赢这回合！`:'一样大声！',`${score[0].toFixed(1)} 比 ${score[1].toFixed(1)}`);
+  btn(round<ROUNDS?'下一回合':'看谁是冠军');
+}
+function finish(){
+  mode='end';const d=wins[0]-wins[1]||Math.round((total[0]-total[1])*10),w=d>0?0:1,av=total.map(x=>(x/ROUNDS).toFixed(1));
+  T.forEach((_,i)=>{q(i,'.score').textContent=av[i];bar(i,av[i]/100,av[i]/100)});
+  if(d){light(w);say(`${team(w)}是冠军！`,wins[0]===wins[1]?`回合打平，平均分 ${av[0]} 比 ${av[1]}`:`赢了 ${wins[w]} 回合。下面是平均分`)}else{light(-1);say('两队都是冠军！','分数完全一样')}
+  $('jubi').className='win';tune([523,659,784,1047,784,1047]);boom(d?w:-1);btn('再玩一次');
+}
+function boom(w){if(calm)return;const c=['#ffd23f','#fff',w===1?'#6fb0ff':'#ff6b7a','#2b1238'];for(let i=0;i<220;i++)bits.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:Math.random()*80-40,vy:160+Math.random()*220,r:Math.random()*6,s:8+Math.random()*12,c:c[i%4]})}
+
+$('go').onclick=()=>{
+  if(mode==='home')begin();
+  else if(mode==='ready'){mode='count';t=0;beep=0;btn('')}
+  else if(mode==='result'){warn('');if(round<ROUNDS){turn=first();T.forEach((_,i)=>{bar(i,0,0);q(i,'.score').textContent=''});ready()}else finish()}
+  else if(mode==='end'){reset();quiet()}
+};
+$('again').onclick=home;
+$('full').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
+$('full').hidden=!document.documentElement.requestFullscreen;
+
+const cv=$('conf'),g=cv.getContext('2d');
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;
+  let db=-90,v=0;
+  if(an){an.getFloatTimeDomainData(buf);let s=0,m=0;for(const x of buf){s+=x*x;m=Math.max(m,Math.abs(x))}db=Math.max(-90,10*Math.log10(s/buf.length+1e-9));v=Math.min(1,Math.max(0,(db-base)/(LOUDEST-base)));if(mode==='shout'&&m>.985)clip+=dt}
+  lvl+=(v-lvl)*Math.min(1,dt*14);
+  if(mode==='quiet'){if(t>.6){sum+=db*dt;n+=dt}
+    if(t>QUIET+.6){base=Math.min(-22,Math.max(-70,sum/n+3));warn(sum/n>-32?'现场很吵，分数会比较接近。先关掉音乐，再按「重新开始」会更准。':'');turn=first();ready()}}
+  else if(mode==='count'){const k=Math.floor(t/.8);if(k<3){if(k>=beep){beep=k+1;say(String(3-k),'深呼吸……');tone(440,160)}}
+    else{mode='shout';t=sum=n=clip=peak=lvl=0;say('喊！')}}
+  else if(mode==='shout'){
+    if(t>.25){sum+=v*dt;n+=dt}   // 头 0.25 秒不算，给大家反应
+    peak=Math.max(peak,lvl);bar(turn,lvl,peak);q(turn,'.score').textContent=Math.round(lvl*100);
+    $('sub').textContent=`还有 ${Math.max(1,Math.ceil(SHOUT+.25-t))} 秒`;
+    if(!calm)$('jubi').style.transform=`scale(${.88+lvl*.12}) rotate(${Math.sin(now/35)*lvl*4}deg)`;
+    if(t>=SHOUT+.25){$('jubi').style.transform='';endShout()}}
+  else if(mode==='between'&&t>2.2){turn=1-turn;warn('');ready()}
+  if(bits.length||cv.dirty){const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}g.clearRect(0,0,W,H);cv.dirty=bits.length;
+    bits=bits.filter(b=>b.y<H+30);for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=dt*5;g.save();g.translate(b.x,b.y);g.rotate(b.r);g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/4,b.s,b.s/2*Math.abs(Math.cos(b.r))+2);g.restore()}}
+}
+dots();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -56,6 +56,7 @@ function found(kind,res){
   let L;
   if(kind==='face')L=zone.fix(res.multiFaceLandmarks).map(m=>{const q=at(m),t=q(10),c=q(152),A=q(263),B=q(33),e=q(168);
     return{f:raw(m),q,x:(t[0]+c[0])/2,y:(t[1]+c[1])/2,h:Math.hypot(t[0]-c[0],t[1]-c[1]),n:q(4),eye:[(A[0]+B[0])/2,(A[1]+B[1])/2],E:Math.hypot(A[0]-B[0],A[1]-B[1]),tilt:Math.atan2(B[1]-A[1],B[0]-A[0]),mouth:[(q(13)[0]+q(14)[0])/2,(q(13)[1]+q(14)[1])/2]}});
+  else if(kind==='body')L=res.poseLandmarks?[{q:at(res.poseLandmarks),see:i=>res.poseLandmarks[i].visibility??1,x:0}]:[];
   else L=(res.multiHandLandmarks||[]).filter(m=>m&&m.length>20).map(m=>{const q=at(m);return{q,x:q(9)[0],y:q(9)[1],tip:q(8),size:Math.hypot(q(0)[0]-q(9)[0],q(0)[1]-q(9)[1])}});
   G.found(L.sort((a,b)=>a.x-b.x),performance.now());
 }
@@ -65,17 +66,17 @@ function match(P,L,now,far=.4){const pairs=P.flatMap(p=>L.map(f=>({p,f,d:p.f?Mat
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const net=kind=>nets[kind]??=load(kind).catch(e=>{nets[kind]=null;throw e});
 async function load(kind){
-  const base=kind==='face'?HERE+'../cny/face/':HERE+'hands/',C=kind==='face'?'FaceMesh':'Hands';
-  if(!window[C])await script(base+(kind==='face'?'face_mesh.js':'hands.js'));
+  const body=kind==='body',base=kind==='face'?HERE+'../cny/face/':HERE+(body?'pose/':'hands/'),C=kind==='face'?'FaceMesh':body?'Pose':'Hands';
+  if(!window[C])await script(base+(kind==='face'?'face_mesh.js':body?'pose.js':'hands.js'));
   const m=new window[C]({locateFile:f=>base+f});m.onResults(r=>found(kind,r));
-  m.setOptions(kind==='face'?{maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5}:{maxNumHands:1,modelComplexity:0,minDetectionConfidence:.5,minTrackingConfidence:.4});
+  m.setOptions(kind==='face'?{maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.4,minTrackingConfidence:.5}:body?{modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5}:{maxNumHands:1,modelComplexity:0,minDetectionConfidence:.5,minTrackingConfidence:.4});
   await m.initialize();return m;
 }
 const zone=Zone(),inp=document.createElement('canvas'),ix=inp.getContext('2d');
 // 找越多人（手）越慢，所以每个游戏用 K.limit(几个) 只找需要的数目
 const limit=k=>want=k;
 async function watch(m){const me=stream;let has=0;bad=0;zone.reset();lastGood=performance.now();while(stream&&stream===me){if(v.readyState>=2&&view.w)try{
-    if(want!==has){has=want;m.setOptions(G.track==='face'?{maxNumFaces:has}:{maxNumHands:has})}
+    if(want!==has&&G.track!=='body'){has=want;m.setOptions(G.track==='face'?{maxNumFaces:has}:{maxNumHands:has})}
     const k=Math.max(view.w/v.videoWidth,view.h/v.videoHeight),w=view.w/k,h=view.h/k,z=Math.min(1,640/Math.max(w,h)),a=Math.round(w*z),b=Math.round(h*z);
     if(G.track==='face')zone.grab(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,inp,ix);
     else{if(inp.width!==a||inp.height!==b){inp.width=a;inp.height=b}ix.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,a,b)}await m.send({image:inp})}catch(e){bad++}
@@ -115,8 +116,8 @@ const fail=t=>{leave();$('err').textContent=t;$('err').hidden=false};
 async function start(k){
   n=k;want=1;$('err').hidden=true;const B=document.querySelectorAll('[data-n]');B.forEach(b=>b.disabled=true);let oops='';
   try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});v.srcObject=stream;await v.play()}
-  catch(e){stop();oops='镜头没有打开。请允许使用镜头，再按一次。如果是在 WhatsApp 或 Facebook 里打开，请改用 Chrome 或 Safari。'}
+  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:G.mic?{echoCancellation:true,autoGainControl:false,noiseSuppression:false}:false});G.listen?.(stream,ac);v.srcObject=stream;await v.play()}
+  catch(e){stop();oops=(G.mic?'镜头或麦克风没有打开。两个都要按「允许」，然后再按一次开始。':'镜头没有打开。请允许使用镜头，再按一次。')+'如果是在 WhatsApp 或 Facebook 里打开，请改用 Chrome 或 Safari。'}
   B.forEach(b=>b.disabled=false);
   if(!oops){shots=[];queue=[];ready=false;sayNow=null;show('play');size();G.start(n);last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
     const me=stream;try{const m=await net(G.track);if(stream===me)watch(m)}catch(e){if(stream===me)oops='认脸认手的工具载入失败。请检查网络，再试一次。'}}
