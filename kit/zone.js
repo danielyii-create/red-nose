@@ -9,7 +9,8 @@ function Zone(){
     reset(){i=miss=most=less=0},
     grab(v,x,y,w,h,c,g,max=640){const L=list(w,h);z=L[i%L.length];const W=w*z[2],H=h*z[3],k=Math.min(1,max/Math.max(W,H)),a=Math.round(W*k),b=Math.round(H*k);
       if(c.width!==a||c.height!==b){c.width=a;c.height=b}g.drawImage(v,x+w*z[0],y+h*z[1],W,H,0,0,a,b)},
-    fix(F){F=F||[];const n=F.length,now=performance.now();
+    fix(F){F=(F||[]).filter(m=>m&&m.length>=468); // 人多时偶尔会来一张空的脸，丢掉
+      const n=F.length,now=performance.now();
       if(n>=most){most=n;less=now}
       if(n){miss=0;if(n<most&&now-less>1200){i++;less=now;most--}}else if(++miss>3){i++;miss=0;less=now}
       // 画布左右没有反过来，所以直接换算

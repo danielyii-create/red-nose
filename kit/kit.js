@@ -48,7 +48,7 @@ function raw(m){ // 先把头转正，再量表情
   const P=i=>[(1-m[i].x)*view.w,m[i].y*view.h],a=P(263),b=P(33),r=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(-r),s=Math.sin(-r);
   const q=i=>{const[x,y]=P(i);return[x*c-y*s,x*s+y*c]},d=(i,j)=>{const A=q(i),B=q(j);return Math.hypot(A[0]-B[0],A[1]-B[1])},y=i=>q(i)[1];
   const U=d(10,2),E=d(33,263),ey=(y(33)+y(263)+y(133)+y(362))/4;
-  return{mo:d(13,14)/U,mw:d(61,291)/E,sm:((y(61)+y(291))/2-ey)/U,eye:(d(386,374)/d(362,263)+d(159,145)/d(33,133))/2};
+  return{mo:d(13,14)/U,mw:d(61,291)/E,lip:d(0,17)/d(61,291),gap:d(13,14)/d(78,308),sm:((y(61)+y(291))/2-ey)/U,eye:(d(386,374)/d(362,263)+d(159,145)/d(33,133))/2};
 }
 function found(kind,res){
   ready=true;bad=0;lastGood=performance.now();if(!stream)return;
@@ -56,7 +56,7 @@ function found(kind,res){
   let L;
   if(kind==='face')L=zone.fix(res.multiFaceLandmarks).map(m=>{const q=at(m),t=q(10),c=q(152),A=q(263),B=q(33),e=q(168);
     return{f:raw(m),q,x:(t[0]+c[0])/2,y:(t[1]+c[1])/2,h:Math.hypot(t[0]-c[0],t[1]-c[1]),n:q(4),eye:[(A[0]+B[0])/2,(A[1]+B[1])/2],E:Math.hypot(A[0]-B[0],A[1]-B[1]),tilt:Math.atan2(B[1]-A[1],B[0]-A[0]),mouth:[(q(13)[0]+q(14)[0])/2,(q(13)[1]+q(14)[1])/2]}});
-  else L=(res.multiHandLandmarks||[]).map(m=>{const q=at(m);return{q,x:q(9)[0],y:q(9)[1],tip:q(8),size:Math.hypot(q(0)[0]-q(9)[0],q(0)[1]-q(9)[1])}});
+  else L=(res.multiHandLandmarks||[]).filter(m=>m&&m.length>20).map(m=>{const q=at(m);return{q,x:q(9)[0],y:q(9)[1],tip:q(8),size:Math.hypot(q(0)[0]-q(9)[0],q(0)[1]-q(9)[1])}});
   G.found(L.sort((a,b)=>a.x-b.x),performance.now());
 }
 // 把每张脸（手）认回最近的那个人
