@@ -30,6 +30,8 @@
 
 **甩蛋糕砸 Jubi**：`dangao/` 文件夹。电脑当大屏幕，手机扫 QR code 加入，挥手机就丢蛋糕；也可以一个人玩。用到 `kit/lang.js`（换语言）和根目录的 `jubi.png`。要改时间、分数和手感，打开 `dangao/index.html` 找「想调手感，就改这里」。手机和大屏幕的连线在 `dangao/net.js`，用 [PeerJS](https://peerjs.com)（MIT，见 `dangao/LICENSE-peerjs.txt`）和它的免费公共服务器，只传名字、瞄准和丢的力度；QR code 用 qrcode-generator（MIT）。
 
+**端蛋糕大战**：`duandangao/` 文件夹（试玩版，还没放进游戏大厅）。只用手机玩，不用大屏幕：一架手机开房间，其他人扫 QR code 加入，手机平放在手掌上当蛋糕，最后还端着的人赢。用到 `kit/lang.js`、根目录的 `jubi.png`，还有 `dangao/` 里的 `peerjs.min.js` 和 `qrcode.js`，所以不要删掉 `dangao`。要改难度和口令，打开 `duandangao/index.html` 找「想调手感，就改这里」和「Jubi 的口令」。
+
 **幼儿园合作提案**：`tadika/` 文件夹是给园长看的介绍网页，华文和马来文可以切换（链接后面加 `#ms` 直接开马来文）。要改字，打开 `tadika/index.html`，两种语言都要改。
 
 **全场大屏幕游戏**：电脑接投影，镜头对着大家玩，最多大约 100 人。不认人，只看哪里在动，画面不会上传。每个文件夹只有一个 `index.html`，不需要 `kit`。要改字和手感，打开它找「想改字，就改这里」和「想调手感，就改这里」。

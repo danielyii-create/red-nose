@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<title data-ms="Jaga Kek!" data-en="Don’t Drop the Cake!">端蛋糕大战</title>
+<meta name="description" content="手机平放在手掌上，就是端着蛋糕。谁最后还没掉，谁就赢。免费玩，不用下载。" data-ms="Letak telefon di tapak tangan, itulah kek anda. Siapa paling lama tak jatuh, dia menang. Percuma." data-en="Lay your phone flat on your palm: that’s your cake. Last one still holding it wins. Free.">
+<meta property="og:title" content="端蛋糕大战"><meta property="og:description" content="手机平放在手掌上，就是端着蛋糕。谁最后还没掉，谁就赢。">
+<meta property="og:image" content="https://danielyii-create.github.io/red-nose/jubi.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b1620;--pink:#ff7f9f;--deep:#c9274f;--sun:#ffd02e;--cream:#fff6e4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--pink);color:var(--ink);font:500 17px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:48px}
+button{cursor:pointer;touch-action:manipulation;border:0;border-radius:18px;background:#fff;font-weight:900;padding:10px 18px;box-shadow:0 5px 0 #3b162033}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #3b162033}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--sun);font-size:21px;box-shadow:0 5px 0 #c98d00}
+input,select{width:100%;border:2px solid #3b162055;border-radius:14px;background:#fff;padding:0 12px}label{flex:1 1 130px;font-weight:900;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px}.row>button{flex:1 1 140px}
+.view{min-height:100%;max-width:560px;margin:auto;padding:18px 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.card{background:var(--cream);border-radius:26px;padding:18px;display:grid;gap:12px}
+.safe{background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{display:flex;gap:7px;align-items:center;background:#fff;border-radius:99px;padding:3px 13px;font-weight:900;color:var(--ink)}
+i{flex:none;width:14px;height:14px;border-radius:50%}
+#home{min-height:calc(100% - 62px);padding-top:0}#home h1{font-size:clamp(46px,14vw,68px);text-align:center;color:#fff;text-shadow:0 4px 0 var(--deep)}
+#poster{flex:1 1 230px;min-height:210px;max-height:420px;position:relative;margin:0 -18px;overflow:hidden}
+#poster svg,#poster img{position:absolute;left:50%;translate:-50% 0}#poster img{height:112%;top:0}#poster svg{bottom:0;height:54%;overflow:visible}
+#home a{color:inherit;align-self:center;padding:8px}
+#qr{width:min(250px,64vw);margin:auto;background:#fff;border-radius:18px;padding:6px}#qr svg{display:block;width:100%;height:auto}
+#play{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#18a7a0;transition:background .25s;text-align:center;color:#fff}
+#plate,#cake{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2)}
+#plate{border-radius:50%;background:radial-gradient(#fff 0 56%,#dfe6ea 57% 59%,#fff 61% 88%,#ffd02e 89% 93%,#fff 94%);box-shadow:0 14px 0 #0003,0 20px 40px #0003}
+#cake{width:calc(var(--d)*.56);height:calc(var(--d)*.56);margin:calc(var(--d)*-.28) 0 0 calc(var(--d)*-.28);will-change:transform}
+#cake svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hud{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;z-index:2}#hud .big{background:#0004;border-radius:16px;padding:8px 16px;font-size:28px}
+#say{position:absolute;left:14px;right:14px;top:76px;z-index:3}#say .big{display:inline-block;background:var(--cream);color:var(--ink);font-size:clamp(28px,8vw,44px);border-radius:22px;padding:12px 22px;box-shadow:0 6px 0 #0003}
+#count{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:10px;background:#3b1620cc;padding:24px}#count .big{font-size:150px}#count p{font-size:24px;font-weight:900}
+#bye{position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:5;min-height:44px;color:var(--ink);background:#ffffffd0;box-shadow:none}
+#mouse{position:absolute;right:14px;left:110px;bottom:20px;font-size:15px}
+#out .big{font-size:52px;text-align:center}#out{min-height:100%;background:none}
+#mess{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+#out img,#over img{height:190px;align-self:center}
+#boo{background:var(--deep);color:#fff;min-height:84px;font-size:24px;box-shadow:0 6px 0 #7d0f2b}#boo:disabled{opacity:.5}
+#rank{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-weight:900;font-size:19px}#rank li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px 14px}#rank li.win{background:var(--sun);font-size:23px}#rank b{margin-left:auto;white-space:nowrap}
+#over h2{font-size:42px;text-align:center;color:#fff;text-shadow:0 3px 0 var(--deep)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main class="view" id="home">
+  <h1 data-ms="Jaga Kek!" data-en="Don’t Drop the Cake!">端蛋糕大战</h1>
+  <div id="poster"><img src="../jubi.png" alt="Jubi"><svg viewBox="0 0 400 200" aria-hidden="true"><path d="M-600 150h1600v60H-600z" fill="#c9274f"/><ellipse cx="200" cy="158" rx="170" ry="24" fill="#3b162033"/><ellipse cx="200" cy="150" rx="168" ry="22" fill="#fff"/><ellipse cx="200" cy="146" rx="140" ry="15" fill="#dfe6ea"/><path d="M92 70h216v72q-108 26-216 0z" fill="#8a4a2b"/><path d="M92 98q108 24 216 0v14q-108 24-216 0z" fill="#fff6e4"/><path d="M84 66q0-26 116-26t116 26v22q-12 18-24 0-10 26-26 2-12 20-26 2-14 32-32 2-12 18-26 0-12 26-28 0-14 20-26-2-12 20-24-2-12 14-20-4z" fill="#fffdf8"/><ellipse cx="200" cy="62" rx="106" ry="20" fill="#ffe9ef"/><g fill="#e5273f"><circle cx="128" cy="54" r="13"/><circle cx="272" cy="54" r="13"/><circle cx="200" cy="40" r="24"/></g><circle cx="192" cy="32" r="7" fill="#fff9"/></svg></div>
+  <p style="text-align:center;font-weight:900;font-size:19px" data-ms="Letak telefon di tapak tangan. Siapa paling lama tak jatuh, dia menang!" data-en="Lay your phone flat on your palm. Last one still holding the cake wins!">手机平放在手掌上，就是你的蛋糕。最后还端着的人赢！</p>
+  <p class="safe" id="note" hidden></p>
+  <button class="go" id="bHost" data-ms="Buka bilik (2 hingga 20 orang)" data-en="Open a room (2 to 20 players)">开房间（2 到 20 人）</button>
+  <div class="row"><button id="bSolo" data-ms="Berlatih sendiri" data-en="Practise alone">自己先练习</button><button id="bJoin" data-ms="Masukkan nombor bilik" data-en="Enter room number">输入房间号码</button></div>
+  <a href="../games/" data-ms="Lebih banyak permainan" data-en="More games">更多游戏</a>
+</main>
+
+<main class="view" id="setup" hidden>
+  <div class="card"><h2 style="font-size:34px" data-ms="Pegang kek anda" data-en="Pick up your cake">准备端蛋糕</h2>
+  <div class="row"><label id="lcode"><span data-ms="Nombor bilik" data-en="Room number">房间号码</span><input id="code" inputmode="numeric" maxlength="5" autocomplete="off"></label><label><span data-ms="Nama" data-en="Name">名字</span><input id="name" maxlength="8" autocomplete="off"></label></div>
+  <p data-ms="Skrin menghala ke atas, telefon rata di tapak tangan. Kalau condong atau bergoyang, kek akan gelongsor." data-en="Screen facing up, phone flat on your open palm. Tilt or shake it and the cake slides off.">屏幕向上，手机平放在张开的手掌上。歪了、晃了，蛋糕就会滑下去。</p>
+  <p class="safe" data-ms="Main di tempat lapang. Jangan tolak orang, jangan sentuh telefon orang lain." data-en="Play in an open space. No pushing, and no touching other people’s phones.">找空的地方玩。不可以推人，也不可以碰别人的手机。</p>
+  <p id="warn" role="alert" style="font-weight:900;color:#a80f35"></p>
+  <button class="go" id="bReady" data-ms="Saya dah sedia" data-en="I’m ready">我准备好了</button><button class="back" data-ms="Kembali" data-en="Back">返回</button></div>
+</main>
+
+<main class="view" id="lobby" hidden>
+  <div class="card" id="hostBox"><h2 style="font-size:32px;text-align:center" data-ms="Imbas untuk sertai" data-en="Scan to join">大家来扫码加入</h2><div id="qr"></div><p class="big" id="room" style="text-align:center;font-size:30px"></p>
+  <label><span data-ms="Tahap" data-en="Level">难度</span><select id="hard"><option value="0.7" data-ms="Kanak-kanak (senang)" data-en="Kids (easy)">小朋友（容易）</option><option value="1" selected data-ms="Biasa" data-en="Normal">普通</option><option value="1.5" data-ms="Pakar" data-en="Expert">高手</option></select></label></div>
+  <div class="card"><p id="status" role="status" style="font-weight:900"></p><div class="chips" id="who"></div></div>
+  <button class="go" id="bStart" data-ms="Mula" data-en="Start">开始</button><button class="back" data-ms="Keluar" data-en="Leave">离开房间</button>
+</main>
+
+<section id="play" hidden>
+  <div id="hud"><div class="big" id="clock">0</div><div class="big" id="alive"></div></div>
+  <div id="say" aria-live="assertive"></div>
+  <div id="plate"></div>
+  <div id="cake"></div>
+  <p id="mouse" hidden data-ms="Tiada sensor: seret jari atau tetikus untuk condongkan pinggan." data-en="No motion sensor: drag a finger or the mouse to tilt the plate.">没有感应器：用手指或鼠标按着移动，盘子就会歪。</p>
+  <div id="count"><div class="big" id="num">5</div><p id="numT"></p></div>
+  <button id="bye" data-ms="Keluar" data-en="Leave">离开</button>
+</section>
+
+<main class="view" id="out" hidden>
+  <svg id="mess" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <img src="../jubi.png" alt="Jubi"><h2 class="big" data-ms="Kek jatuh!" data-en="Splat! Cake down!">蛋糕掉了！</h2>
+  <div class="card"><p id="outT" style="font-weight:900"></p><div class="chips" id="left"></div></div>
+  <button id="boo" data-ms="Kacau mereka!" data-en="Honk at them!">捣蛋：吓他们一跳</button>
+  <button class="back" data-ms="Keluar" data-en="Leave">离开房间</button>
+</main>
+
+<main class="view" id="over" hidden>
+  <img src="../jubi.png" alt="Jubi"><h2 id="overT"></h2><div class="card"><ol id="rank"></ol></div>
+  <button class="go" id="bAgain" data-ms="Main lagi" data-en="Play again">再来一场</button><p id="wait" style="text-align:center;font-weight:900" data-ms="Tunggu tuan bilik mulakan lagi…" data-en="Waiting for the host…">等房主再开一场…</p><button class="back" data-ms="Keluar" data-en="Leave">离开</button>
+</main>
+
+<script src="../kit/lang.js"></script>
+<script src="../dangao/peerjs.min.js"></script>
+<script src="../dangao/qrcode.js"></script>
+<script src="net.js"></script>
+<script>
+/* ===== 想调手感，就改这里 ===== */
+const SET={
+  max:90,            // 一场最多几秒，到时间还端着的人一起赢
+  slide:[5,14],      // 蛋糕滑得多快：[开始, 最后]，数字越大越难
+  grip:[.075,.02],   // 盘子多防滑：[开始, 最后]，数字越小越难（0.07 大约是歪 4 度）
+  wind:[25,.2],      // 第几秒开始吹风、最后风有多大。放在桌上不动的手机也会被吹掉
+  first:6,every:8,   // 第几秒出第一个口令、之后每几秒一个
+  boo:5              // 掉蛋糕的人，每几秒可以捣蛋一次
+};
+/* ===== Jubi 的口令，想加就照样加一行：华文、马来文、英文 ===== */
+const CMD=[
+  ['举高高！','Angkat tinggi!','Hold it up high!'],
+  ['慢慢蹲下去！','Cangkung perlahan!','Squat down slowly!'],
+  ['单脚站！','Berdiri sebelah kaki!','Stand on one leg!'],
+  ['慢慢转一圈！','Pusing satu bulatan!','Turn around slowly!'],
+  ['原地踏步！','Kawad setempat!','March on the spot!'],
+  ['大声笑：哈哈哈！','Ketawa kuat-kuat: ha ha ha!','Laugh out loud: ha ha ha!'],
+  ['跟旁边的人挥手！','Lambai pada kawan!','Wave at someone!'],
+  ['学鸡叫！','Berkokok macam ayam!','Crow like a rooster!'],
+  ['扭屁股！','Goyang punggung!','Wiggle your bum!'],
+  ['伸直手臂！','Luruskan tangan!','Arm out straight!']
+];
+const COL=['#e8458b','#2f6fe0','#e0742a','#7b4fd0','#1f9254','#c42b3a','#0f8c9c','#a3612a'];
+const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),now=()=>performance.now(),num=(v,d)=>Number.isFinite(v)?v:d;
+const mem={get(k){try{return localStorage.getItem(k)}catch(e){}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const clean=s=>String(s??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,8)||TR('玩家','Pemain','Player');
+const VIEWS=['home','setup','lobby','play','out','over'];let view='home';
+function show(v){view=v;VIEWS.forEach(k=>$(k).hidden=k!==v);scrollTo(0,0)}
+const secs=t=>t.toFixed(1)+TR(' 秒',' saat',' s');
+
+/* ===== 声音 ===== */
+let ac;
+function wake(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f0,f1,d,v=.2,type='triangle'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function noise(d,f0,f1,v){if(!ac)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;q.type='lowpass';q.frequency.setValueAtTime(f0,t);q.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.value=v;s.connect(q).connect(g).connect(ac.destination);s.start()}
+const SND={tick(){tone(620,620,.12)},go(){tone(520,1040,.35,.3)},cmd(){tone(880,880,.1);setTimeout(()=>tone(1175,1175,.18),110)},beat(){tone(95,55,.14,.5,'sine')},splat(){noise(.4,1900,120,.9);tone(420,70,.5,.3)},honk(){tone(330,290,.2,.35,'sawtooth');setTimeout(()=>tone(390,250,.34,.35,'sawtooth'),230)},win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.3),i*130))}};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
+function talk(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);VOICE(u);speechSynthesis.speak(u)}catch(e){}}
+let lock;
+function awake(){try{navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view!=='home'){awake();ac?.resume()}});
+
+/* ===== 画蛋糕：几层叠起来，一歪就看到侧面 ===== */
+const ring=(n,r,f)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return f(100+Math.cos(a)*r,100+Math.sin(a)*r,i)}).join('');
+const LAYER=[
+  `<circle cx="100" cy="100" r="99" fill="#0002"/>`,
+  ...Array(4).fill(`<circle cx="100" cy="100" r="92" fill="#8a4a2b"/>`),
+  ...Array(2).fill(`<circle cx="100" cy="100" r="93" fill="#ffe3c2"/>`),
+  ...Array(3).fill(`<circle cx="100" cy="100" r="92" fill="#8a4a2b"/>`),
+  ring(16,84,(x,y)=>`<circle cx="${x}" cy="${y}" r="17" fill="#f3dccb"/>`),
+  `<circle cx="100" cy="100" r="88" fill="#fffdf8"/>`+ring(16,82,(x,y)=>`<circle cx="${x}" cy="${y}" r="16" fill="#fffdf8"/><circle cx="${x}" cy="${y}" r="7" fill="#ffe3ea"/>`)+`<circle cx="100" cy="100" r="60" fill="#ffd3de"/>`,
+  ring(8,46,(x,y)=>`<circle cx="${x}" cy="${y}" r="12.5" fill="#e5273f"/><circle cx="${x-4}" cy="${y-4}" r="3.4" fill="#fff9"/>`),
+  `<circle cx="100" cy="100" r="25" fill="#c41a2e"/>`,`<circle cx="100" cy="100" r="25" fill="#e5273f"/><circle cx="91" cy="90" r="7" fill="#fffb"/>`];
+$('cake').innerHTML=LAYER.map(s=>`<svg viewBox="0 0 200 200">${s}</svg>`).join('');
+const layers=[...$('cake').children],BIG=6;
+function size(){$('play').style.setProperty('--d',Math.min(innerWidth*.94,innerHeight*.62)+'px')}
+addEventListener('resize',size);size();
+// 掉下来之后，满屏奶油
+$('mess').innerHTML='<rect width="400" height="800" fill="#18a7a0"/>'+Array.from({length:26},(_,i)=>{const x=(i*157)%400,y=(i*263)%800,r=34+(i*37)%62;return`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fffdf8"/><circle cx="${r*.9}" cy="${r*.5}" r="${r*.4}" fill="#fffdf8"/><circle cx="${-r*.7}" cy="${r*.8}" r="${r*.3}" fill="#fffdf8"/>${i%3?'':`<circle r="${r*.3}" fill="#e5273f"/>`}${i%4?'':`<circle cx="${r*.3}" cy="${-r*.3}" r="${r*.34}" fill="#8a4a2b"/>`}</g>`}).join('');
+
+/* ===== 手机的倾斜和晃动 ===== */
+const MO={on:false,a:[0,0,9.8],base:[0,0],ux:0,uy:0,kick:0,
+  hear(e){const q=e.accelerationIncludingGravity;if(!q||q.x==null||q.z==null)return;MO.on=true;
+    // 安卓和 iPhone 的正负相反。屏幕向上时看 z，就知道是哪一种
+    if(!MO.sign||Math.abs(q.z)>7&&!game)MO.sign=q.z<0?-1:1;
+    const s=-MO.sign/9.8,z=-q.z*s;let x=q.x*s,y=-q.y*s;
+    const r=-(screen.orientation?.angle??window.orientation??0)*Math.PI/180,c=Math.cos(r),n=Math.sin(r);[x,y]=[x*c-y*n,x*n+y*c]; // 画面转了，方向也跟着转
+    MO.raw=[x,y,z];MO.sum.push([x,y]);if(MO.sum.length>40)MO.sum.shift();
+    MO.kick=Math.max(MO.kick,Math.abs(z-1)-.45)},
+  sum:[],
+  read(){if(MO.mouse)return MO.mouse;if(!MO.raw)return[0,0];return[MO.raw[0]-MO.base[0],MO.raw[1]-MO.base[1]]},
+  level(){const n=MO.sum.length||1,m=MO.sum.reduce((a,b)=>[a[0]+b[0]/n,a[1]+b[1]/n],[0,0]);MO.base=m.map(v=>cl(v,-.14,.14))}, // 手掌本来就有一点歪，扣掉（最多 8 度）
+  async ask(){if(MO.on)return true;
+    try{await window.DeviceMotionEvent?.requestPermission?.()}catch(e){}
+    for(let i=0;i<12&&!MO.on;i++)await new Promise(r=>setTimeout(r,100));return MO.on}
+};
+addEventListener('devicemotion',MO.hear);
+$('play').addEventListener('pointermove',e=>{if(MO.on||mode!=='solo')return;const d=Math.min(innerWidth,innerHeight)*.5;MO.mouse=[cl((e.clientX-innerWidth/2)/d,-1,1)*.3,cl((e.clientY-innerHeight/2)/d,-1,1)*.3]});
+
+/* ===== 一场比赛（每架手机自己算自己的蛋糕） ===== */
+let game=null,mode='',hard=1,honkT=0;
+function begin(n,h){hard=cl(num(h,1),.5,2);honkT=0;
+  game={n,t:-5,px:0,py:0,vx:0,vy:0,tx:0,ty:0,last:now(),c:6,beat:0,cmd:-1,sayT:0,turn:Math.random()*6.28};MO.mouse=null;MO.sum=[];
+  $('say').replaceChildren();$('count').hidden=false;$('clock').textContent='0';$('mouse').hidden=MO.on;$('play').style.background='';$('alive').hidden=mode==='solo';show('play');awake();paint()}
+function say(s){const d=document.createElement('div');d.className='big';d.textContent=s;$('say').replaceChildren(d);if(game)game.sayT=2.8}
+function order(i){const c=CMD[i];if(!c||!game)return;say(TR(...c));SND.cmd();if(mode!=='join')talk(TR(...c))}
+function step(dt){const G=game;G.t+=dt;
+  if(G.t<0){const c=Math.ceil(-G.t);const [x,y]=MO.raw||[0,0],flat=!MO.on||Math.hypot(x,y)<.3;
+    $('numT').textContent=!MO.on?TR('准备…','Sedia…','Get ready…'):flat?TR('很平，就这样端着','Dah rata, kekalkan','Nice and flat, hold it there'):TR('手机放平，屏幕向上','Ratakan telefon, skrin ke atas','Lay it flat, screen up');
+    if(c!==G.c){G.c=c;$('num').textContent=c;SND.tick()}return}
+  if(!G.on){G.on=true;MO.level();MO.kick=0;$('count').hidden=true;SND.go();buzz(120)}
+  const k=cl(G.t/SET.max,0,1),fast=(SET.slide[0]+(SET.slide[1]-SET.slide[0])*k)*hard,grip=(SET.grip[0]+(SET.grip[1]-SET.grip[0])*k)/Math.sqrt(hard);
+  let[ux,uy]=MO.read();
+  if(G.t>SET.wind[0]){if(!G.windy){G.windy=true;say(TR('Jubi 吹风了！','Jubi tiup angin!','Jubi is blowing!'));noise(1.2,300,1500,.3)}
+    const w=SET.wind[1]*Math.min(1,.35+(G.t-SET.wind[0])/50),a=G.t*.45+G.turn;ux+=Math.cos(a)*w;uy+=Math.sin(a)*w}
+  const u=Math.hypot(ux,uy);G.tx+=(ux-G.tx)*Math.min(1,dt*9);G.ty+=(uy-G.ty)*Math.min(1,dt*9);
+  if(u>grip){const f=Math.min(u,2.5)-grip;G.vx+=ux/u*f*fast*dt;G.vy+=uy/u*f*fast*dt;const q=Math.exp(-dt*1.6);G.vx*=q;G.vy*=q}
+  else{const q=Math.exp(-dt*6),b=Math.exp(-dt*.3);G.vx*=q;G.vy*=q;G.px*=b;G.py*=b} // 端平了，慢慢回到中间
+  if(MO.kick>0){const a=Math.hypot(G.px,G.py)>.05?Math.atan2(G.py,G.px):Math.random()*6.28,p=Math.min(MO.kick,1.6)*.3*hard;G.vx+=Math.cos(a)*p;G.vy+=Math.sin(a)*p;MO.kick=0} // 上下跳
+  G.px+=G.vx*dt;G.py+=G.vy*dt;const r=Math.hypot(G.px,G.py);
+  $('clock').textContent=Math.floor(G.t);
+  G.beat-=dt;if(r>.55&&G.beat<=0){SND.beat();buzz(25);G.beat=.75-.5*cl(r-.55,0,.45)/.45}
+  if(G.sayT>0&&(G.sayT-=dt)<=0)$('say').replaceChildren();
+  $('play').style.background=r>.75?'#d3202f':r>.5?'#ee7d1c':'';
+  if(r>=1)return drop();
+  if(G.t>=SET.max){if(mode==='solo')return soloEnd(true);if(!G.done){G.done=true;say(TR('时间到！','Masa tamat!','Time’s up!'));tell()}}
+}
+function paint(){const G=game;if(!G)return;const d=parseFloat($('play').style.getPropertyValue('--d')),w=d*.44;
+  $('plate').style.transform=`translate(${-G.tx*30}px,${-G.ty*30}px)`;
+  $('cake').style.transform=`translate(${G.px*w}px,${G.py*w}px)`;
+  const X=G.tx*26+G.px*2.2,Y=G.ty*26+G.py*2.2-.9;layers.forEach((s,i)=>s.style.transform=`translate(${-X*i*.35}px,${Y*i*.35-i*.5}px)`)}
+function drop(){const t=game.t;SND.splat();buzz([90,40,240]);
+  if(mode==='solo'){game.end=t;return soloEnd(false)}
+  game.out=t;tell();$('outT').textContent=TR(`你端了 ${secs(t)}。还端着的人：`,`Anda tahan ${secs(t)}. Yang masih ada:`,`You lasted ${secs(t)}. Still in:`);show('out');sync()}
+function soloEnd(won){const t=Math.min(game.t,SET.max),b=parseFloat(mem.get('cake-best'))||0;game=null;if(t>b)mem.set('cake-best',t);
+  $('overT').textContent=won?TR('太稳了！','Mantap!','Rock steady!'):TR('蛋糕掉了！','Kek jatuh!','Splat!');if(won)SND.win();
+  rows([{name:TR('这次','Kali ini','This time'),col:COL[0],t,win:t>b},{name:TR('最好成绩','Terbaik','Best'),col:COL[1],t:Math.max(t,b)}]);$('bAgain').hidden=false;$('wait').hidden=true;show('over')}
+function rows(L){$('rank').replaceChildren(...L.map(p=>{const l=document.createElement('li'),i=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');i.style.background=p.col;s.textContent=p.name;b.textContent=secs(p.t);l.className=p.win?'win':'';l.append(i,s,b);return l}))}
+const chip=p=>{const s=document.createElement('span'),i=document.createElement('i');i.style.background=p.col;s.append(i,p.name);return s};
+let was=now();
+function loop(){const t=now(),dt=Math.min(.05,(t-was)/1000);const gap=(t-was)/1000;was=t;
+  if(game&&view==='play'){if(gap>.05&&game.t>0)game.t+=gap-dt;step(dt);if(game)paint()}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ===== 房间：开房的手机做裁判 ===== */
+let room=null,link='',code='',me={},R=null;  // R：裁判手上这一场的资料
+const DEV=new URLSearchParams(location.search).get('dev'),OPT=DEV?{host:location.hostname,port:9123,path:'/'}:undefined; // 自己电脑测试用
+const hue=c=>COL.includes(c)?c:COL[0];
+const people=()=>room?room.peers().filter(p=>p.presence.name!=null).slice(0,20).map((p,i)=>({id:p.peer,name:clean(p.presence.name),col:COL[i%8],round:num(p.presence.round,0),out:num(p.presence.out,0),done:!!p.presence.done})):[];
+const boss=()=>room?.peers().find(p=>p.presence.host)?.presence;
+function tell(){room?.presence({...me,round:game?.n||0,out:game?.out||0,done:!!game?.done});if(mode==='host'){judge();sync()}}
+function join(c,host){room?.close();link='';listed='';code=c;game=null;R=null;
+  if(!window.Peer){link='fail';return}
+  me={name:clean($('name').value),...(host?{host:true,phase:'lobby',n:0}:{})};
+  room=openRoom(c,host,s=>{link=s;if(s==='taken')return openMine();sync()},OPT);
+  room.presence({...me,round:0,out:0});room.onPeers(()=>{if(mode==='host')judge();sync()});
+  room.on('cmd',m=>{if(mode==='join'&&m.peer==='host'&&view==='play')order(num(m.data?.i,-1))});
+  room.on('honk',m=>{if(mode==='host'){const p=people().find(k=>k.id===m.peer);if(p&&p.out)honk(p.name)}else if(m.peer==='host'&&view==='play')honked(m.data?.name)});
+}
+function honked(n){SND.honk();buzz([60,40,60]);say(TR(`${clean(n)} 捣蛋：叭叭！`,`${clean(n)}: Pon pon!`,`${clean(n)}: HONK!`))}
+function honk(n){if(!R||now()-honkT<2500)return;honkT=now();room.emit('honk',{name:n});if(view==='play')honked(n)}
+function openMine(){const c=String(10000+Math.random()*90000|0);join(c,true);const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('r',c);if(DEV)u.searchParams.set('dev',1);u.searchParams.set('lang',UILANG);
+  const k=qrcode(0,'M');k.addData(u.href);k.make();$('qr').innerHTML=k.createSvgTag({cellSize:4,margin:8,scalable:true});$('qr').dataset.url=u.href;$('room').textContent=TR('房间 ','Bilik ','Room ')+c}
+// 裁判
+function startRound(){const L=people();if(L.length<2||R)return;const n=me.n+1;R={n,at:now(),next:SET.first,bag:[],L:new Map(L.map(p=>[p.id,{...p,out:0,miss:0}]))};
+  Object.assign(me,{phase:'play',n,hard:+$('hard').value,res:null});begin(n,me.hard);tell();sync()}
+function judge(){if(!R)return;const t=(now()-R.at)/1000-5,P=new Map(people().map(p=>[p.id,p]));
+  R.L.forEach((q,id)=>{if(q.out)return;const p=P.get(id);if(p&&p.round===R.n){q.miss=0;q.done=p.done;if(p.out)q.out=p.out}else if(!q.miss)q.miss=now();else if(now()-q.miss>12000)q.out=Math.max(.1,t-12)}); // 断线 12 秒算出局
+  const on=[...R.L.values()].filter(q=>!q.out);
+  if(t>0&&(on.length<2||on.every(q=>q.done)||t>SET.max+3)){ // 有人赢了
+    const all=[...R.L.values()].map(q=>({name:q.name,col:q.col,t:q.out||Math.min(Math.max(t,0),SET.max),win:!q.out})).sort((a,b)=>b.win-a.win||b.t-a.t);
+    if(!on.length)all[0].win=true;R=null;Object.assign(me,{phase:'end',res:all});game=null;tell();sync()}
+}
+setInterval(()=>{if(mode!=='host'||!R)return;judge();if(!R)return;const t=(now()-R.at)/1000-5;
+  if(t>R.next&&t<SET.max-3){R.next=t+SET.every-Math.min(3,t/20);if(!R.bag.length)R.bag=CMD.map((_,i)=>i).sort(()=>Math.random()-.5);const i=R.bag.pop();room.emit('cmd',{i});if(view==='play')order(i);else talk(TR(...CMD[i]))}},200);
+setInterval(()=>{if(mode==='solo'&&game?.on&&game.t>(game.next??=SET.first)){game.next+=SET.every;order(game.cmd=(game.cmd+1+Math.random()*3|0)%CMD.length)}},200);
+// 每架手机都跟着裁判的画面走
+// 手机都只连到房主，所以谁在房间、谁还端着，由房主告诉大家
+let listed='';
+function share(){const f=p=>({name:p.name,col:p.col}),all=people().map(f),inn=R?[...R.L.values()].filter(q=>!q.out).map(f):[],k=JSON.stringify([all,inn]);if(k!==listed){listed=k;Object.assign(me,{all,inn});room.presence({all,inn})}}
+const names=v=>(Array.isArray(v)?v:[]).slice(0,20).map(p=>({name:clean(p?.name),col:hue(p?.col)}));
+let seen=0,ended=0,met=false; // 第一次连上时如果已经开打，就等下一场
+function sync(){if(!room)return;if(mode==='host')share();const b=boss(),L=names(b?.all);
+  if(mode==='join'&&b){
+    if(!met){met=true;if(b.phase==='play')seen=b.n;if(b.phase==='end')seen=ended=b.n}
+    if(b.phase==='play'&&b.n!==seen){seen=b.n;begin(b.n,b.hard);tell()}
+    if(b.phase==='end'&&b.n!==ended){seen=ended=b.n;finish(b.res)}
+    if(b.phase==='lobby'&&view==='over')show('lobby')
+  }
+  if(mode==='host'&&me.phase==='end'&&view!=='over'&&me.res)finish(me.res);
+  const inn=names(b?.inn);
+  $('alive').textContent=TR(`还剩 ${inn.length} 人`,`Tinggal ${inn.length}`,`${inn.length} left`);$('left').replaceChildren(...inn.map(chip));
+  $('who').replaceChildren(...L.map(chip));$('bStart').hidden=$('hostBox').hidden=mode!=='host';$('bStart').disabled=L.length<2;$('bStart').style.opacity=L.length<2?.5:1;
+  $('status').textContent=link==='fail'?TR('连不到网络，正在再试…','Tiada sambungan, cuba lagi…','No connection, trying again…'):link==='nohost'?TR('找不到这个房间，正在再试…','Bilik tak dijumpai, cuba lagi…','Room not found, trying again…'):link==='lost'?TR('断线了，正在连回去…','Terputus, menyambung semula…','Lost connection, reconnecting…'):link!=='ready'?TR('正在连线…','Menyambung…','Connecting…'):
+    mode==='host'?(L.length<2?TR('等朋友扫码进来…','Tunggu kawan imbas…','Waiting for friends to scan…'):TR(`${L.length} 个人准备好了`,`${L.length} orang dah sedia`,`${L.length} players ready`)):b?.phase==='play'?TR('他们正在比赛，下一场你就能玩','Mereka sedang main. Anda masuk pusingan depan','A round is on. You’re in the next one'):TR('进来了！等房主开始','Dah masuk! Tunggu tuan bilik mula','You’re in! Waiting for the host')}
+function finish(res){game=null;const L=(Array.isArray(res)?res:[]).slice(0,20).map(p=>({name:clean(p.name),col:hue(p.col),t:num(p.t,0),win:!!p.win})),w=L.filter(p=>p.win).map(p=>p.name);
+  $('overT').textContent=w.length?TR(`${w.join('、')} 赢了！`,`${w.join(', ')} menang!`,w.length>1?`${w.join(', ')} win!`:`${w[0]} wins!`):'';rows(L);SND.win();
+  $('bAgain').hidden=mode!=='host';$('wait').hidden=mode==='host';show('over');if(mode==='host')talk($('overT').textContent)}
+
+/* ===== 按钮 ===== */
+let want='';
+function prep(w){want=w;$('lcode').hidden=w!=='join';$('warn').textContent='';$('name').value=mem.get('jubi-name')||'';show('setup')}
+function leave(){room?.close();room=null;game=null;R=null;mode='';try{speechSynthesis.cancel()}catch(e){}lock?.release?.().catch(()=>{});show('home')}
+$('bHost').onclick=()=>prep('host');$('bJoin').onclick=()=>prep('join');
+$('bSolo').onclick=async()=>{wake();talk(' ');await window.PREASK?.();await MO.ask();mode='solo';begin(0,1)};
+$('bReady').onclick=async()=>{wake();talk(' ');const c=$('code').value.replace(/\D/g,'');
+  if(want==='join'&&c.length!==5){$('warn').textContent=TR('房间号码是 5 个数字。','Nombor bilik ada 5 angka.','The room number has 5 digits.');return}
+  if(!await MO.ask()){$('warn').textContent=TR('感应不到手机的动作。请用手机玩；iPhone 要按「允许」，按错了就把这一页关掉再开。','Gerakan telefon tak dikesan. Guna telefon; di iPhone tekan “Allow”. Kalau tersalah, tutup halaman ini dan buka semula.','Can’t sense movement. Use a phone; on iPhone tap “Allow”. If you tapped the wrong one, close this page and open it again.');return}
+  mem.set('jubi-name',$('name').value.trim());mode=want;seen=ended=0;met=false;show('lobby');awake();if(want==='host')openMine();else join(c,false);sync()};
+$('bStart').onclick=()=>{wake();startRound()};
+$('bAgain').onclick=()=>{wake();if(mode==='solo')return begin(0,1);if(people().length<2){me.phase='lobby';show('lobby');tell();return sync()}startRound()};
+$('boo').onclick=()=>{wake();$('boo').disabled=true;setTimeout(()=>$('boo').disabled=false,SET.boo*1000);if(mode==='host')honk(me.name);else room?.emit('honk',{})};
+document.querySelectorAll('.back').forEach(b=>b.onclick=leave);$('bye').onclick=leave;
+const asked=(new URLSearchParams(location.search).get('r')||'').replace(/\D/g,'').slice(0,5);if(asked){prep('join');$('code').value=asked}
+if(window.PREVIEW){$('bHost').hidden=$('bJoin').hidden=true;$('bSolo').className='go';$('note').hidden=false;$('note').textContent=TR('这是预览版，只能自己练习。多人扫码要等上线后才能玩。','Ini versi pratonton, hanya untuk latihan. Main ramai-ramai selepas dilancarkan.','Preview: practice only. Multiplayer works once it’s live.')}
+</script></body></html>
