@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<title data-ms="Baling Kek ke Jubi" data-en="Pie Jubi!">甩蛋糕砸 Jubi</title>
+<meta name="description" content="手机一挥，蛋糕飞到大屏幕砸 Jubi。免费玩，不用下载。" data-ms="Hayun telefon, kek terbang ke skrin besar kena Jubi. Percuma." data-en="Swing your phone and the cake flies at Jubi on the big screen. Free.">
+<meta property="og:title" content="甩蛋糕砸 Jubi"><meta property="og:description" content="手机一挥，蛋糕飞到大屏幕砸 Jubi。">
+<meta property="og:image" content="https://danielyii-create.github.io/red-nose/jubi.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a1020;--teal:#0fa3a3;--red:#d3202f;--deep:#8d0f1e;--sun:#ffc927;--cream:#fff6e0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--teal);color:var(--ink);font:500 17px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+h1,h2,.big{font-family:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}button,input,select{font:inherit;color:inherit;min-height:46px}
+button{cursor:pointer;touch-action:manipulation;border:0}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{border-radius:18px;background:var(--red);color:#fff;font-weight:900;font-size:20px;padding:12px 20px;box-shadow:0 5px 0 var(--deep)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 #0003}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 28px);overflow:auto;background:var(--cream);border-radius:26px;padding:18px 20px 20px;display:grid;gap:12px;box-shadow:0 8px 0 #0003}
+.panel h1{font-size:clamp(32px,8vw,46px)}.panel h2{font-size:30px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row>.go{flex:1 1 170px}
+#hud{position:fixed;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#hud>*{background:var(--cream);border-radius:16px;padding:4px 16px}
+#hud .big{font-size:clamp(26px,5vw,46px)}
+#top{list-style:none;margin:0;padding:8px 14px;font-weight:900;font-size:clamp(14px,1.8vw,20px)}#top:empty{display:none}
+#top li,#rank li{display:flex;gap:8px;align-items:center}#top b,#rank b{margin-left:auto;padding-left:12px}
+i{flex:none;width:14px;height:14px;border-radius:50%}
+#who{display:flex;flex-wrap:wrap;gap:8px}#who span{display:flex;gap:6px;align-items:center;background:#fff;border-radius:99px;padding:4px 12px;font-weight:900}
+#rank{list-style:none;margin:0;padding:0;font-weight:900;font-size:19px}
+#quit{position:fixed;left:12px;bottom:max(10px,env(safe-area-inset-bottom));border-radius:14px;background:#ffffffe0;padding:0 16px;font-weight:900}
+#qr{width:118px;flex:none}#qr svg{display:block;width:100%;height:auto}
+#pad{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:16px 18px max(16px,env(safe-area-inset-bottom));gap:10px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff}
+#pad .big{font-size:38px}#pie{align-self:center;justify-self:center;width:min(66vw,40vh)}
+#pie.fly{animation:fly .6s}@keyframes fly{0%{transform:none}45%{transform:translateY(-90vh) scale(.3);opacity:1}46%{opacity:0;transform:translateY(40px) scale(.6)}100%{transform:none;opacity:1}}
+#aim{height:30px;border-radius:99px;background:#0003;position:relative}#aim::before{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:3px;background:#fff9}
+#dot{position:absolute;top:3px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff}
+input,select{width:100%;border:2px solid #3a102044;border-radius:14px;background:#fff;padding:0 12px;font-size:17px}label{flex:1 1 140px;font-weight:900;font-size:15px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#langbar{position:relative;z-index:2}
+.more{color:inherit;justify-self:start}
+</style></head><body>
+<canvas id="cv" aria-label="舞台：Jubi 在台后面躲蛋糕"></canvas>
+
+<section class="panel" id="home">
+  <h1 data-ms="Baling Kek ke Jubi" data-en="Pie Jubi!">甩蛋糕砸 Jubi</h1>
+  <p data-ms="Pegang telefon kuat-kuat, hayun perlahan, kek terbang ke muka Jubi. Kena hidung merah paling tinggi mata!" data-en="Hold your phone tight and swing gently. The cake flies at Jubi. Hit the red nose for top points!">握紧手机，轻轻一挥，蛋糕就飞到 Jubi 脸上。砸中红鼻子最高分！</p>
+  <div class="row"><button class="go" id="bScreen" data-ms="Ini skrin besar" data-en="Big screen">这是大屏幕</button><button class="go" id="bPhone" data-ms="Hayun telefon" data-en="Swing my phone">用手机甩</button><button class="go alt" id="bSolo" data-ms="Main seorang" data-en="Play alone">一个人玩</button></div>
+  <a class="more" href="../games/" data-ms="Lebih banyak permainan" data-en="More games">更多游戏</a>
+</section>
+
+<section class="panel" id="lobby" hidden>
+  <div class="row" style="flex-wrap:nowrap"><div id="qr"></div><div style="flex:1"><h2 data-ms="Sertai dengan telefon" data-en="Join with your phone">手机来加入</h2><p data-ms="Imbas QR code ini dengan telefon. Lebih lancar jika guna Wi-Fi yang sama." data-en="Scan this QR code with your phone. The same Wi-Fi works best.">用手机扫这个 QR code。连同一个 Wi-Fi 最顺。</p><p class="big" id="code"></p></div></div>
+  <div id="who"></div>
+  <div class="row"><button class="go" id="bStart" data-ms="Mula 60 saat" data-en="Start 60 seconds">开始 60 秒</button><button class="go alt" id="bBack" data-ms="Kembali" data-en="Back">返回</button></div>
+  <p style="font-size:15px" data-ms="Tiada telefon pun boleh: tekan di skrin, kek terbang ke situ." data-en="No phone? Click anywhere on the screen to throw there.">没有手机也行：在屏幕上点哪里，蛋糕就飞去哪里。</p>
+</section>
+
+<div id="hud" hidden><div class="big" id="sum">0</div><div class="big" id="clock">60</div><ol id="top"></ol></div>
+<button id="quit" hidden data-ms="Tamat" data-en="End">结束</button>
+
+<section class="panel" id="over" hidden><h2 id="overT"></h2><ol id="rank"></ol><div class="row"><button class="go" id="bAgain" data-ms="Main lagi" data-en="Play again">再来一次</button><button class="go alt" id="bHome" data-ms="Halaman utama" data-en="Home">返回首页</button></div></section>
+
+<section class="panel" id="setup" hidden>
+  <h2 data-ms="Sedia membaling" data-en="Get ready to throw">准备甩蛋糕</h2>
+  <div class="row"><label id="lcode"><span data-ms="Nombor bilik" data-en="Room number">房间号码</span><input id="room" inputmode="numeric" maxlength="5" autocomplete="off"></label><label><span data-ms="Nama" data-en="Name">名字</span><input id="name" maxlength="8" autocomplete="off"></label><label><span data-ms="Kekuatan" data-en="Strength">力度</span><select id="hard"><option value="kid" data-ms="Kanak-kanak (perlahan)" data-en="Kids (gentle)">小朋友（轻轻甩）</option><option value="big" selected data-ms="Dewasa" data-en="Grown-ups">大人</option></select></label></div>
+  <p data-ms="<b>Pegang telefon kuat-kuat, jangan berdiri rapat.</b> Halakan hujung atas telefon ke skrin, pusing kiri kanan untuk sasar, hayun ke depan untuk baling." data-en="<b>Hold your phone tight and give each other space.</b> Point the top of the phone at the screen, turn to aim, swing forward to throw."><b>先握紧手机，旁边不要站太近。</b>手机顶端指着屏幕，左右转是瞄准，向前挥是丢。</p>
+  <p id="warn" role="status"></p>
+  <div class="row"><button class="go" id="bReady" data-ms="Saya dah pegang kuat" data-en="I’m holding tight">我拿稳了</button><button class="go alt" id="bBack2" data-ms="Kembali" data-en="Back">返回</button></div>
+</section>
+
+<section id="pad" hidden>
+  <div><div class="big" id="msg"></div><p id="sub"></p></div>
+  <svg id="pie" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="140" rx="94" ry="34" fill="#0002"/><path d="M8 112h184l-22 46q-70 22-140 0z" fill="#c9ced6"/><path d="M8 112h184l-8 17q-84 20-168 0z" fill="#eef1f5"/><ellipse cx="100" cy="112" rx="92" ry="26" fill="#d98c3a"/><path d="M20 108q-8-30 24-32q2-30 34-26q20-28 46-4q36-6 34 28q32 4 22 34q-80 30-160 0z" fill="#fffaf0"/><path d="M40 100q20-16 44-4t40-2 40 4" fill="none" stroke="#f3dcc0" stroke-width="7" stroke-linecap="round"/><circle cx="102" cy="36" r="17" fill="#d3202f"/><circle cx="96" cy="30" r="5" fill="#fff9"/></svg>
+  <div><div id="aim"><div id="dot"></div></div><div class="row" style="margin-top:12px"><button class="go alt" id="bMid" data-ms="Sasar ke tengah" data-en="Centre my aim">对准中间</button><button class="go alt" id="bLeave" data-ms="Keluar" data-en="Leave">离开</button></div></div>
+</section>
+
+<script src="../kit/lang.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="net.js"></script>
+<script>
+/* ===== 想调手感，就改这里 ===== */
+const SET={
+  time:60,                          // 一回合几秒
+  nose:50,face:30,body:10,          // 砸中红鼻子、脸、身体的分数
+  swing:{kid:[7,22],big:[11,34]},   // [多大力才算甩, 多大力算最大力]，数字越小越敏感
+  turn:28,                          // 手机左右转几度，就瞄到舞台最边
+  rest:600,                         // 丢完要等几毫秒才能再丢
+  taunt:[TR('打不到我～','Tak kena pun~','Missed me~'),TR('来呀来呀','Mari, mari!','Come on!'),TR('这里这里！','Sini, sini!','Over here!'),TR('蛋糕好吃吗？','Sedap tak kek?','Tasty cake?')]
+};
+const COL=['#e8458b','#2f6fe0','#e0742a','#7b4fd0','#1f9254','#c42b3a','#0f8c9c','#a3612a'];
+const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),num=(v,d)=>Number.isFinite(v)?v:d;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mem={get(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)}catch(e){}},set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,v)}catch(e){}}};
+const SCENES=['home','lobby','over','setup','pad'];
+function show(s){SCENES.forEach(k=>$(k).hidden=k!==s);const p=s==='game';$('hud').hidden=$('quit').hidden=!p;$('cv').style.visibility=s==='pad'?'hidden':''}
+
+/* ===== 声音 ===== */
+let ac;
+function wake(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function noise(d,f0,f1,v){if(!ac)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;q.type='lowpass';q.frequency.setValueAtTime(f0,t);q.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.value=v;s.connect(q).connect(g).connect(ac.destination);s.start()}
+function tone(f0,f1,d,v=.15){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+const SND={fly(){noise(.3,500,2600,.12)},splat(){noise(.28,1900,160,.6)},nose(){noise(.28,1900,160,.6);tone(300,190,.16,.25);setTimeout(()=>tone(420,240,.2,.25),110)},miss(){noise(.2,700,120,.25)},tick(){tone(700,700,.08)},end(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.25),i*130))}};
+
+/* ===== 舞台 ===== */
+const cv=$('cv'),g=cv.getContext('2d'),jubi=new Image();jubi.src='../jubi.png';
+let W=0,H=0,bg,jh=0,topY=0;
+function size(){
+  const r=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+  topY=H*.76;jh=Math.min(H*.86,W*1.15);
+  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const c=bg.getContext('2d');c.scale(r,r);
+  const s=c.createLinearGradient(0,0,0,topY);s.addColorStop(0,'#0b8f98');s.addColorStop(1,'#37c6b6');c.fillStyle=s;c.fillRect(0,0,W,H);
+  c.fillStyle='#ffffff14';for(let i=0;i<18;i+=2){const a=i*Math.PI/9,R=W+H;c.beginPath();c.moveTo(W/2,topY*.6);c.lineTo(W/2+Math.cos(a)*R,topY*.6+Math.sin(a)*R);c.lineTo(W/2+Math.cos(a+.35)*R,topY*.6+Math.sin(a+.35)*R);c.fill()}
+  const w=Math.max(34,W*.1);
+  for(const m of[1,-1]){c.save();if(m<0){c.translate(W,0);c.scale(-1,1)}
+    const k=c.createLinearGradient(0,0,w,0);for(let i=0;i<=6;i++)k.addColorStop(i/6,i%2?'#8d0f1e':'#dc2a3a');c.fillStyle=k;
+    c.beginPath();c.moveTo(0,0);c.lineTo(w*1.7,0);c.quadraticCurveTo(w*1.35,H*.38,w*.55,H*.5);c.quadraticCurveTo(w*1.1,H*.62,w*.95,H);c.lineTo(0,H);c.fill();
+    c.fillStyle='#ffc927';c.beginPath();c.roundRect(0,H*.485,w*.66,H*.03,8);c.fill();c.restore()}
+  const n=Math.max(7,Math.round(W/95)),u=W/n,v=Math.min(54,H*.075);
+  for(let i=0;i<n;i++){c.fillStyle=i%2?'#fff6e0':'#d3202f';c.beginPath();c.moveTo(i*u,0);c.lineTo(i*u+u,0);c.lineTo(i*u+u,v);c.arc(i*u+u/2,v,u/2,0,Math.PI);c.fill()}
+  c.fillStyle='#0002';c.fillRect(0,0,W,8);
+}
+function counter(){
+  const k=g.createLinearGradient(0,topY,0,H);k.addColorStop(0,'#ffd23f');k.addColorStop(1,'#f0a51c');g.fillStyle=k;g.fillRect(0,topY,W,H-topY);
+  g.fillStyle='#d3202f';const s=Math.max(54,W/16);for(let y=0,i=0;y<H-topY+s;y+=s*.62,i++)for(let x=(i%2)*s/2;x<W+s;x+=s){g.beginPath();g.arc(x,topY+s*.75+y,s*.15,0,7);g.fill()}
+  g.fillStyle='#8d0f1e';g.fillRect(0,topY+12,W,8);g.fillStyle='#fff6e0';g.fillRect(0,topY-6,W,20)
+}
+function blob(c,r,seed){c.beginPath();for(let i=0;i<=90;i++){const a=i/90*Math.PI*2,k=r*(.84+.1*Math.sin(a*6+seed)+.06*Math.sin(a*4+seed*2));c.lineTo(Math.cos(a)*k,Math.sin(a)*k*.92)}c.closePath()}
+function splat(s,r,al){g.save();g.globalAlpha=al;g.fillStyle='#e9cfae';g.translate(2,r*.08);blob(g,r,s.q);g.fill();g.translate(-2,-r*.08);g.fillStyle='#fffaf0';blob(g,r,s.q);g.fill();
+  for(let i=0;i<5;i++){const a=s.q+i*1.3,d=r*(1.05+.14*(i%3));g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,r*.09,0,7);g.fill()}
+  g.fillStyle=s.c;for(let i=0;i<3;i++){g.beginPath();g.ellipse(Math.cos(s.q*3+i*2)*r*.3,Math.sin(s.q*3+i*2)*r*.3,r*.15,r*.09,i,0,7);g.fill()}g.restore()}
+function pie(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#b9bfc9';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle='#d98c3a';g.beginPath();g.arc(0,0,r*.9,0,7);g.fill();g.fillStyle='#fffaf0';blob(g,r*.86,1);g.fill();g.strokeStyle='#f0d9bd';g.lineWidth=r*.09;g.beginPath();g.arc(0,0,r*.42,.4,5);g.stroke();g.fillStyle='#d3202f';g.beginPath();g.arc(0,0,r*.2,0,7);g.fill();g.restore()}
+
+let J,pies,wall,front,onJ,pops,P,left=0,playing=false,mode='idle',shake=0;
+const IMG=716/800,CX=285/716,NOSE=292/800,UP=600/800,LOW=110/800; // 鼻子在图里的位置、站起来和蹲下时台面遮到哪里
+function fresh(){J={x:.5,to:.5,d:0,dt:0,next:1,stun:0,hit:0,say:'',st:0};pies=[];wall=[];front=[];onJ=[];pops=[];P=new Map}
+const jy=()=>topY-(UP+(LOW-UP)*J.d)*jh;      // Jubi 图的最上面
+const noseUp=()=>topY-(UP-NOSE)*jh;
+function player(id,name,col){let p=P.get(id);if(!p){p={name:name||TR('玩家','Pemain','Player'),col:col||COL[P.size%8],pts:0,n:0,hit:0};P.set(id,p)}else if(name){p.name=name;p.col=col||p.col}return p}
+// x：-1 到 1，p：0 到 1 的力度
+function toss(id,x,p,from){
+  let tx=W*(.5+cl(x,-1,1)*.45),ty=noseUp()+(.55-p)*.9*jh;
+  if(Math.abs(tx-J.x*W)<jh*.28)tx+=(J.x*W-tx)*.4;   // 帮一点点忙
+  if(p>.38&&p<.75)ty+=(noseUp()-ty)*.6;
+  launch(id,tx,ty,from,.62-.16*p);
+}
+function launch(id,tx,ty,from,dur=.5){
+  const o=P.get(id);if(!o||pies.length>70)return;if(playing)o.n++;
+  pies.push({id,tx,ty,x0:from??tx+(tx-W/2)*.25,t:0,dur,c:o.col,a:rnd(0,6)});SND.fly()
+}
+function land(b){
+  const r=jh*.09,y0=jy(),dx=(b.tx-J.x*W)/jh,dy=(b.ty-y0)/jh-NOSE,d=Math.hypot(dx,dy),o=P.get(b.id),s={q:rnd(0,6),c:b.c,t:0};
+  let z='miss',pts=0;
+  if(b.ty<topY-4){if(d<.085)z='nose';else if(Math.hypot(dx,dy+.03)<.27)z='face';else if(Math.abs(dx)<.23&&dy>.1)z='body'}
+  if(z==='miss'){(b.ty>=topY-4?front:wall).push({...s,x:b.tx,y:b.ty});if(wall.length>40)wall.shift();if(front.length>30)front.shift();SND.miss();
+    if(Math.abs(dx)>.3&&J.st<=0&&playing){J.say=SET.taunt[Math.random()*SET.taunt.length|0];J.st=1.1}}
+  else{
+    pts=SET[z];onJ.push({...s,x:dx,y:dy+NOSE});if(onJ.length>26)onJ.shift();
+    J.hit=1;J.stun=.75;J.d=Math.min(J.d,.35);J.dt=0;J.say='';J.st=0;if(!calm)shake=z==='nose'?12:6;
+    z==='nose'?SND.nose():SND.splat();pops.push({x:b.tx,y:b.ty-jh*.1,t:0,s:'+'+pts,big:z==='nose',c:b.c});
+    if(playing){o.pts+=pts;o.hit++;score()}
+  }
+  NET.hit(b.id,z,pts,o.pts,b.ty<noseUp()-jh*.3?1:b.ty>=topY-4?-1:0);
+  return z
+}
+function score(){let t=0;P.forEach(p=>t+=p.pts);$('sum').textContent=t+TR(' 分',' mata',' pts');rows($('top'),P.size>1?5:0);return t}
+function rows(el,n){el.replaceChildren(...[...P.values()].sort((a,b)=>b.pts-a.pts).slice(0,n).map(p=>{const l=document.createElement('li'),i=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');i.style.background=p.col;s.textContent=p.name;b.textContent=p.pts;l.append(i,s,b);return l}))}
+function step(dt){
+  const hard=playing?1-left/SET.time:0;
+  J.stun=Math.max(0,J.stun-dt);J.hit=Math.max(0,J.hit-dt*1.6);J.st-=dt;J.next-=dt;
+  if(J.next<=0&&!J.stun){ // 换地方，或者蹲下去
+    J.next=rnd(.9,1.9)-hard*.5;const m=cl(jh*.33/W,.16,.42);J.to=rnd(m,1-m);J.dt=playing&&J.d<.1&&Math.random()<.3+hard*.2?1:0;if(J.dt)J.next=rnd(.45,.85)
+  }
+  if(!J.stun){const v=(.28+hard*.4)*dt;J.x+=cl(J.to-J.x,-v,v);J.d+=cl(J.dt-J.d,-dt*4,dt*4)}
+  for(const b of pies){b.t+=dt/b.dur;if(b.t>=1)land(b)}pies=pies.filter(b=>b.t<1);
+  for(const L of[wall,front,onJ]){for(const s of L){s.t+=dt;s.y+=L===onJ?dt*.012:dt*jh*.014}}
+  wall=wall.filter(s=>s.t<5);front=front.filter(s=>s.t<5);onJ=onJ.filter(s=>s.t<9||!playing&&mode!=='idle');
+  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1);shake=Math.max(0,shake-dt*50);
+  if(playing){const b=Math.ceil(left);left-=dt;const a=Math.ceil(left);if(a!==b){$('clock').textContent=Math.max(0,a);if(a<=5&&a>0)SND.tick();NET.state()}if(left<=0)finish()}
+}
+function draw(now){
+  g.save();g.clearRect(0,0,W,H);if(shake)g.translate(rnd(-shake,shake),rnd(-shake,shake));
+  g.drawImage(bg,0,0,W,H);
+  for(const s of wall){g.save();g.translate(s.x,s.y);splat(s,jh*.085,cl(5-s.t,0,1));g.restore()}
+  if(jubi.complete&&jubi.naturalWidth){
+    g.save();g.beginPath();g.rect(-20,-20,W+40,topY+20);g.clip();
+    g.translate(J.x*W,topY);g.rotate(calm?0:Math.sin(now/35)*J.hit*.07+Math.sin(now/320)*.025);const q=1-J.hit*.06;g.scale(2-q,q);g.translate(0,jy()-topY);
+    g.drawImage(jubi,-CX*IMG*jh,0,IMG*jh,jh);
+    for(const s of onJ){g.save();g.translate(s.x*jh,s.y*jh);splat(s,jh*.12*cl(s.t*12+.4,0,1),playing?cl(9-s.t,0,1):1);g.restore()}
+    g.restore();
+    if(J.st>0&&J.d<.5){const f=Math.max(17,jh*.05);g.font=`900 ${f}px "Noto Sans SC",sans-serif`;const w=g.measureText(J.say).width+f*1.4,x=cl(J.x*W-jh*.3-w/2,w/2+8,W-w/2-8),y=Math.max(H*.15,jy()+jh*.02);g.fillStyle='#fff';g.beginPath();g.roundRect(x-w/2,y-f,w,f*2,f*.8);g.fill();g.fillStyle='#3a1020';g.textAlign='center';g.textBaseline='middle';g.fillText(J.say,x,y)}
+  }
+  counter();
+  for(const s of front){g.save();g.translate(s.x,s.y);splat(s,jh*.085,cl(5-s.t,0,1));g.restore()}
+  if(playing||mode==='lobby')for(const a of NET.aims()){const x=W*(.5+a.x*.45),y=topY+38;g.fillStyle=a.col;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(x,y-18);g.lineTo(x+14,y+8);g.lineTo(x-14,y+8);g.closePath();g.stroke();g.fill();g.font='900 16px "Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='top';g.lineWidth=4;g.strokeText(a.name,x,y+12);g.fillText(a.name,x,y+12)}
+  for(const b of pies){const t=b.t,y=H*1.08+(b.ty-H*1.08)*t-Math.sin(t*Math.PI)*H*.16;pie(b.x0+(b.tx-b.x0)*t,y,jh*(.19-.11*t),b.a+(calm?0:t*7))}
+  for(const p of pops){g.globalAlpha=cl(2-p.t*2,0,1);g.font=`${jh*(p.big?.16:.1)}px "ZCOOL KuaiLe","Noto Sans SC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#fff';g.fillStyle=p.c;const y=p.y-p.t*jh*.14;g.strokeText(p.s,p.x,y);g.fillText(p.s,p.x,y)}
+  g.restore()
+}
+let was=0;
+function loop(now){const dt=Math.min(.05,(now-was)/1000||0);was=now;if(mode!=='pad'){step(dt);draw(now)}requestAnimationFrame(loop)}
+let lock;
+function begin(){wake();fresh();if(mode==='solo')player('me',TR('你','Anda','You'),'#d3202f');else for(const a of NET.phones())player(a.id,a.name,a.col);
+  left=SET.time;playing=true;$('clock').textContent=SET.time;score();show('game');NET.state();try{navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}catch(e){}}
+function finish(){playing=false;SND.end();let n=0,h=0;P.forEach(p=>{n+=p.n;h+=p.hit});const t=score();
+  $('overT').textContent=t?TR(`${t} 分，${n} 个蛋糕中了 ${h} 个`,`${t} mata, ${h} daripada ${n} kek kena`,`${t} points, ${h} of ${n} cakes hit`):TR('一个都没中，Jubi 赢了！','Satu pun tak kena, Jubi menang!','Not one hit. Jubi wins!');rows($('rank'),P.size>1?5:0);show('over');NET.state()}
+cv.onpointerdown=e=>{if(mode==='pad'||mode==='home'||!playing&&mode!=='lobby')return;wake();player('me',mode==='solo'?TR('你','Anda','You'):TR('屏幕','Skrin','Screen'),'#d3202f');launch('me',e.clientX,e.clientY)};
+
+/* ===== 手机动作：转是瞄准，挥是丢 ===== */
+const MO={on:false,x:0,mid:null,hist:[],g:[0,0,0],sw:null,last:0,cb:null,
+  orient(e){if(e.alpha==null||e.beta==null)return;const r=Math.PI/180,a=e.alpha*r,b=e.beta*r,c=e.gamma*r,S=Math.sin,C=Math.cos;
+    // 手机顶端的方向加背面的方向：平拿、直拿都准
+    const vx=-C(b)*S(a)-(C(a)*S(c)+S(a)*S(b)*C(c)),vy=C(b)*C(a)-(S(a)*S(c)-C(a)*S(b)*C(c)),yaw=Math.atan2(vx,vy)/r;
+    if(Math.hypot(vx,vy)<.25)return;if(MO.mid==null)MO.mid=yaw;MO.yaw=yaw;
+    MO.x=cl(((yaw-MO.mid+540)%360-180)/SET.turn,-1,1);const t=performance.now();MO.hist.push([t,MO.x]);while(MO.hist.length>2&&MO.hist[0][0]<t-400)MO.hist.shift();MO.aim?.(MO.x)},
+  motion(e){const t=performance.now();let a=e.acceleration,v;
+    if(a&&a.x!=null)v=[a.x,a.y,a.z];else{const q=e.accelerationIncludingGravity;if(!q||q.x==null)return;const k=[q.x,q.y,q.z];if(!MO.on)MO.g=k;v=k.map((n,i)=>{MO.g[i]+=(n-MO.g[i])*.08;return n-MO.g[i]})}
+    MO.on=true;const m=Math.hypot(...v),[lo,hi]=SET.swing[$('hard').value];
+    if(!MO.sw){if(m>lo&&t-MO.last>SET.rest){const h=MO.hist.filter(k=>k[0]<t-120).pop();MO.sw={t,peak:m,x:h?h[1]:MO.x}}}
+    else{MO.sw.peak=Math.max(MO.sw.peak,m);if(m<lo*.6||t-MO.sw.t>230){const s=MO.sw;MO.sw=null;MO.last=t;MO.cb?.(s.x,cl((s.peak-lo)/(hi-lo),0,1))}}},
+  async ask(){if(MO.on)return true;
+    try{await Promise.all([window.DeviceMotionEvent,window.DeviceOrientationEvent].map(D=>D?.requestPermission?.()))}catch(e){}
+    for(let i=0;i<12&&!MO.on;i++)await new Promise(r=>setTimeout(r,100));return MO.on}
+};
+addEventListener('deviceorientation',MO.orient);addEventListener('devicemotion',MO.motion);
+
+/* ===== 手机和大屏幕互通。以后放上 GitHub，只换这一段 ===== */
+let room=null,role='',code='',link='';
+const clean=s=>String(s??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,8)||TR('玩家','Pemain','Player'),hue=c=>COL.includes(c)?c:COL[0];
+const NET={
+  phones(){return room?room.peers().filter(p=>p.presence.role==='phone').map(p=>({id:p.peer,name:clean(p.presence.name),col:hue(p.presence.col),x:cl(num(p.presence.x,0),-1,1)})):[]},
+  aims(){return mode==='solo'?MO.on?[{x:MO.x,name:'',col:'#d3202f'}]:[]:NET.phones()},
+  screen(){return room?.peers().find(p=>p.presence.role==='screen')},
+  state(){if(mode==='lobby')room?.presence({role:'screen',play:playing,left:Math.ceil(left)}).catch(()=>{})},
+  hit(id,z,pts,total,off){if(id!=='me'&&mode==='lobby')room?.emit('hit',{to:id,z,pts,total,off}).catch(()=>{})},
+  toss(x,p){return room?.emit('toss',{x,p})}
+};
+const last=new Map;
+const q=new URLSearchParams(location.search),asked=(q.get('r')||'').replace(/\D/g,'').slice(0,5);
+const OPT=q.get('dev')?{host:location.hostname,port:9123,path:'/'}:undefined; // 自己电脑测试用
+function connect(c,host){
+  room?.close();last.clear();link='';
+  if(!window.Peer){link='fail';return netChange()}
+  room=openRoom(c,host,s=>{link=s;if(s==='taken')return hostRoom(true);netChange()},OPT);
+  room.on('toss',m=>{if(mode!=='lobby')return;const a=NET.phones().find(k=>k.id===m.peer),t=performance.now();if(!a||t-(last.get(m.peer)||0)<350)return;last.set(m.peer,t);player(a.id,a.name,a.col);toss(a.id,num(m.data?.x,0),cl(num(m.data?.p,.5),0,1))});
+  room.on('hit',m=>{const d=m.data||{};if(mode!=='pad')return;
+    const k={nose:TR('正中红鼻子！','Tepat kena hidung!','Right on the nose!'),face:TR('砸中脸！','Kena muka!','In the face!'),body:TR('砸到身体','Kena badan','Body hit')}[d.z];$('msg').textContent=k?k+' +'+num(d.pts,0):d.off>0?TR('太大力，飞过头了','Terlalu kuat, terlepas','Too hard, it flew over'):d.off<0?TR('太轻了，再大力一点','Terlalu perlahan, kuat sikit','Too soft, swing harder'):TR('给他躲掉了','Dia sempat elak','He dodged it');$('sub').textContent=TR('你的分数：','Mata anda: ','Your score: ')+num(d.total,0);
+    try{navigator.vibrate?.(d.z==='nose'?[60,40,140]:k?80:20)}catch(e){}if(k)d.z==='nose'?SND.nose():SND.splat()});
+  room.onPeers(netChange)
+}
+function hostRoom(fresh){
+  try{code=!fresh&&sessionStorage.getItem('pie-code')||String(Math.random()*9e4+1e4|0);sessionStorage.setItem('pie-code',code)}catch(e){code=String(Math.random()*9e4+1e4|0)}
+  const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('r',code);if(UILANG!=='zh')u.searchParams.set('lang',UILANG);if(OPT)u.searchParams.set('dev',1);
+  const k=qrcode(0,'M');k.addData(u.href);k.make();$('qr').innerHTML=k.createSvgTag({cellSize:4,margin:12,scalable:true});$('code').textContent=TR('房间 ','Bilik ','Room ')+code;
+  connect(code,true);NET.state()
+}
+let pg=null;
+function netChange(){
+  if(mode==='lobby'&&!playing){const a=NET.phones();$('who').replaceChildren(...(a.length?a:[null]).map(p=>{const s=document.createElement('span');if(!p){s.textContent=link==='ready'?TR('还没有手机加入','Belum ada telefon','No phones yet'):link==='fail'?TR('网络连不到，正在再试…','Tiada sambungan, cuba lagi…','No connection, trying again…'):TR('正在开房间…','Membuka bilik…','Opening room…');return s}const i=document.createElement('i');i.style.background=p.col;s.append(i,p.name);return s}))}
+  if(mode==='pad'){const s=NET.screen(),q=!s?'no'+link:s.presence.play?'go':'wait';if(q!==pg){pg=q;
+    $('msg').textContent=s?{wait:TR('连上了，可以先试甩','Dah sambung, cuba hayun','Connected, try a swing'),go:TR('甩！','Hayun!','Swing!')}[q]:link==='nohost'?TR('找不到这个房间','Bilik tak dijumpai','Room not found'):link==='lost'?TR('断线了，正在连回去','Terputus, menyambung semula','Lost connection, reconnecting'):link==='fail'?TR('连不上，正在再试','Gagal, cuba lagi','Can’t connect, trying again'):TR('正在连大屏幕…','Menyambung ke skrin…','Connecting to the screen…');
+    $('sub').textContent=!s?TR('房间 ','Bilik ','Room ')+code+TR('。试试跟大屏幕连同一个 Wi-Fi','. Cuba guna Wi-Fi yang sama','. Try the same Wi-Fi as the screen'):MO.on?TR('左右转是瞄准，向前挥是丢','Pusing untuk sasar, hayun untuk baling','Turn to aim, swing to throw'):TR('手指向上滑来丢','Leret jari ke atas untuk baling','Swipe up to throw')}}
+}
+let col=COL[Math.random()*8|0];
+function hello(){room?.presence({role:'phone',name:clean($('name').value),col,x:0}).catch(()=>{})}
+
+/* ===== 按钮 ===== */
+function home(){room?.close();room=null;link='';lock?.release?.();role='';mode='home';playing=false;fresh();MO.cb=MO.aim=null;show('home')}
+function throwFx(){const p=$('pie');p.classList.remove('fly');void p.getBoundingClientRect();p.classList.add('fly');SND.fly()}
+function setup(r){role=r;mode='home';$('warn').textContent='';$('lcode').hidden=r!=='phone';show('setup')}
+$('bScreen').onclick=()=>{wake();role='screen';mode='lobby';fresh();show('lobby');netChange();hostRoom()};
+$('bPhone').onclick=()=>setup('phone');
+$('bSolo').onclick=()=>{if(matchMedia('(pointer:coarse)').matches)setup('solo');else{role='solo';mode='solo';begin()}};
+$('bReady').onclick=async()=>{wake();code=$('room').value.replace(/\D/g,'');if(role==='phone'&&code.length!==5){$('warn').textContent=TR('房间号码是大屏幕上的 5 个数字。','Nombor bilik ialah 5 angka di skrin besar.','The room number is the 5 digits on the big screen.');return}mem.set('pie-name',$('name').value);mem.set('pie-hard',$('hard').value);const b=$('bReady');b.disabled=true;$('warn').textContent=TR('正在打开动作感应…','Membuka sensor gerakan…','Turning on motion…');const ok=await MO.ask();b.disabled=false;if(!role)return;MO.mid=null;
+  if(role==='solo'){mode='solo';MO.aim=null;MO.cb=(x,p)=>{if(playing)toss('me',x,p)};begin();if(!ok){J.say=TR('用手指点我！','Tekan saya!','Tap me!');J.st=2.5}return}
+  mode='pad';pg=null;document.body.style.background=$('pad').style.background=col;show('pad');connect(code,false);hello();netChange();
+  MO.cb=(x,p)=>{throwFx();NET.toss(x,p)?.catch(()=>{})};
+  MO.aim=x=>{$('dot').style.left=50+x*46+'%';room?.presence({x:Math.round(x*100)/100}).catch(()=>{})};
+  try{navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}catch(e){}};
+let sw0=null;$('pad').onpointerdown=e=>{if(!e.target.closest('button'))sw0=[e.clientX,e.clientY,performance.now()]};
+$('pad').onpointerup=e=>{if(!sw0)return;const d=sw0[1]-e.clientY,t=performance.now();const v=d/Math.max(40,t-sw0[2]);sw0=null;if(d<50||t-MO.last<SET.rest)return;MO.last=t;MO.cb?.(cl(e.clientX/innerWidth*2-1,-1,1),cl(v/2.6,0,1))};
+$('bMid').onclick=()=>{MO.mid=null};$('bStart').onclick=$('bAgain').onclick=begin;$('quit').onclick=finish;
+$('bBack').onclick=$('bBack2').onclick=$('bHome').onclick=$('bLeave').onclick=()=>{document.body.style.background='';home()};
+$('name').value=mem.get('pie-name')||TR('玩家','Pemain','Player')+(Math.random()*90+10|0);$('hard').value=mem.get('pie-hard')==='kid'?'kid':'big';
+addEventListener('resize',size);size();home();
+if(asked.length===5){$('room').value=asked;setup('phone');$('lcode').hidden=true} // 扫 QR code 进来的
+requestAnimationFrame(loop);
+</script></body></html>
